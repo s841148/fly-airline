@@ -8483,9 +8483,10 @@ function drawMapLabels(g, X, Z, sc, big) {
   if (big) for (const d of DISTRICTS) { const x = X(d.x), z = Z(d.z); g.font = 'bold 16px ' + FONT; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.6)'; g.fillStyle = '#fff6c8'; g.strokeText(d.name, x, z - 26); g.fillText(d.name, x, z - 26); }
 }
 const ICONS = () => [
-  [SITES.station, '👮', '大墩分局'], [SITES.cga, '⚓', '海巡隊'], [SITES.tra, '🚉', '台中車站'], [SITES.hsr, '🚄', '高鐵台中站'], [SITES.home, '🏠', '我家'], [SITES.market, '🏮', '一中街夜市'], [SITES.dealer, '🚘', '車行'], [SITES.hospital, '🏥', '醫院'], [SITES.bank, '🏦', '銀行'],
+  [SITES.station, '👮', '大墩分局' + (S.job === 'police' ? '（我的工作地點）' : '')], [SITES.cga, '⚓', '海巡隊'], [SITES.tra, '🚉', '台中車站'], [SITES.hsr, '🚄', '高鐵台中站'], [SITES.home, '🏠', '我家'], [SITES.market, '🏮', '一中街夜市'], [SITES.dealer, '🚘', '車行'], [SITES.hospital, '🏥', '醫院'], [SITES.bank, '🏦', '銀行'],
   ...(S.black && S.black.known ? [[{ x: -2940, z: -222 }, '📦', '3號倉庫']] : []),
-  ...SITES.stores.map(s => [s, '🏪', '超商']), ...SITES.px.map(s => [{ x: s.cx, z: s.z1 }, '🛒', '全聯']),
+  ...(SITES.taxi ? [[SITES.taxi, '🚕', '大墩計程車行' + (S.job === 'taxi' ? '（我的工作地點）' : '')]] : []), ...(SITES.fire ? [[SITES.fire, '🚒', '消防局' + (S.job === 'fire' ? '（我的工作地點）' : '')]] : []), ...(SITES.resto ? [[SITES.resto, '🍜', '麥麥牛肉麵' + (S.job === 'cook' ? '（我的工作地點）' : '')]] : []),
+  ...SITES.stores.map(s => [s, '🏪', '超商' + (S.job === 'clerk' && S.jobSite === s.name ? '（我的工作地點）' : '')]), ...SITES.px.map(s => [{ x: s.cx, z: s.z1 }, '🛒', '全聯']),
   ...Object.values(RAIL).flatMap(L => L.stations.map(st => [{ x: st.ex != null ? st.ex : st.x, z: st.ez != null ? st.ez : st.z }, L.kind === 'mrt' ? 'Ⓜ️' : '🚉', st.label || st.n])),
 ];
 function drawMini() {
@@ -8536,7 +8537,7 @@ function drawBigMap() {
   drawMapLabels(g, X, Z, sc, true);
   g.save(); g.translate(450 - V.cx * sc, 450 - V.cz * sc); g.scale(sc, sc); drawRoute(g, 0, 0, 6 / sc); g.restore();
   g.font = '22px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (const [st, ic, nm] of ICONS()) if (st) { const x = X(st.x != null ? st.x : st.cx), z = Z(st.z != null ? st.z : st.z1 + 2); if (x < -20 || x > 920 || z < -20 || z > 920) continue; g.fillText(ic, x, z); if (BM.zi >= 2 || ic !== '🏪') { g.font = 'bold 12px ' + FONT; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 3; g.strokeText(nm, x, z + 18); g.fillText(nm, x, z + 18); g.font = '22px sans-serif'; } }
+  for (const [st, ic, nm] of ICONS()) if (st) { const x = X(st.x != null ? st.x : st.cx), z = Z(st.z != null ? st.z : st.z1 + 2); if (x < -20 || x > 920 || z < -20 || z > 920) continue; if (nm.includes('我的工作地點')) { g.fillStyle = 'rgba(255,216,74,.35)'; g.strokeStyle = '#ffd84a'; g.lineWidth = 3; g.beginPath(); g.arc(x, z, 17, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff'; } g.fillText(ic, x, z); if (BM.zi >= 2 || ic !== '🏪' || nm.includes('我的工作地點')) { g.font = 'bold 12px ' + FONT; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 3; g.strokeText(nm, x, z + 18); g.fillText(nm, x, z + 18); g.font = '22px sans-serif'; } }
   const tg = MIS.cur && MIS.cur.target && MIS.cur.target();
   if (tg) { g.fillStyle = '#ffd84a'; g.strokeStyle = '#000'; g.lineWidth = 3; g.beginPath(); g.arc(X(tg.x), Z(tg.z), 10, 0, 7); g.fill(); g.stroke(); }
   if (NAV.way) { g.fillStyle = '#c060ff'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(X(NAV.way.x), Z(NAV.way.z), 11, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 16px sans-serif'; g.fillText('📍', X(NAV.way.x), Z(NAV.way.z) - 20); }
