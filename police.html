@@ -227,8 +227,8 @@ body.touch #navbox{position:fixed;left:50%;transform:translateX(-50%);top:82px;w
     <div id="loading">載入中…</div>
     <div class="help">
       <b>🖥 電腦操作</b>：點畫面鎖定滑鼠 · WASD 移動 · 滑鼠看 · 左鍵開槍 · 右鍵瞄準 · Shift 跑步<br>
-      E 互動 · P 手機 · F 上下車 · Q 喊話「警察！不要動！」 · C 切換視角 · X 貼牆掩體（越肩／第一人稱）· H 警笛 · R 換彈匣 · 1 手槍 / 2 電擊槍 / 3 警棍 / 4 步槍（特勤隊）· V 揍人 · M 地圖（點地圖設導航）· N 車上電台 · B 請求支援（再按一次叫特勤隊）· G 對空鳴槍 · Tab 武器輪盤 · T 快捷選單（計程車、外送）· Esc 選單<br>
-      開車：W 油門 · S 煞車/倒車 · A D 轉彎 · 空白鍵 手煞車<br>
+      E 互動 · P 手機 · F 上下車 · Q 喊話「警察！不要動！」 · C 切換視角 · X 貼牆掩體（越肩／第一人稱）· H 警笛 · R 換彈匣 · 1 手槍 / 2 電擊槍 / 3 警棍 / 4 步槍（特勤隊）· V 揍人 · M 地圖（點地圖設導航）· N 車上電台 · B 請求支援（再按一次叫特勤隊）· G 對空鳴槍 · Tab 武器輪盤 · T 手機（含計程車、外送）· Esc 選單<br>
+      開車：W 油門 · S 煞車/倒車 · A D 轉彎 · 空白鍵 喇叭（按住＝手煞車）・T 手機<br>
       <b>📱 手機</b>：橫拿手機，左邊搖桿移動 / 開車，右邊滑動看四周，按鈕操作。<br>
       <b>🗺️ 全台中地圖</b>：市區、海線（台中港、梧棲、沙鹿、清水、大甲、高美濕地）、山線（豐原、潭子、大雅、大坑、東勢）、屯區（太平、大里、霧峰、烏日、高鐵站），主要道路用真實路名，按比例縮小。按 M 開地圖，＋／－ 縮放。<br><b>🚆 台鐵、🚇 捷運</b>：走到車站入口按 E 買票，可以刷悠遊卡或買單程票，票價照現實（台鐵區間車、中捷綠線）。<br><b>💼 工作</b>：警察、外送員、計程車司機、超商店員、牛肉麵店員、消防員（含救護）。手機「求職」App 看條件和導航。<br><b>🏙️ 怎麼玩</b>：開局從三個角色選一個，一開始沒有工作。用手機（P）看求職、買股票、網購；想當警察就到「大墩分局」人事室考特考，考上後每天 8:00 打卡上班、17:00 下班。回家睡覺跳到隔天。
     </div>
@@ -2291,6 +2291,7 @@ let pointerLocked = false;
 addEventListener('keydown', e => {
   if (e.repeat) { KEYS[e.code] = true; return; }
   KEYS[e.code] = true; AU.init();
+  if (e.code === 'Space') P.spaceT = performance.now();
   if (!GAME.running) return;
   if (MODAL.open) { if (e.code === 'Escape') MODAL.escape(); else if (e.code === 'Tab') { e.preventDefault(); weaponWheel(); } else if (/^Digit[1-9]$/.test(e.code) && $('mbox').querySelector('#wheelBox')) { const b = $('mbox').querySelectorAll('.btns [data-k]')[+e.code.slice(5) - 1]; if (b) b.click(); } return; }
   switch (e.code) {
@@ -2308,7 +2309,7 @@ addEventListener('keydown', e => {
     case 'Digit4': setWeapon(3); break;
     case 'KeyM': toggleMap(); break;
     case 'KeyP': openPhone(); break;
-    case 'KeyT': quickMenu(); break;
+    case 'KeyT': openPhone(); break;
     case 'KeyN': RADIO.cycle(); break;
     case 'KeyB': requestBackup(); break;
     case 'KeyG': warningShot(); break;
@@ -2316,7 +2317,7 @@ addEventListener('keydown', e => {
     case 'Tab': e.preventDefault(); weaponWheel(); break;
   }
 });
-addEventListener('keyup', e => { KEYS[e.code] = false; });
+addEventListener('keyup', e => { KEYS[e.code] = false; if (e.code === 'Space' && GAME.running && P.mode === 'vehicle' && performance.now() - (P.spaceT || 0) < 300) honk(); });
 canvas.addEventListener('click', () => { AU.init(); if (!IS_TOUCH && GAME.running && !MODAL.open && !pointerLocked) canvas.requestPointerLock && canvas.requestPointerLock(); });
 document.addEventListener('pointerlockchange', () => { pointerLocked = document.pointerLockElement === canvas; if (!pointerLocked && GAME.running && !MODAL.open && !GAME.mapOpen && !IS_TOUCH) openPause(); });
 addEventListener('mousemove', e => { if (pointerLocked) { INP.mx += e.movementX; INP.my += e.movementY; } });
@@ -2665,7 +2666,7 @@ function driveVehicle(dt, lookX, lookY) {
   if (KEYS.KeyW || KEYS.ArrowUp) thr += 1; if (KEYS.KeyS || KEYS.ArrowDown) thr -= 1; if (KEYS.KeyA || KEYS.ArrowLeft) st += 1; if (KEYS.KeyD || KEYS.ArrowRight) st -= 1;
   thr += INP.joyY; st -= INP.joyX; thr = clamp(thr, -1, 1); st = clamp(st, -1, 1);
   if (v.hot > 0) { v.hot -= dt; thr = 0; if (!v.hotMsg) { v.hotMsg = true; radio('🔧 接線發動中…', 'info'); } }
-  const hand = KEYS.Space || INP.run;
+  const hand = (KEYS.Space && performance.now() - (P.spaceT || 0) > 280) || INP.run;
   if (thr > 0.05) { if (v.speed < -0.5) v.speed += 14 * thr * dt; else v.speed += sp.acc * thr * (1 - v.speed / sp.max) * dt * 1.4; }
   else if (thr < -0.05) { if (v.speed > 0.5) v.speed += 16 * thr * dt; else v.speed = Math.max(-9, v.speed + sp.acc * 0.6 * thr * dt); }
   else { const drag = (1.2 + 0.012 * v.speed * v.speed) * dt; v.speed = Math.abs(v.speed) < drag ? 0 : v.speed - Math.sign(v.speed) * drag; }
@@ -2820,6 +2821,7 @@ const MIS = {
   interacts() { return this.cur && this.cur.interacts ? this.cur.interacts() : []; },
   onShot(r, type) {
     const h = r.h;
+    if (h && streetHit(r, type)) return;
     if (this.cur && this.cur.onShot && this.cur.onShot(r, type)) return;
     if (type === 'punch') { if (h) punchInnocent(h, r.dmg, r.baton); return; }
     if (h) {
@@ -5657,12 +5659,13 @@ function updateParked(dt) {
 }
 
 /* ================= 報案系統：110、分局櫃檯、筆錄、案件進度、亂報案 ================= */
-const RP = { act: null, brawl: null, bt: 140, vt: 6, day: 0, pcar: null, init: false };
+const RP = { act: null, vt: 6, day: 0, pcar: null, init: false };
 const RPK = {
   accident: { icon: '🚑', name: '車禍／受傷（叫救護車）', desc: '自己或旁邊的人受傷，需要救護車' },
   theft: { icon: '👛', name: '竊盜／搶奪', desc: '東西被偷、被搶' },
   car: { icon: '🚗', name: '車輛失竊', desc: '自己的車或機車被偷走' },
   violence: { icon: '🔫', name: '看到壞人／鬥毆／持械', desc: '通報路上看到的犯罪' },
+  street: { icon: '🚨', name: '目擊犯罪通報', desc: '' },
   prank: { icon: '🙃', name: '其他／隨便說說', desc: '沒事也想打打看？小心被罰' },
 };
 function rpEnsure() { S.cases = S.cases || []; }
@@ -5677,7 +5680,7 @@ function rpReal(k) {
   if (k === 'accident') return S.hp < 100 || rpInjuredNear(70);
   if (k === 'theft') return !!(S.vic && S.vic.kind === 'theft' && !S.vic.reported);
   if (k === 'car') return !!(S.vic && S.vic.kind === 'car' && !S.vic.reported);
-  if (k === 'violence') return !!(RP.brawl && !RP.brawl.over && dist(RP.brawl.x, RP.brawl.z, P.x, P.z) < 170);
+  if (k === 'violence') return !!incNear(170);
   return false;
 }
 /* ---------- 報案入口 ---------- */
@@ -5700,7 +5703,7 @@ function rpGo(k, via, real) {
   radio('📞 110：「收到，位置 ' + nearCross(P.x, P.z) + '，請在原地等候，' + (k === 'accident' ? '救護車' : '員警') + '正在趕過去。」', 'radio'); AU.radio();
   if (k === 'accident') A.Rs.push(spawnResponder('ambulance', P.x, P.z, { arrive: 9, onArrive: rpAmbArrive }));
   else {
-    const tgt = k === 'violence' && real ? RP.brawl : { x: P.x, z: P.z }, n = k === 'violence' && real ? 2 : 1;
+    const inc = k === 'violence' && real ? incNear(170) : null, tgt = inc ? incFocus(inc) : { x: P.x, z: P.z }, n = inc ? 2 : 1; A.inc = inc;
     for (let i = 0; i < n; i++) A.Rs.push(spawnResponder('police', tgt.x, tgt.z, { arrive: 10, onArrive: rpPoliceArrive }));
   }
 }
@@ -5714,14 +5717,14 @@ function rpAmbArrive(R) {
   radio('🚑 救護人員到場了！', 'info');
   setTimeout(() => {
     if (!RP.act) return;
-    if (A.real) { S.hp = 100; P.hurtT = 99; for (const h of MHUMANS) if (!h.dead && dist(h.x, h.z, P.x, P.z) < 70 && h.hp < 50) h.hp = 100; toast('good', '🚑 救護人員替你處理傷勢', '謝謝你的通報，傷口包紮好了'); pushMsg('119 救護', '您今天叫的救護車已完成處置，建議有不適請到大墩醫院檢查。'); rpFinish(null); }
+    if (A.real) { S.hp = 100; P.hurtT = 99; let saved = 0; for (const h of MHUMANS) if (!h.dead && dist(h.x, h.z, P.x, P.z) < 70 && h.hp < 50) { h.hp = 100; if (h.state === 'down') { h.state = 'idle'; h.pose = 'idle'; if (h.vic) saved++; } } if (saved) { S.money += 200; txn(200, '救護通報感謝金'); toast('good', '🚑 傷者獲救', '救護人員救了被害人，家屬致謝 $200'); } toast('good', '🚑 救護人員替你處理傷勢', '謝謝你的通報，傷口包紮好了'); pushMsg('119 救護', '您今天叫的救護車已完成處置，建議有不適請到大墩醫院檢查。'); rpFinish(null); }
     else rpFineTalk(null, '救護人員到場，沒有發現任何傷患。');
   }, 2500);
 }
 function rpPoliceArrive(R) {
   const A = RP.act; if (!A) { responderLeave(R); return; }
   const c = R.car, lx = -Math.cos(c.yaw), lz = Math.sin(c.yaw);
-  const o = spawnOfficer(c.x + lx * 1.8, c.z + lz * 1.8); o.kind2 = 'report'; o.R = R; o.rp = { mode: A.k === 'violence' && A.real ? 'toBrawl' : 'toPlayer', t: 0, wt: 0 };
+  const o = spawnOfficer(c.x + lx * 1.8, c.z + lz * 1.8); o.kind2 = 'report'; o.R = R; o.rp = { mode: A.k === 'violence' && A.real && A.inc ? 'toBrawl' : 'toPlayer', t: 0, wt: 0, inc: A.inc };
 }
 /* ---------- 員警 AI ---------- */
 function rpOfficerAI(o, dt) {
@@ -5733,18 +5736,17 @@ function rpOfficerAI(o, dt) {
     if (dist(o.x, o.z, P.x, P.z) > 4) r.mode = 'toPlayer';
     if (r.wt > 110 && A) { radio('員警等不到你，先回去了。案件取消。', 'warn'); rpFinish(null); }
   } else if (r.mode === 'toBrawl') {
-    const b = RP.brawl; if (!b || b.over) { r.mode = A ? 'toPlayer' : 'back'; }
-    else if (dist(o.x, o.z, b.x, b.z) > 3.2) go(b.x, b.z, 5.2);
-    else if (!b.cuffed) { b.cuffed = true; b.over = true; b.endT = 0; for (const h of b.hs) { h.state = 'cuffed'; h.pose = 'cuffed'; } AU.cuff(); say(o, '警察！通通不要動！', {}); radio('👮 員警到場制伏了鬥毆的人。', 'info'); rpBrawlReward(); r.mode = 'back'; }
-    else r.mode = 'back';
+    const b = r.inc; if (!b) r.mode = 'toPlayer';
+    else { const f = incFocus(b); if (dist(o.x, o.z, f.x, f.z) > 3.2 && !b.over) go(f.x, f.z, 5.2); else { r.mode = 'back'; incArrive(b, o); rpFinish(null); } }
+  } else if (r.mode === 'toRage') {
+    const G = r.rg; if (!G || G.ph === 'gone') r.mode = 'back';
+    else if (dist(o.x, o.z, G.h.x, G.h.z) > 2.4) go(G.h.x, G.h.z, 3); else { r.mode = 'mediating'; rageMediate(G, o); }
+  } else if (r.mode === 'mediating') { pose = 'talk';
   } else if (r.mode === 'back') {
     const c = o.R.car; if (dist(o.x, o.z, c.x, c.z) > 2) go(c.x, c.z, 2.8);
     else { removeOfficer(o); if (!OFFICERS.some(q => q.R === o.R)) responderLeave(o.R, 500); return [pose, sp, true]; }
   }
   return [pose, sp];
-}
-function rpBrawlReward() {
-  setTimeout(() => { S.money += 300; txn(300, '警方檢舉獎金（熱心報案）'); toast('good', '🏅 熱心報案', '警方感謝你的通報，獎金 $300'); pushMsg('大墩分局', '感謝您撥打 110 通報街頭鬥毆，兩名嫌犯已帶回偵辦，檢舉獎金 $300 已匯入。'); rpFinish(null); }, 1500);
 }
 /* ---------- 謊報 ---------- */
 function rpFine(amt, why) {
@@ -5795,7 +5797,8 @@ function rpResolveCases() {
     const p = (0.2 + 0.2 * c.score) * (c.stage === 1 ? 1 : 0.6);
     if (Math.random() < p) {
       c.st = 'ok';
-      if (c.k === 'theft') { const back = Math.round(c.loss * rand(0.5, 0.9) / 10) * 10; S.money += back; txn(back, '警方追回失款'); pushMsg('大墩分局', '您報案的竊盜案（' + c.no + '）已查獲嫌犯，追回部分款項 ' + fmtMoney(back) + '，已匯入您的帳戶。'); }
+      if (c.k === 'street') { S.money += 400; txn(400, '警方破案獎金（熱心通報）'); pushMsg('大墩分局', '您通報的' + (c.what || '案件') + '（' + c.no + '）已查獲嫌犯，感謝您協助，獎金 $400 已匯入。'); }
+      else if (c.k === 'theft') { const back = Math.round(c.loss * rand(0.5, 0.9) / 10) * 10; S.money += back; txn(back, '警方追回失款'); pushMsg('大墩分局', '您報案的竊盜案（' + c.no + '）已查獲嫌犯，追回部分款項 ' + fmtMoney(back) + '，已匯入您的帳戶。'); }
       else { if (S.lostCar === c.key) { S.lostCar = null; respawnOwned(); const pv = PVEHS.find(q => q.key === c.key); if (pv) pv.hp = 55 + ((Math.random() * 30) | 0); } pushMsg('大墩分局', '您報案的失竊車輛（' + c.no + '）已尋獲，車子有點受損，已經停回您家。'); }
       toast('good', '📨 案件有進度', c.no + ' 已破案');
     } else if (c.stage === 1) { c.stage = 2; c.due = S.day + 3; pushMsg('大墩分局', '案件 ' + c.no + ' 仍在偵辦中，警方持續調閱監視器，請耐心等候。'); }
@@ -5811,7 +5814,7 @@ function r110Body() {
   rpEnsure();
   const cs = S.cases.slice(0, 6);
   return `<h3>📞 110 報案</h3><p class="phnote">📍 ${nearCross(P.x, P.z)}</p><div class="phlist">` +
-    Object.keys(RPK).map(k => `<div class="phrow" data-rp="${k}"><div><b>${RPK[k].icon} ${RPK[k].name}</b><br><small>${RPK[k].desc}</small></div><div class="ar">›</div></div>`).join('') + '</div>' +
+    Object.keys(RPK).filter(k => k !== 'street').map(k => `<div class="phrow" data-rp="${k}"><div><b>${RPK[k].icon} ${RPK[k].name}</b><br><small>${RPK[k].desc}</small></div><div class="ar">›</div></div>`).join('') + '</div>' +
     `<h4>📋 我的案件</h4>` + (cs.length ? cs.map(c => `<div class="phmsg"><small>${c.no}・第${c.day}天</small><div>${RPK[c.k].icon} ${RPK[c.k].name}　${rpStatus(c)}</div></div>`).join('') : '<p class="phnote">目前沒有報案紀錄</p>') +
     `<p class="phnote">謊報案件違反社會秩序維護法第 63 條。</p>`;
 }
@@ -5856,29 +5859,6 @@ function rpTalk(o) {
   if (A.k === 'theft' || A.k === 'car') rpStatement(A.k, 0, o);
 }
 /* ---------- 事件：扒竊／搶奪、車被偷、街頭鬥毆 ---------- */
-function startBrawl() {
-  const sp = sidewalkSpot(40, 90); if (!sp || dist(sp.x, sp.z, P.x, P.z) > 130) return;
-  const cols = [0x8a2a2a, 0x2a4a8a, 0x3a6a3a, 0x555555];
-  const mk = (dx, col) => spawnHuman({ shirt: col, pants: 0x222222, data: { role: 'brawl', ai: false } }, sp.x + dx, sp.z, dx < 0 ? Math.PI / 2 : -Math.PI / 2);
-  const a = mk(-0.5, pick(cols)), b = mk(0.5, pick(cols));
-  RP.brawl = { x: sp.x, z: sp.z, hs: [a, b], age: 0, over: false, cuffed: false, sayT: 3 };
-  scareNear(sp.x, sp.z, 16); radio('👂 遠處傳來叫罵聲，好像有人在打架……', 'info');
-}
-function endBrawl() { const b = RP.brawl; if (!b) return; for (const h of b.hs) removeHuman(h); RP.brawl = null; }
-function updateBrawl(dt) {
-  const b = RP.brawl;
-  if (!b) {
-    RP.bt -= dt;
-    if (RP.bt <= 0) { RP.bt = rand(240, 420); if (P.mode === 'foot' && !P.inside && !S.onDuty && !MIS.cur && S.day >= 1 && !W.stars) startBrawl(); }
-    return;
-  }
-  b.age += dt;
-  if (b.over) { b.endT = (b.endT || 0) + dt; for (const h of b.hs) { posePerson(h.P, 'cuffed', dt, 0); h.P.g.position.set(h.x, 0.2, h.z); } if (b.endT > 9) endBrawl(); return; }
-  if (b.age > 220 || dist(b.x, b.z, P.x, P.z) > 260 || b.hs.some(h => h.dead || h.state === 'down')) { endBrawl(); return; }
-  b.sayT -= dt; const near = dist(b.x, b.z, P.x, P.z) < 45;
-  if (b.sayT <= 0 && near) { b.sayT = rand(3, 5); say(pick(b.hs), pick(['你找死啊！', '再說一次試試看！', '來啊！', '打死你！']), {}); }
-  b.hs.forEach((h, i) => { const ph = (Math.floor(b.age * 3) + i) % 2; posePerson(h.P, ph ? 'aim' : 'talk', dt, 0); h.P.gun.visible = false; h.P.g.rotation.y = h.yaw; h.P.g.position.set(h.x + Math.sin(b.age * 9 + i * 2) * 0.15, 0.2, h.z); });
-}
 function updateVictim(dt) {
   RP.vt -= dt; if (RP.vt > 0) return; RP.vt = 8;
   if (!GAME.running || MODAL.open || S.onDuty || S.vic && S.vic.reported === false && S.vic.kind) { }
@@ -5907,9 +5887,282 @@ function updateVictim(dt) {
 function updateReport(dt) {
   if (!GAME.running) return;
   rpEnsure(); if (S.day !== RP.day) { RP.day = S.day; rpResolveCases(); }
-  updateBrawl(dt); updateVictim(dt);
+  updateStreet(dt); updateVictim(dt);
   if (RP.act) { RP.act.t += dt; if (RP.act.t > 300) { for (const R of RP.act.Rs) responderLeave(R); RP.act = null; } }
 }
+
+/* ================= 街頭：喇叭與路怒、居民犯罪事件 ================= */
+const HK = { last: 0, rage: [] };
+const INC = { list: [], t: 50 };
+const STCOL = [0x8a2a2a, 0x2a4a8a, 0x3a6a3a, 0x555555, 0x6a4a2a, 0x222222];
+function railAt(inc, t) { return rectPos(inc.rect, ((t % inc.per) + inc.per) % inc.per); }
+/* ---------- 喇叭 ---------- */
+function playHorn(car) { (car ? [392, 494] : [820]).forEach(f => AU.tone(f, 0.3, 0.2, 'sawtooth')); }
+function honk() {
+  const v = P.veh; if (!v || P.mode !== 'vehicle' || MODAL.open) return;
+  const now = performance.now(); if (now - HK.last < 260) return; HK.last = now;
+  playHorn(v.spec.kind === 'car'); scareNear(v.x, v.z, 9);
+  if (v.police && S.onDuty) return;
+  const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw); let best = null, bd = 1e9;
+  for (const t of TRAFFIC) {
+    if (t.cop || t.em || t.big || t.flag || t.state === 'gone' || t.state === 'parked' || t.state === 'respond') continue;
+    const dx = t.px - v.x, dz = t.pz - v.z, d = Math.hypot(dx, dz); if (d < 2 || d > 24) continue;
+    if ((dx * fx + dz * fz) / d < 0.82) continue; if (d < bd) { bd = d; best = t; }
+  }
+  if (!best || HK.rage.length) return;
+  best.hk = (best.hk || 0) + 1;
+  const justified = best.state === 'broken' || (best.state === 'drive' && best.speed < 1.2);
+  let p = justified ? 0.04 : 0.1 + 0.25 * (best.hk - 1); if (best.state === 'stopped') p *= 0.6; if (best.hk >= 4) p = 0.9;
+  if (Math.random() < p) startRage(best, justified);
+}
+function startRage(car, justified) {
+  car.state = 'stopped'; car.speed = 0; car.flag = true;
+  const lx = -Math.cos(car.yaw), lz = Math.sin(car.yaw);
+  const h = spawnHuman({ fem: Math.random() < 0.3, shirt: pick(STCOL), pants: 0x222222, data: { role: 'rager', ai: false } }, car.px + lx * 2.2, car.pz + lz * 2.2, car.yaw);
+  const G = { car, h, ph: 'out', t: 0, justified, hit: false, asked: false, askT: 0, sayT: 1, hitT: 0 }; h.rg = G; HK.rage.push(G);
+  say(h, pick(['按什麼按啊！', '你找碴是不是？', '會不會開車啊！']), { fem: h.P.fem });
+}
+function updateRage(dt) {
+  for (let k = HK.rage.length - 1; k >= 0; k--) {
+    const G = HK.rage[k], h = G.h; G.t += dt; let pose = 'idle', sp = 0;
+    const d = dist(h.x, h.z, P.x, P.z);
+    if (G.ph === 'out') { if (G.t > 0.8) G.ph = 'walk'; }
+    else if (G.ph === 'walk') {
+      if (d > 75) G.ph = 'back';
+      else if (d > 2.2) { moveHuman(h, P.x - h.x, P.z - h.z, d > 12 ? 5.6 : 3.4, dt); pose = d > 12 ? 'run' : 'walk'; sp = d > 12 ? 5.6 : 3.4; G.sayT -= dt; if (G.sayT <= 0) { G.sayT = 3.5; say(h, pick(['你下來！', '下車講清楚！', '給我下來！']), { fem: h.P.fem }); } }
+      else G.ph = 'talk';
+    } else if (G.ph === 'talk' || G.ph === 'wait') {
+      h.yaw = Math.atan2(P.x - h.x, P.z - h.z); pose = 'talk';
+      if (d > 4) { moveHuman(h, P.x - h.x, P.z - h.z, 3, dt); pose = 'walk'; sp = 3; }
+      if (G.ph === 'talk' && !MODAL.open && !P.anim) { G.askT += dt; if (!G.asked || G.askT > 5) { G.asked = true; G.askT = 0; rageDialog(G); } }
+      if (G.ph === 'wait') { G.sayT -= dt; if (G.sayT <= 0) { G.sayT = 6; say(h, pick(['警察來了你就知道！', '你給我等著！', '我才沒有錯！']), { fem: h.P.fem }); } }
+    } else if (G.ph === 'fight') {
+      if (d > 80) G.ph = 'back';
+      else if (d > 1.6) { moveHuman(h, P.x - h.x, P.z - h.z, 4, dt); pose = 'run'; sp = 4; }
+      else { h.yaw = Math.atan2(P.x - h.x, P.z - h.z); G.hitT -= dt; pose = Math.floor(G.t * 3) % 2 ? 'aim' : 'talk'; if (G.hitT <= 0) { G.hitT = 1.1; G.hit = true; AU.punchHit(); hurtPlayer(4 + ((Math.random() * 3) | 0), h.x, h.z); } }
+    } else if (G.ph === 'down') { G.dt = (G.dt || 0) + dt; pose = G.dt < 5 ? 'stun' : 'idle'; if (G.dt > 6) { G.ph = 'back'; h.state = 'idle'; h.hp = 60; } }
+    else if (G.ph === 'back') {
+      const c = G.car; if (dist(h.x, h.z, c.px, c.pz) > 2.2) { moveHuman(h, c.px - h.x, c.pz - h.z, 3.4, dt); pose = 'walk'; sp = 3.4; }
+      else { removeHuman(h); c.state = 'drive'; c.flag = false; c.speed = 2; G.ph = 'gone'; HK.rage.splice(k, 1); continue; }
+    } else if (G.ph === 'cuffed') { G.ct = (G.ct || 0) + dt; pose = 'cuffed'; if (G.ct > 8) { removeHuman(h); G.car.state = 'drive'; G.car.flag = false; HK.rage.splice(k, 1); continue; } }
+    if (h.dead) { HK.rage.splice(k, 1); G.car.flag = false; G.car.state = 'drive'; continue; }
+    posePerson(h.P, G.ph === 'down' && pose === 'stun' ? 'stun' : pose, dt, sp); h.P.gun.visible = false; h.P.g.rotation.y = h.yaw || 0; h.P.g.position.set(h.x, G.ph === 'down' ? 0.2 : 0.2, h.z);
+  }
+}
+function rageDialog(G) {
+  const ln = G.justified ? '「你前面有路也不走，還一直按喇叭？」' : pick(['「你按那麼兇是怎樣？很了不起嗎？」', '「我開得好好的，你按什麼喇叭！」']);
+  const note = G.justified ? '（其實是對方擋到路了）' : '（你按喇叭按得有點兇）';
+  const pay = Math.round(rand(300, 800) / 50) * 50;
+  MODAL.show(`<h2>😡 車主下車理論</h2><p>${ln}</p><p style="font-size:12px;opacity:.7">${note}</p>`, [
+    ['🙇 道歉', 'g', () => { MODAL.close(); if (Math.random() < 0.7) { say(G.h, '哼，下次小心點。', { fem: G.h.P.fem }); G.ph = 'back'; toast('good', '道歉有用', '對方氣消了，回車上離開'); } else rageMoney(G, pay); }],
+    ['💰 賠錢和解 ' + fmtMoney(pay), 'g', () => { MODAL.close(); if (S.money < pay) { radio('你身上錢不夠。', 'warn'); return; } S.money -= pay; txn(-pay, '路邊糾紛和解金'); updateHUD(true); say(G.h, '早這樣不就好了。', { fem: G.h.P.fem }); G.ph = 'back'; toast('info', '和解', '付了 ' + fmtMoney(pay) + '，對方離開'); }],
+    ['😡 吵回去', 'r', () => { MODAL.close(); G.ph = 'fight'; say(G.h, '你說什麼！', { fem: G.h.P.fem }); }],
+    ['📞 叫警察來處理', 'r', () => { MODAL.close(); rageCallPolice(G); }],
+    ['🚗 轉身離開', '', () => { MODAL.close(); G.ph = 'back'; say(G.h, '喂！你不要走！', { fem: G.h.P.fem }); }],
+  ]);
+}
+function rageMoney(G, pay) {
+  MODAL.show(`<h2>😡 車主不接受道歉</h2><p>「道歉有什麼用！賠我 ${fmtMoney(pay)} 精神損失！」</p>`, [
+    ['賠錢', 'g', () => { MODAL.close(); if (S.money >= pay) { S.money -= pay; txn(-pay, '路邊糾紛和解金'); updateHUD(true); G.ph = 'back'; } else radio('你身上錢不夠。', 'warn'); }],
+    ['不賠', 'r', () => { MODAL.close(); G.ph = 'fight'; }],
+    ['📞 叫警察', 'r', () => { MODAL.close(); rageCallPolice(G); }]]);
+}
+function rageCallPolice(G) {
+  if (RP.act) { radio('已經有報案在處理了。', 'info'); G.ph = 'talk'; return; }
+  G.ph = 'wait'; G.sayT = 3; radio('📞 110：「收到，路邊糾紛，請在原地等候，員警正在趕過去。」', 'radio'); AU.radio();
+  const A = RP.act = { k: 'dispute', real: true, via: 'phone', x: P.x, z: P.z, t: 0, Rs: [], rg: G };
+  A.Rs.push(spawnResponder('police', P.x, P.z, { arrive: 10, onArrive: (R) => { const a = RP.act; if (!a || a.rg !== G) { responderLeave(R); return; } const c = R.car, lx = -Math.cos(c.yaw), lz = Math.sin(c.yaw); const o = spawnOfficer(c.x + lx * 1.8, c.z + lz * 1.8); o.kind2 = 'report'; o.R = R; o.rp = { mode: 'toRage', t: 0, wt: 0, rg: G }; } }));
+}
+function rageMediate(G, o) {
+  let txt, fine = 0;
+  if (G.hit) { txt = '員警：「對方動手打人，已依傷害罪（刑法第 277 條）帶回偵辦。你需要驗傷的話，後續可以到醫院開驗傷單。」'; G.ph = 'cuffed'; G.h.pose = 'cuffed'; G.h.state = 'cuffed'; AU.cuff(); }
+  else if (!G.justified) { fine = 600; txt = '員警：「雙方都冷靜一點。喇叭不能亂按、也不能一直按，這次舉發一次，請遵守喇叭使用規定。」罰鍰 ' + fmtMoney(fine) + '。對方也被勸導離開了。'; G.ph = 'back'; }
+  else { txt = '員警：「是對方停在路上不走，我們已經勸導他了，請兩位各自離開，不要再起衝突。」'; G.ph = 'back'; }
+  MODAL.show(`<h2>👮 員警調解</h2><p>${txt}</p>`, [['好的', 'g', () => { MODAL.close(); if (fine) { S.money = Math.max(0, S.money - fine); txn(-fine, '交通罰鍰（喇叭使用）'); updateHUD(true); toast('bad', '🧾 罰鍰 ' + fmtMoney(fine), '不當使用喇叭'); } rpFinish(o); }]]);
+}
+/* ---------- 打到街頭罪犯 ---------- */
+function streetHit(r, type) {
+  const h = r.h; if (!h || !['thief', 'brawl', 'rager'].includes(h.role)) return false;
+  if (h.dead) return true;
+  const dmg = type === 'punch' ? (r.baton ? 34 : 30) : type === 'taser' ? 100 : (r.head ? 200 : (r.dmg || 40));
+  h.hp -= dmg;
+  if (h.hp <= 0) { killNPC(h); h.alive = true; radio('嫌犯倒地不起。', 'warn'); if (h.inc) h.inc.deadT = 1; return true; }
+  if (h.hp <= 45 || type === 'taser') streetCaught(h);
+  else if (h.role === 'rager' && h.rg && h.rg.ph !== 'fight' && h.rg.ph !== 'down') { h.rg.ph = 'fight'; }
+  return true;
+}
+function streetCaught(h) {
+  h.state = 'stun'; h.pose = 'stun'; h.st = 5; if (h.P.gun) h.P.gun.visible = false;
+  if (h.role === 'rager') { if (h.rg) h.rg.ph = 'down'; return; }
+  h.street = 'caught'; if (h.inc) { h.inc.caughtT = 0; if (h.inc.thief === h || h.inc.atk === h) h.inc.state = 'caught'; }
+  say(h, pick(['不要打了！我投降！', '好痛…我不跑了…']), {});
+}
+/* ---------- 街頭事件 ---------- */
+function incNear(r) { let b = null, bd = r; for (const i of INC.list) { if (i.over && !(i.state === 'escaped' && (i.endT || 0) < 40)) continue; const f = incFocus(i); const d = dist(f.x, f.z, P.x, P.z); if (d < bd) { bd = d; b = i; } } return b; }
+function incFocus(i) { if (i.kind === 'drunk' && i.car) return { x: i.car.px, z: i.car.pz }; const h = i.thief || i.atk; if (h && !h.gone) return { x: h.x, z: h.z }; return { x: i.x, z: i.z }; }
+function mkMan(x, z, role, yaw, col) { return spawnHuman({ shirt: col != null ? col : pick(STCOL), pants: 0x222222, data: { role, ai: false } }, x, z, yaw || 0); }
+function pickKind() {
+  const t = S.time / 60, night = t >= 21 || t < 5;
+  const w = night ? { snatch: 10, smash: 12, brk: 25, holdup: 18, brawl: 12, drunk: 20 } : { snatch: 26, smash: 14, brk: 8, holdup: 10, brawl: 24, drunk: 10 };
+  let s = 0; for (const k in w) s += w[k]; let r = Math.random() * s; for (const k in w) { r -= w[k]; if (r <= 0) return k; } return 'snatch';
+}
+const INCDESC = { snatch: '搶奪', pick: '扒竊', smash: '砸車竊盜', brk: '闖空門', holdup: '持槍搶劫', fist: '鬥毆', knife: '持刀行兇', gun: '持槍行兇', drunk: '酒駕肇事' };
+function spawnIncident(kind) {
+  if (kind === 'drunk') return incDrunk();
+  if (kind === 'brawl') return incBrawl();
+  const sp = sidewalkSpot(30, 85); if (!sp || dist(sp.x, sp.z, P.x, P.z) > 120) return null;
+  const inc = { id: Math.random(), kind, sub: kind, x: sp.x, z: sp.z, rect: sp.rect, per: sp.per, rt: sp.t, age: 0, state: 'run', over: false, caughtT: 0, victim: null, car: null };
+  if (kind === 'snatch') inc.sub = Math.random() < 0.5 ? 'snatch' : 'pick';
+  if (kind === 'smash') { const car = TRAFFIC.find(t => t.state === 'parked' && !t.flag && !t.cop && dist(t.px, t.pz, sp.x, sp.z) < 11); if (!car) { inc.kind = 'brk'; inc.sub = 'brk'; } else inc.car = car; }
+  if (inc.kind === 'snatch' || inc.kind === 'holdup') { inc.victim = spawnHuman({ fem: Math.random() < 0.5, shirt: pick(STCOL), pants: 0x333333, data: { role: 'civ', ai: false } }, sp.x, sp.z, 0); inc.victim.inc = inc; }
+  const t0 = sp.t - 12; const [sx, sz] = railAt(inc, t0);
+  const th = mkMan(sx, sz, 'thief', 0); th.inc = inc; th.street = 'approach'; th.rt = t0; inc.thief = th;
+  if (inc.kind === 'holdup') { th.P.gun.visible = true; }
+  INC.list.push(inc); return inc;
+}
+function incAnnounce(inc, text) { const f = incFocus(inc); if (dist(f.x, f.z, P.x, P.z) < 90) radio(text, 'warn'); if (S.onDuty && !MIS.cur) radio('📻 勤務指揮中心：附近有' + INCDESC[inc.sub] + '案，請前往處理。', 'radio'); }
+function thiefStep(inc, dt) {
+  const th = inc.thief; if (!th || th.gone) return; let pose = 'idle', sp = 0; th.stT = (th.stT || 0) + dt;
+  if (th.street === 'caught') {
+    th.st -= dt; pose = th.st > 0 ? 'stun' : 'kneel'; inc.caughtT += dt;
+    if (inc.caughtT > 45 && !inc.over) { th.street = 'flee'; th.hp = 60; th.state = 'idle'; th.stT = 0; say(th, '我才不要被抓！', {}); }
+  } else if (th.street === 'approach') {
+    const tx = inc.rt; th.rt += 2.4 * dt; const [x, z] = railAt(inc, th.rt); th.yaw = Math.atan2(x - th.x, z - th.z); th.x = x; th.z = z; pose = 'walk'; sp = 2.4;
+    if (th.rt >= tx - 0.6) { th.street = 'act'; th.stT = 0; if (inc.victim) inc.victim.yaw = Math.atan2(th.x - inc.victim.x, th.z - inc.victim.z); th.yaw = Math.atan2(inc.x - th.x, inc.z - th.z); }
+  } else if (th.street === 'act') {
+    const k = inc.kind; th.yaw = Math.atan2(inc.x - th.x, inc.z - th.z);
+    if (k === 'snatch') { pose = 'talk'; if (th.stT > 1.0) { rbStealStart(inc); } }
+    else if (k === 'holdup') { pose = 'aim'; th.P.gun.visible = true; if (inc.victim) inc.victim.pose = 'hands'; if (!inc.shouted) { inc.shouted = true; say(th, '把錢交出來！', {}); incAnnounce(inc, '😱 附近有人被持槍搶劫！'); scareNear(inc.x, inc.z, 25); } if (th.stT > 7) rbStealStart(inc); }
+    else if (k === 'smash') { pose = 'crouch'; if (!inc.smashed && th.stT > 1.5) { inc.smashed = true; AU.glass && AU.glass(); AU.noiseBurst && AU.noiseBurst(0.25, 0.6, 3500, 0.8); carAlarm(inc.car, 14); incAnnounce(inc, '🚨 有人砸車窗偷東西，警報器大響！'); } if (th.stT > 4) rbStealStart(inc); }
+    else if (k === 'brk') { pose = 'crouch'; if (Math.floor(th.stT * 2) !== th.clk) { th.clk = Math.floor(th.stT * 2); if (dist(th.x, th.z, P.x, P.z) < 25) AU.click(); } if (th.stT > 8) rbStealStart(inc); }
+  } else if (th.street === 'flee') {
+    th.rt += 6.3 * dt; const [x, z] = railAt(inc, th.rt); th.yaw = Math.atan2(x - th.x, z - th.z); th.x = x; th.z = z; pose = 'run'; sp = 6.3;
+    if (th.stT > 22 || dist(th.x, th.z, P.x, P.z) > 190) { inc.state = 'escaped'; inc.over = !inc.reported ? true : inc.over; th.gone = true; removeHuman(th); if (inc.victim) inc.vT = 0; return; }
+  }
+  if (th.street === 'caught' && th.hp <= 0) return;
+  posePerson(th.P, pose, dt, sp); th.P.g.rotation.y = th.yaw || 0; th.P.g.position.set(th.x, 0.2, th.z);
+}
+function rbStealStart(inc) {
+  const th = inc.thief; th.street = 'flee'; th.stT = 0; if (th.P.gun) th.P.gun.visible = inc.kind === 'holdup';
+  if (inc.victim) { inc.victim.pose = 'hands'; inc.vT = 0; say(inc.victim, inc.sub === 'pick' ? '我的錢包不見了！' : '搶劫啊！救命啊！', { fem: inc.victim.P.fem }); scareNear(inc.x, inc.z, 22); }
+  if (inc.kind === 'snatch') incAnnounce(inc, inc.sub === 'pick' ? '👛 有人被扒走錢包！嫌犯往前面跑了！' : '😱 有人被搶劫！嫌犯正在逃跑！');
+  else if (inc.kind === 'holdup') incAnnounce(inc, '🏃 搶匪拿了錢正在逃跑！');
+  else if (inc.kind === 'brk') incAnnounce(inc, '🏠 有人闖空門得手，正在逃走！');
+  else incAnnounce(inc, '🏃 竊賊拿了東西逃跑！');
+  say(th, '閃開！', {});
+}
+function incBrawl() {
+  const sp = sidewalkSpot(40, 90); if (!sp || dist(sp.x, sp.z, P.x, P.z) > 130) return null;
+  const r = Math.random(), sub = r < 0.5 ? 'fist' : r < 0.8 ? 'knife' : 'gun';
+  const a = mkMan(sp.x - 0.6, sp.z, 'brawl', Math.PI / 2), b = mkMan(sp.x + 0.6, sp.z, sub === 'fist' ? 'brawl' : 'civ', -Math.PI / 2);
+  const inc = { id: Math.random(), kind: 'brawl', sub, x: sp.x, z: sp.z, rect: sp.rect, per: sp.per, rt: sp.t, age: 0, state: 'run', over: false, atk: a, vic: b, hs: [a, b], caughtT: 0, shT: 2 };
+  a.inc = b.inc = inc; a.hp = b.hp = 100; if (sub === 'gun') a.P.gun.visible = true;
+  INC.list.push(inc); scareNear(sp.x, sp.z, 16);
+  radio(sub === 'fist' ? '👂 遠處傳來叫罵聲，好像有人在打架……' : sub === 'knife' ? '👂 前面有人在吵架，其中一個手上好像有刀！' : '👂 前面有人在爭執，其中一個好像拿著槍！', 'info');
+  if (S.onDuty && !MIS.cur) radio('📻 勤務指揮中心：附近有' + INCDESC[sub] + '案，請前往處理。', 'radio');
+  return inc;
+}
+function brawlStep(inc, dt) {
+  const a = inc.atk, b = inc.vic, sub = inc.sub; inc.age += dt;
+  const near = dist(inc.x, inc.z, P.x, P.z) < 45;
+  if (sub === 'fist') {
+    if (inc.state === 'run') { inc.shT -= dt; if (inc.shT <= 0 && near) { inc.shT = rand(3, 5); say(pick(inc.hs), pick(['你找死啊！', '再說一次試試看！', '來啊！', '打死你！']), {}); } }
+    inc.hs.forEach((h, i) => { if (h.street === 'caught' || h.dead) return; const ph = (Math.floor(inc.age * 3) + i) % 2; posePerson(h.P, ph ? 'aim' : 'talk', dt, 0); h.P.gun.visible = false; h.P.g.rotation.y = h.yaw; h.P.g.position.set(h.x + Math.sin(inc.age * 9 + i * 2) * 0.15, 0.2, h.z); });
+    if (inc.age > 70 && inc.state === 'run' && !inc.over) { inc.over = true; inc.state = 'ended'; inc.endT = 0; }
+  } else {
+    // 持刀／持槍：受害者先求饒，之後倒地，行兇者逃跑
+    if (!inc.hurtDone && inc.age < (sub === 'gun' ? 12 : 10)) {
+      b.pose = 'hands'; a.pose = 'aim'; a.P.gun.visible = sub === 'gun';
+      posePerson(b.P, 'hands', dt, 0); posePerson(a.P, 'aim', dt, 0); inc.shT -= dt;
+      if (near && inc.shT <= 0) { inc.shT = sub === 'gun' ? 2.2 : 3.5; say(a, pick(sub === 'gun' ? ['我開槍了喔！', '跪下！'] : ['我捅死你！', '把錢拿來！']), {}); say(b, pick(['不要啊！', '救命！']), {}); }
+      if (sub === 'gun' && inc.age > 7 && inc.shT === 2.2 && near) { AU.shot(dist(a.x, a.z, P.x, P.z)); spawnFX(new THREE.Vector3(a.x + Math.sin(a.yaw) * 0.6, 1.4, a.z + Math.cos(a.yaw) * 0.6), 0xffd27a, 0.1, 0.08); scareNear(a.x, a.z, 40); }
+    } else if (!inc.hurtDone) {
+      inc.hurtDone = true; b.hp = 30; b.state = 'down'; b.pose = 'down'; b.vic = true; bloodPool(b.x, b.z); a.rt0 = null; scareNear(a.x, a.z, 40);
+      if (sub === 'gun') { AU.shot(dist(a.x, a.z, P.x, P.z)); scareNear(a.x, a.z, 50); }
+      if (near) radio(sub === 'knife' ? '😨 有人被刺傷倒地了！快叫救護車和警察！' : '😨 槍聲！有人中槍倒地了！快叫救護車和警察！', 'warn');
+      a.street = a.street === 'caught' ? 'caught' : 'flee'; a.stT = 0; a.rt = inc.rt;
+    }
+    if (b.state === 'down' && !b.dead) { posePerson(b.P, 'down', dt, 0); b.P.g.position.set(b.x, 0.2, b.z); b.downT = (b.downT || 0) + dt; if (b.downT > 160) { removeHuman(b); inc.vic = null; } }
+    if (a.street === 'flee' && !a.gone) {
+      a.rt += 6.2 * dt; const [x, z] = railAt(inc, a.rt); a.yaw = Math.atan2(x - a.x, z - a.z); a.x = x; a.z = z; a.stT += dt; posePerson(a.P, 'run', dt, 6.2); a.P.g.position.set(a.x, 0.2, a.z); a.P.g.rotation.y = a.yaw;
+      if (a.stT > 20 || dist(a.x, a.z, P.x, P.z) > 190) { a.gone = true; removeHuman(a); inc.state = 'escaped'; }
+    } else if (a.street === 'caught' && !a.gone) { a.st -= dt; inc.caughtT += dt; posePerson(a.P, a.st > 0 ? 'stun' : 'kneel', dt, 0); a.P.g.position.set(a.x, 0.2, a.z); if (inc.caughtT > 45) { a.street = 'flee'; a.stT = 0; a.hp = 60; a.state = 'idle'; } }
+    if (inc.hurtDone && (a.gone || a.street === 'caught') && !inc.over && !inc.vic) inc.over = true;
+  }
+}
+function incDrunk() {
+  const r = randomSegNear(P.x, P.z, 70, 130); if (!r) return null;
+  const car = new NPCVeh('car', pick(['sedan', 'suv', 'pickup']), false); car.place(...r); car.flag = true; car.maxSp = 17; car.runRed = true; car.plate = genPlate(); car.state = 'drive'; TRAFFIC.push(car);
+  const sg = car.seg, vs = car.s + rand(45, 65), inc = { id: Math.random(), kind: 'drunk', sub: 'drunk', x: car.px, z: car.pz, age: 0, state: 'run', over: false, car, plate: car.plate, hit: false, caughtT: 0 };
+  if (vs < sg.L - 14) { const vx = sg.x0 + sg.dx * vs + sg.rx * (sg.w / 2 + 1.4), vz = sg.z0 + sg.dz * vs + sg.rz * (sg.w / 2 + 1.4); inc.vic = spawnHuman({ shirt: pick(STCOL), pants: 0x333333, data: { role: 'civ', ai: false } }, vx, vz, 0); inc.vic.inc = inc; inc.vs = vs; inc.seg = sg; }
+  INC.list.push(inc); if (dist(car.px, car.pz, P.x, P.z) < 160) radio('🚗 遠處有一台車開得歪歪扭扭，疑似酒駕！', 'info');
+  return inc;
+}
+function drunkStep(inc, dt) {
+  const c = inc.car; inc.age += dt;
+  if (!c || c.state === 'gone' || inc.over) return;
+  if (c.state === 'drive' || c.state === 'flee') { c.offT = c.seg.w * 0.25 + Math.sin(inc.age * 1.7) * c.seg.w * (inc.hit ? 0.1 : 0.24); c.runRed = true; }
+  inc.x = c.px; inc.z = c.pz;
+  if (inc.vic && !inc.hit) {
+    if (c.seg !== inc.seg) { removeHuman(inc.vic); inc.vic = null; }
+    else if (c.s >= inc.vs - 2.5) { inc.hit = true; const v = inc.vic; v.hp = 30; v.state = 'down'; v.pose = 'down'; v.vic = true; bloodPool(v.x, v.z); c.maxSp = 24; scareNear(v.x, v.z, 40); AU.noiseBurst && AU.noiseBurst(0.3, 0.8, 800, 0.6); if (dist(v.x, v.z, P.x, P.z) < 120) radio('💥 砰！有人被車撞倒，肇事車輛沒有停下來就逃逸了！車牌 ' + inc.plate, 'warn'); }
+  }
+  if (inc.vic && inc.vic.state === 'down') { posePerson(inc.vic.P, 'down', dt, 0); inc.vic.P.g.position.set(inc.vic.x, 0.2, inc.vic.z); inc.vic.downT = (inc.vic.downT || 0) + dt; if (inc.vic.downT > 160) { removeHuman(inc.vic); inc.vic = null; } }
+  // 警車逼停（上班中、開警笛靠近）
+  if (S.onDuty && P.mode === 'vehicle' && P.veh.police && P.veh.siren && dist(P.x, P.z, c.px, c.pz) < 9 && c.state !== 'stopped') { c.state = 'stopped'; c.speed = 0; inc.state = 'stopped'; award(3, 400, '攔下酒駕肇逃車輛'); radio('🚓 酒駕車輛被你逼停了，駕駛被帶回。', 'info'); inc.over = true; setTimeout(() => { c.flag = false; c.state = 'gone'; scene.remove(c.mesh); }, 6000); }
+  if (inc.age > 70 || dist(c.px, c.pz, P.x, P.z) > 320) { inc.over = true; inc.state = 'escaped'; c.flag = false; c.state = 'drive'; c.maxSp = 12; c.runRed = false; }
+}
+function updateIncidents(dt) {
+  for (let k = INC.list.length - 1; k >= 0; k--) {
+    const inc = INC.list[k];
+    if (inc.kind === 'brawl') brawlStep(inc, dt); else if (inc.kind === 'drunk') drunkStep(inc, dt); else thiefStep(inc, dt);
+    if (inc.victim) { const v = inc.victim; if (inc.vT != null) { inc.vT += dt; if (inc.vT > 4) { v.pose = 'idle'; } } posePerson(v.P, v.pose === 'hands' ? 'hands' : 'idle', dt, 0); v.P.g.rotation.y = v.yaw || 0; v.P.g.position.set(v.x, 0.2, v.z); }
+    // 結案清理
+    inc.endT = (inc.endT == null && inc.over) ? 0 : inc.endT; if (inc.over) { inc.endT = (inc.endT || 0) + dt; if (inc.endT > (inc.state === 'escaped' ? 45 : 12) || dist(incFocus(inc).x, incFocus(inc).z, P.x, P.z) > 230) { incClean(inc); INC.list.splice(k, 1); } }
+    else if (inc.age !== undefined && (inc.kind !== 'drunk') && !inc.over) { inc.age += (inc.kind === 'brawl' ? 0 : dt); if (inc.age > 200) inc.over = true; }
+  }
+  INC.t -= dt;
+  if (INC.t <= 0) {
+    INC.t = rand(70, 150);
+    if (GAME.running && !MODAL.open && !P.inside && !W.stars && !INC.list.some(i => !i.over) && S.day >= 1) { if (S.onDuty && MIS.cur) return; spawnIncident(pickKind()); }
+  }
+}
+function incClean(inc) { for (const h of [inc.thief, inc.victim, inc.atk, inc.vic]) if (h && !h.gone && MHUMANS.includes(h)) removeHuman(h); if (inc.kind === 'drunk' && inc.car && inc.car.state === 'drive') { inc.car.flag = false; } }
+/* ---------- 玩家逮捕／警察抵達 ---------- */
+function streetInteracts() {
+  const L = []; if (P.mode !== 'foot') return L;
+  for (const inc of INC.list) {
+    const h = inc.thief || inc.atk;
+    if (h && h.street === 'caught' && !inc.over && dist(h.x, h.z, P.x, P.z) < 3.4) L.push({ x: h.x, z: h.z, r: 3.4, label: S.onDuty ? '上銬逮捕嫌犯' : '壓制嫌犯並報警', act: () => incPlayerArrest(inc, h) });
+    const v = inc.vic && inc.vic.state === 'down' && !inc.vic.dead ? inc.vic : null;
+    if (v && dist(v.x, v.z, P.x, P.z) < 3.4) L.push({ x: v.x, z: v.z, r: 3.4, label: '查看傷者（叫救護車）', act: () => rpStart('accident', 'phone') });
+  }
+  return L;
+}
+function incPlayerArrest(inc, h) {
+  h.state = 'cuffed'; h.pose = 'cuffed'; h.street = 'cuffed'; AU.cuff(); inc.over = true; inc.state = 'arrested'; inc.endT = 0;
+  if (S.onDuty) { award(3, 300, '逮捕' + INCDESC[inc.sub] + '現行犯'); radio('嫌犯已上銬，支援警力會帶回。', 'info'); }
+  else {
+    radio('📞 110：「收到，已派員前往，請你控制住嫌犯等候。」', 'radio'); inc.reported = true;
+    spawnResponder('police', h.x, h.z, { arrive: 10, onArrive: (R) => { toast('good', '🏅 見義勇為', '警方帶走嫌犯，被害人與警方致謝，獎金 $500'); S.money += 500; txn(500, '見義勇為獎金'); pushMsg('大墩分局', '感謝您協助壓制' + INCDESC[inc.sub] + '現行犯並通報，獎金 $500 已匯入。'); AU.good(); updateHUD(true); responderLeave(R, 2500); } });
+  }
+}
+function incArrive(inc, o) {
+  const h = inc.thief || inc.atk; inc.reported = true;
+  if (inc.kind === 'drunk') {
+    const c = inc.car;
+    if (c && c.state !== 'gone' && !inc.over && dist(c.px, c.pz, o.x, o.z) < 140 && Math.random() < 0.6) { c.state = 'stopped'; c.speed = 0; inc.over = true; inc.state = 'stopped'; radio('🚓 員警攔下了酒駕車輛，駕駛已被帶回。', 'info'); setTimeout(() => { if (c.state === 'stopped') { c.flag = false; c.state = 'gone'; scene.remove(c.mesh); } }, 6000); incPayout(300, '酒駕肇逃通報'); }
+    else { radio('👮 員警到場，肇事車輛已經逃逸，已通報全市攔查。', 'info'); incCase(inc); }
+    return;
+  }
+  if (h && h.street === 'caught' && !h.gone) { h.state = 'cuffed'; h.pose = 'cuffed'; h.street = 'cuffed'; AU.cuff(); inc.over = true; inc.state = 'arrested'; inc.endT = 0; radio('👮 員警到場，把倒地的嫌犯上銬帶走了。', 'info'); incPayout(500, '壓制現行犯'); return; }
+  if (inc.kind === 'brawl' && inc.sub === 'fist' && inc.state === 'run') { for (const x of inc.hs) { x.state = 'cuffed'; x.pose = 'cuffed'; x.street = 'cuffed'; } AU.cuff(); inc.over = true; inc.state = 'arrested'; inc.endT = 0; radio('👮 員警到場制伏了鬥毆的兩個人。', 'info'); incPayout(300, '通報街頭鬥毆'); return; }
+  if (h && !h.gone && h.street !== 'flee') { h.state = 'cuffed'; h.pose = 'cuffed'; h.street = 'cuffed'; AU.cuff(); inc.over = true; inc.state = 'arrested'; inc.endT = 0; radio('👮 員警當場逮捕了嫌犯。', 'info'); incPayout(400, '通報犯罪現行犯'); return; }
+  radio('👮 員警到場，嫌犯已經逃走了，警方會調閱監視器追緝。', 'info'); incCase(inc);
+}
+function incPayout(m, why) { setTimeout(() => { S.money += m; txn(m, '警方檢舉獎金（' + why + '）'); toast('good', '🏅 熱心報案', '警方感謝你，獎金 ' + fmtMoney(m)); pushMsg('大墩分局', '感謝您撥打 110 通報「' + why + '」，檢舉獎金 ' + fmtMoney(m) + ' 已匯入。'); AU.good(); updateHUD(true); }, 1500); }
+function incCase(inc) { rpEnsure(); const no = '110-' + String(S.day * 100 + S.cases.length + 1).padStart(5, '0'); S.cases.unshift({ no, k: 'street', day: S.day, due: S.day + 2 + ((Math.random() * 3) | 0), score: 1, stage: 1, loss: 0, key: '', st: 'open', what: INCDESC[inc.sub] }); pushMsg('大墩分局', '您通報的「' + INCDESC[inc.sub] + '」已建檔（案號 ' + no + '），警方調閱監視器追緝嫌犯，有進度會通知您。'); }
+function updateStreet(dt) { updateRage(dt); updateIncidents(dt); }
 
 /* ---------- GTA5 式通緝導演：星級決定警力、距離、強度 ---------- */
 const WSTAR = [null,
@@ -6398,7 +6651,7 @@ function useItem(k) {
 const PHONE = { app: 'home', sel: 0, qty: 1000, cat: '食品', msg: '' };
 const APPS = [
   ['stock', '📈', '股票'], ['shop', '🛒', '購物'], ['job', '💼', '求職'], ['map', '🗺️', '地圖'],
-  ['msg', '💬', '訊息'], ['bank', '🏦', '銀行'], ['bag', '🎒', '背包'], ['news', '📰', '新聞'], ['r110', '📞', '110報案'],
+  ['msg', '💬', '訊息'], ['bank', '🏦', '銀行'], ['bag', '🎒', '背包'], ['news', '📰', '新聞'], ['r110', '📞', '110報案'], ['quick', '⚡', '叫車叫餐'],
 ];
 function openPhone(app) {
   if (!GAME.running || MODAL.open) return;
@@ -6476,7 +6729,7 @@ function renderPhone() {
   on('#phX', () => phClose());
   on('#phHome', () => { if (PHONE.app === 'home') phClose(); else { PHONE.app = 'home'; PHONE.msg = ''; renderPhone(); } });
   on('#phBack', () => { PHONE.app = PHONE.app === 'stockD' ? 'stock' : 'home'; PHONE.msg = ''; renderPhone(); });
-  on('[data-app]', el => { const a = el.dataset.app; if (a === 'map') { phClose(); toggleMap(); return; } PHONE.app = a; PHONE.msg = ''; renderPhone(); });
+  on('[data-app]', el => { const a = el.dataset.app; if (a === 'map') { phClose(); toggleMap(); return; } if (a === 'quick') { phClose(); setTimeout(quickMenu, 60); return; } PHONE.app = a; PHONE.msg = ''; renderPhone(); });
   on('[data-rp]', el => rpPhoneClick(el.dataset.rp));
   on('[data-st]', el => { PHONE.sel = +el.dataset.st; PHONE.app = 'stockD'; renderPhone(); });
   on('[data-q]', el => { PHONE.qty = +el.dataset.q; renderPhone(); });
@@ -8103,7 +8356,7 @@ function findInteract() {
   if (MODAL.open) return null;
   const inVeh = P.mode === 'vehicle';
   let best = null, bd = 1e9;
-  const mi = MIS.interacts(); const list = STATIC_INTERACT.concat(mi, friendInteracts(), homeInteracts(), shopInteracts(), deliveryInteract(), taxiInteract(), blackInteracts(), reportInteracts(), JOB.cust ? [{ x: JOB.cust.x, z: JOB.cust.z, r: 2.8, label: '幫客人結帳', act: clerkGame }] : []);
+  const mi = MIS.interacts(); const list = STATIC_INTERACT.concat(mi, friendInteracts(), homeInteracts(), shopInteracts(), deliveryInteract(), taxiInteract(), blackInteracts(), reportInteracts(), streetInteracts(), JOB.cust ? [{ x: JOB.cust.x, z: JOB.cust.z, r: 2.8, label: '幫客人結帳', act: clerkGame }] : []);
   const pri = new Set(mi); // 任務的互動優先
   for (const it of list) { if (inVeh && !it.veh) continue; const d = dist(P.x, P.z, it.x, it.z) - (pri.has(it) ? 1.5 : 0); const r = inVeh ? it.r + 8 : it.r; if (d < r && d < bd) { bd = d; best = it; } }
   if (!best && !inVeh) { const pd = nearestChatPed(); if (pd) best = { x: pd.x, z: pd.z, r: 2.1, label: '和路人聊天', act: () => chatDialog(pd) }; }
