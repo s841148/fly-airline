@@ -1641,6 +1641,9 @@ function posePerson(P, pose, dt, speed) {
   } else if (pose === 'aim') {
     P.armR.rotation.x = -Math.PI / 2; P.armL.rotation.x = -1.45; P.armL.rotation.z = -0.55; P.elbowL.rotation.x = -0.15;
     P.legL.rotation.x = -0.15; P.legR.rotation.x = 0.2; P.kneeR.rotation.x = 0.2;
+  } else if (pose === 'ride') {
+    b.position.y = -0.42; P.legL.rotation.x = -1.35; P.legR.rotation.x = -1.35; P.legL.rotation.z = 0.12; P.legR.rotation.z = -0.12; P.kneeL.rotation.x = 1.25; P.kneeR.rotation.x = 1.25;
+    P.armL.rotation.x = -1.0; P.armR.rotation.x = -1.0; P.elbowL.rotation.x = -0.35; P.elbowR.rotation.x = -0.35; b.rotation.x = 0.1;
   } else if (pose === 'crouch') {
     b.position.y = -0.38; P.legL.rotation.x = -1.2; P.legR.rotation.x = -1.0; P.kneeL.rotation.x = 1.6; P.kneeR.rotation.x = 1.4;
     P.armR.rotation.x = -0.9; P.elbowR.rotation.x = -1.1; P.armL.rotation.x = -0.7; P.elbowL.rotation.x = -1.0; b.rotation.x = 0.08;
@@ -2715,7 +2718,7 @@ function vehicleCamera(v, dt, lookX, lookY, sAbs, car) {
   camera.position.set(v.x + sx * cyw + sz * syw, eyeY, v.z - sx * syw + sz * cyw);
   camera.rotation.set(P.pitch + shakeOff(), v.yaw + P.lookYaw + shakeOff(), 0);
   if (camera.fov !== 72) { camera.fov = 72; camera.updateProjectionMatrix(); }
-  if (CAMST.model) CAMST.model.g.visible = false; CAMST.d = 0;
+  if (CAMST.model && (P.mode !== 'vehicle' || CAMMODE === 'first')) CAMST.model.g.visible = false; CAMST.d = 0;
   if (v.parts.wheel) v.parts.wheel.rotation.z = v.steer * (car ? 1.6 : 0.5);
   VIEW.visible = false;
   camVehicle(v, car);
@@ -7371,6 +7374,16 @@ function camVehicle(v, car) {
   const t = rayCols(v.x, 1.4, v.z, dx / L, (ty - 1.4) / L, dz / L, L);
   if (t < L) { const k = Math.max(1.5, t - 0.3) / L; tx = v.x + dx * k; tz = v.z + dz * k; }
   camera.position.set(tx, ty, tz); camera.rotation.set(P.pitch - 0.12 + shakeOff(), yaw + shakeOff(), 0);
+  // 機車：騎士看得到（汽車車窗看不到就不顯示）
+  const key = (S.char || 'a') + (isCop() && S.onDuty ? 'p' : '');
+  if (!CAMST.model || CAMST.key !== key) playerModelBuild();
+  const m = CAMST.model, rider = !car;
+  m.g.visible = rider;
+  if (rider) {
+    const fx2 = -Math.sin(v.yaw), fz2 = -Math.cos(v.yaw);
+    m.g.position.set(v.x - fx2 * 0.12, 0.42, v.z - fz2 * 0.12); m.g.rotation.y = v.yaw + Math.PI; m.g.rotation.z = clamp(-(v.steer || 0) * 0.08, -0.12, 0.12);
+    posePerson(m, 'ride', 0.016, 0); m.gun.visible = false;
+  }
   return true;
 }
 
