@@ -4344,7 +4344,7 @@ function updateTrafficLaw(dt) {
   TLAW.flashT -= dt; for (const c of TLAW.cams) c.cd -= dt;
   const v = P.mode === 'vehicle' ? P.veh : null;
   TLAW.viol = null;
-  if (!v || S.onDuty || v.police) { TLAW.inter = v ? interAt(P.x, P.z) : null; updateCops(dt); return; }
+  if (!v || S.onDuty || v.police || (v.em && v.siren)) { TLAW.inter = v ? interAt(P.x, P.z) : null; updateCops(dt); return; }
   const kind = v.spec.kind; const kmh = Math.abs(v.speed) * 3.6; const lim = speedLimitAt(P.x, P.z);
   if (kmh > lim + 10) TLAW.viol = { type: 'speed', over: Math.round(kmh - lim), kmh: Math.round(kmh), lim };
   // 闖紅燈：進入路口時看自己方向的號誌
