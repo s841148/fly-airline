@@ -1617,13 +1617,14 @@ function makePerson(o) {
   else if (o.police) { head.add(mk(cyl('pcap', 0.13, 0.12, 0.08, 12), pm(0x13203a), 0, 0.12, 0)); head.add(bx(0.2, 0.02, 0.1, pm(0x0a0f1a), 0, 0.05, 0.12)); head.add(bx(0.04, 0.04, 0.01, pm(0xffd84a), 0, 0.1, 0.13)); }
   else if (o.helmet) { head.add(mk(sph('helm', 0.15, 12, 8, 0, Math.PI * 0.62), pm(o.helmet), 0, 0.01, 0)); }
   else {
-    const style = fem ? pick(['long', 'long', 'bob', 'pony']) : pick(['short', 'short', 'crew', 'bald']);
+    const style = o.style || (fem ? pick(['long', 'long', 'bob', 'pony']) : pick(['short', 'short', 'crew', 'bald']));
     if (style !== 'bald') { const cap = mk(sph(style === 'crew' ? 'hairCapS' : 'hairCap', 0.126, 14, 8, 0, Math.PI * (style === 'crew' ? 0.42 : 0.5)), hairC, 0, 0.012, -0.01); cap.scale.set(0.95, 1.13, 1.05); cap.rotation.x = -0.5; head.add(cap); }
     else { const cap = mk(sph('hairBald', 0.12, 12, 8, Math.PI * 0.35, Math.PI * 0.25), hairC, 0, 0, -0.01); head.add(cap); }
     if (style === 'long') { const b = bx(0.22, 0.32, 0.06, hairC, 0, -0.12, -0.08); head.add(b); }
     if (style === 'bob') { const b = bx(0.24, 0.16, 0.18, hairC, 0, -0.04, -0.04); head.add(b); }
     if (style === 'pony') { addS(head, mk(sph('pony', 0.05, 8, 6), hairC, 0, 0.02, -0.14), 1, 2.2, 1); }
   }
+  if (o.tattoo) { for (const a of [armR, armL]) a.add(bx(0.1, 0.12, 0.1, pm(o.tattoo), 0, -0.14, 0)); body.add(bx(0.3, 0.1, 0.02, pm(o.tattoo), 0, 0.5, 0.1)); }
   return { g, body, legL, legR, kneeL, kneeR, armL, armR, elbowL, elbowR, head, gun, fem, elder: !!o.elder, phase: Math.random() * 6 };
 }
 function posePerson(P, pose, dt, speed) {
@@ -2310,6 +2311,8 @@ addEventListener('keydown', e => {
     case 'KeyM': toggleMap(); break;
     case 'KeyP': openPhone(); break;
     case 'KeyT': openPhone(); break;
+    case 'KeyY': gtaWheel(); break;
+    case 'KeyZ': gtaSpecial(); break;
     case 'KeyN': RADIO.cycle(); break;
     case 'KeyB': requestBackup(); break;
     case 'KeyG': warningShot(); break;
@@ -2591,6 +2594,7 @@ function commandeer(n) {
 
 /* ---------- 每幀更新 ---------- */
 function updatePlayer(dt) {
+  if (GTA.sw) return;
   const sens = IS_TOUCH ? 0.0032 : 0.0022;
   const lookX = INP.mx * sens, lookY = INP.my * sens; INP.mx = INP.my = 0;
   fireCD -= dt; shoutCD -= dt; P.hurtT += dt; if (P.shake > 0) P.shake = Math.max(0, P.shake - dt * 1.5);
@@ -2729,7 +2733,8 @@ function vehicleCamera(v, dt, lookX, lookY, sAbs, car) {
 }
 function shakeOff() { return P.shake > 0 ? rand(-1, 1) * P.shake * 0.03 : 0; }
 function hurtPlayer(dmg, fx, fz) {
-  if (!GAME.running) return;
+  if (!GAME.running || GTA.sw) return;
+  if (GTA.rage) dmg *= 0.3;
   S.hp -= dmg; P.hurtT = 0; const el = $('dmg'); el.style.opacity = 1; setTimeout(() => el.style.opacity = 0, 250);
   if (S.hp <= 0) { S.hp = 0; playerDown(); }
 }
@@ -2793,7 +2798,7 @@ const MIS = {
     if (msg) radio(msg, ok ? 'info' : 'warn');
     updateMissionUI();
   },
-  cancel() { if (!this.cur) return; S.merit = Math.max(0, S.merit - 5); addLog('取消勤務：' + this.cur.title + '（考績 -5）'); this.end(false, '勤務指揮中心：收到，' + this.cur.title + ' 改派其他同仁。（考績 -5）'); },
+  cancel() { if (!this.cur) return; if (S.gta) { this.end(false, '任務放棄了。'); return; } S.merit = Math.max(0, S.merit - 5); addLog('取消勤務：' + this.cur.title + '（考績 -5）'); this.end(false, '勤務指揮中心：收到，' + this.cur.title + ' 改派其他同仁。（考績 -5）'); },
   update(dt) {
     if (this.cur) {
       const m = this.cur; m.t += dt; m.update && m.update(dt);
@@ -2821,6 +2826,7 @@ const MIS = {
   interacts() { return this.cur && this.cur.interacts ? this.cur.interacts() : []; },
   onShot(r, type) {
     const h = r.h;
+    if (GTA.rage && r.h) r.dmg = (r.dmg || 40) * (type === 'punch' ? 4 : 2.5);
     if (h && streetHit(r, type)) return;
     if (this.cur && this.cur.onShot && this.cur.onShot(r, type)) return;
     if (type === 'punch') { if (h) punchInnocent(h, r.dmg, r.baton); return; }
@@ -3268,7 +3274,7 @@ function toHospital(msg, hp, en) {
     if (W.stars) setTimeout(() => arrestPlayer('警察在醫院病床邊把你逮捕'), 1800);
   });
 }
-function playerDown() { toHospital('🚑 你受了重傷，被送到大墩醫院…', 60, 0); }
+function playerDown() { if (S.gta) { gtaWasted(); toHospital('💀 WASTED　你被送到大墩醫院…', 60, 0); return; } toHospital('🚑 你受了重傷，被送到大墩醫院…', 60, 0); }
 function collapse() { toHospital('😵 體力透支暈倒了，被送到大墩醫院…（記得回家睡覺）', 80, 45); }
 
 /* ---------- 睡覺 ---------- */
@@ -5311,6 +5317,7 @@ function clearWanted(msg) {
   W.cars = []; W.swat = null; wdClear(); updateWantedHUD();
 }
 function arrestPlayer(why) {
+  if (S.gta) { gtaBusted(why); return; }
   if (!W.stars && !W.charges.length) return;
   const codes = W.charges.map(q => q.code); if (typeof bkHas === 'function' && bkHas()) { codes.push('gunPossess'); bkConfiscate(); } clearWanted();
   if (MIS.cur) MIS.end(false);
@@ -5546,7 +5553,7 @@ function makeStolen(n) {
   if (!canDrive(null)) return null;
   const key = n.kind === 'car' ? 'stolencar' : 'stolenscoot';
   const v = new PVeh(key, n.px, n.pz, n.yaw, n.color, n.kind === 'car' ? n.type : 'scooter');
-  v.stolen = true; v.plate = n.plate || genPlate(); v.reported = false; v.value = n.kind === 'car' ? Math.round(rand(3500, 9000) / 100) * 100 : Math.round(rand(1200, 2800) / 100) * 100; PVEHS.push(v);
+  v.stolen = true; v.gm = n.gm; v.plate = n.plate || genPlate(); v.reported = false; v.value = n.kind === 'car' ? Math.round(rand(3500, 9000) / 100) * 100 : Math.round(rand(1200, 2800) / 100) * 100; PVEHS.push(v);
   const k = TRAFFIC.indexOf(n); if (k >= 0) TRAFFIC.splice(k, 1); scene.remove(n.mesh); return v;
 }
 /* 入口：從 player.js 的 F 鍵來（下班狀態） */
@@ -6164,6 +6171,491 @@ function incPayout(m, why) { setTimeout(() => { S.money += m; txn(m, '警方檢�
 function incCase(inc) { rpEnsure(); const no = '110-' + String(S.day * 100 + S.cases.length + 1).padStart(5, '0'); S.cases.unshift({ no, k: 'street', day: S.day, due: S.day + 2 + ((Math.random() * 3) | 0), score: 1, stage: 1, loss: 0, key: '', st: 'open', what: INCDESC[inc.sub] }); pushMsg('大墩分局', '您通報的「' + INCDESC[inc.sub] + '」已建檔（案號 ' + no + '），警方調閱監視器追緝嫌犯，有進度會通知您。'); }
 function updateStreet(dt) { updateRage(dt); updateIncidents(dt); }
 
+/* ================= GTA 模式：三主角、特殊技能、逮捕／重傷、HUD ================= */
+const GTA = { ts: 1, pm: 1, sw: null, rage: 0, act: null, hudT: 0, tint: null };
+const GPROT = {
+  a: { nick: '阿明', title: '前憲兵・槍手', skill: '🎯 子彈時間', sk: 'bullet', col: '#4a9eff', desc: '時間變慢，瞄準更從容。擅長槍戰。' },
+  b: { nick: '老王', title: '失業工程師・爆破專家', skill: '😡 暴怒', sk: 'rage', col: '#ff5a4a', desc: '承受傷害大減、拳頭與子彈威力大增。' },
+  c: { nick: '雅婷', title: '街頭飆車手', skill: '🏎️ 駕駛專注', sk: 'focus', col: '#ffc94a', desc: '周圍時間變慢，但你的車照常飛馳。' },
+};
+const GSAVE = ['money', 'hp', 'energy', 'owned', 'guns', 'held', 'weapon', 'ammo', 'reserve', 'taser', 'rifle', 'rifleRes', 'inv', 'look'];
+function isGTA() { return !!S.gta; }
+/* ---------- 開局選模式 ---------- */
+function modeSelect(copGo, gtaGo) {
+  $('modal').style.zIndex = 60;
+  MODAL.show(`<h2>🎮 選擇遊戲模式</h2>
+   <div class="chcard" id="mdCop" style="margin:8px 0;cursor:pointer"><div class="chi">👮</div><b>警察模式</b><p>考警察、巡邏、盤查、辦案，也可以過一般人的生活。</p></div>
+   <div class="chcard" id="mdGta" style="margin:8px 0;cursor:pointer"><div class="chi">🔫</div><b>GTA 模式</b><p>三個主角隨時切換，搶車、搶劫、槍戰、躲通緝，接劇情任務與搶案，買槍、改裝、換衣服、玩股票、買房子。</p></div>`, []);
+  $('mdCop').onclick = () => { MODAL.close(); $('modal').style.zIndex = ''; copGo(); };
+  $('mdGta').onclick = () => { MODAL.close(); $('modal').style.zIndex = ''; gtaGo(); };
+}
+function gtaStart() {
+  S = newState(); S.diff = +$('diffSel').value; applyChar('a'); gtaInit(); startGame(true);
+  setTimeout(() => MODAL.show(`<h2>🔫 GTA 模式</h2><p>你是 <b>林志明</b>。城裡還有兩個人：<b>王建國</b>、<b>黃雅婷</b>，你們三個會被捲進同一件事。</p>
+   <p style="font-size:13px;line-height:1.7"><b>Y</b> 切換主角　<b>Z</b> 特殊技能（集滿能量）<br><b>P／T</b> 手機：接任務、股市、房產<br>搶車、搶劫、槍戰都可以做，但警察會追你。</p>`, [['開始', 'g', () => MODAL.close()]]), 600);
+}
+function gtaInit() {
+  S.gta = true; S.job = ''; S.gtaC = {}; S.gsp = 40; S.gst = { busted: 0, wasted: 0, kills: 0, cash: 0, heists: 0 }; S.gm = { done: {}, step: 0 };
+  S.stocks = S.stocks || null; S.props = {}; S.mods = {}; try { gtasInit(); } catch (e) { console.error(e); } S.black = S.black || {}; S.black.known = true; S.guns = S.guns || {};
+  for (const k of ['a', 'b', 'c']) { const c = CHARS[k]; S.gtaC[k] = { money: k === 'a' ? S.money : [0, 12000, 3500][['a', 'b', 'c'].indexOf(k)], hp: 100, energy: 100, owned: c.owned.slice(), guns: {}, held: null, weapon: 0, ammo: 15, reserve: 45, taser: 0, rifle: 0, rifleRes: 0, inv: {}, look: {}, pos: null }; }
+  S.gtaC.b.money = 20000; S.gtaC.c.money = 3500; S.money = S.gtaC.a.money = 12000; S.gtaC.a.owned = ['scooter']; S.owned = ['scooter'];
+  S.msgs = [{ from: '阿龍', text: '志明，上次講的那份「工作」還算數。手機點「聯絡人」，我有事找你。' }];
+  S.black.known = true; S.taser = 0;
+}
+function gtaSnap(k) { const o = {}; for (const f of GSAVE) o[f] = S[f] != null ? JSON.parse(JSON.stringify(S[f])) : null; o.pos = { x: P.x, z: P.z, yaw: P.yaw }; S.gtaC[k] = Object.assign(S.gtaC[k] || {}, o); }
+function gtaLoad(k) { const o = S.gtaC[k]; for (const f of GSAVE) if (o[f] != null) S[f] = JSON.parse(JSON.stringify(o[f])); S.char = k; S.name = CHARS[k].name; }
+/* ---------- 切換主角 ---------- */
+function gtaWheel() {
+  if (!S.gta || !GAME.running || MODAL.open) return;
+  if (MIS.cur && !MIS.cur.allowSwitch) { radio('任務中不能切換主角。', 'info'); return; }
+  if (W.stars) { radio('通緝中不能切換主角，先甩掉警察。', 'info'); return; }
+  const cards = ['a', 'b', 'c'].map(k => { const g = GPROT[k], c = k === S.char ? { money: S.money } : S.gtaC[k]; const here = k === S.char;
+    return `<div class="chcard" data-k="${k}" style="border-color:${g.col};${here ? 'opacity:.55' : 'cursor:pointer'}"><div class="chi">${CHARS[k].icon}</div><b>${CHARS[k].name}（${g.nick}）</b><div class="chm">${g.title}</div><p>${g.skill}：${g.desc}</p><div class="chs">💰 ${fmtMoney(c.money)}${here ? '　（目前）' : ''}</div></div>`; }).join('');
+  MODAL.show(`<h2>🔄 切換主角</h2>${cards}`, [['取消', 'gray', () => MODAL.close()]]);
+  document.querySelectorAll('#mbox .chcard').forEach(el => { el.onclick = () => { const k = el.dataset.k; if (k === S.char) return; MODAL.close(); gtaSwitch(k); }; });
+}
+function gtaSwitch(k) {
+  if (GTA.sw) return; const from = { x: P.x, z: P.z };
+  let to; const o = S.gtaC[k];
+  if (o.pos) to = { x: o.pos.x, z: o.pos.z, yaw: o.pos.yaw }; else { const sp = friendSpot(k); const hm = SITES.homes[k]; to = sp ? { x: sp.x, z: sp.z, yaw: 0 } : { x: hm.x, z: hm.z + 1.5, yaw: Math.PI }; }
+  GTA.sw = { t: 0, from, to, k, did: false }; GTA.act = null; gtaEndSpecial(true);
+  if (P.mode === 'vehicle') { P.veh.speed = 0; }
+  AU.good();
+}
+function gtaSwitchTick(dt) {
+  const w = GTA.sw; w.t += dt; const e = x => x * x * (3 - 2 * x);
+  let cx, cz, cy;
+  if (w.t < 1.2) { const u = e(w.t / 1.2); cx = w.from.x; cz = w.from.z; cy = lerp(4, 230, u); }
+  else {
+    if (!w.did) { // 真正換人
+      w.did = true; gtaSnap(S.char);
+      if (P.mode === 'vehicle') { P.mode = 'foot'; P.veh = null; $('speedo').classList.add('hidden'); }
+      gtaLoad(w.k); SITES.home = SITES.homes[w.k] || SITES.homes.a; P.x = w.to.x; P.z = w.to.z; P.yaw = w.to.yaw || 0; P.mode = 'foot'; P.inside = null; P.anim = null;
+      for (const r of Object.values(HOME_IN.rooms)) r.g.visible = false;
+      respawnOwned(); playerModelBuild(); updateHUD(true); clearWanted(); toast('rank', CHARS[w.k].icon + ' ' + CHARS[w.k].name, GPROT[w.k].title);
+    }
+    if (w.t < 2.4) { const u = e((w.t - 1.2) / 1.2); cx = lerp(w.from.x, w.to.x, u); cz = lerp(w.from.z, w.to.z, u); cy = 230; }
+    else if (w.t < 3.8) { const u = e((w.t - 2.4) / 1.4); cx = w.to.x; cz = w.to.z; cy = lerp(230, 5, u); }
+    else { GTA.sw = null; return; }
+  }
+  camera.position.set(cx, cy, cz + 0.01); camera.lookAt(cx, 0, cz); camera.fov = 70; camera.updateProjectionMatrix();
+}
+/* ---------- 特殊技能 ---------- */
+function gtaGain(n) { if (!S.gta) return; S.gsp = Math.min(100, (S.gsp || 0) + n); }
+function gtaSpecial() {
+  if (!S.gta || !GAME.running || MODAL.open || GTA.act || GTA.sw) return;
+  if ((S.gsp || 0) < 100) { radio('特殊技能能量還沒滿（殺敵、飆車會累積）。', 'info'); return; }
+  const g = GPROT[S.char]; S.gsp = 100; GTA.act = { k: g.sk, left: 12 };
+  if (g.sk === 'bullet') { GTA.ts = 0.3; GTA.pm = 0.6; } else if (g.sk === 'focus') { GTA.ts = 0.45; GTA.pm = 1; } else { GTA.rage = 1; }
+  gtaTint(g.sk === 'rage' ? 'rgba(255,40,20,.28)' : g.sk === 'bullet' ? 'rgba(60,130,255,.18)' : 'rgba(255,200,60,.16)');
+  AU.tone(120, 0.5, 0.3, 'sawtooth', 60); toast('rank', g.skill, '12 秒');
+}
+function gtaEndSpecial(quiet) { if (!GTA.act) return; GTA.act = null; GTA.ts = 1; GTA.pm = 1; GTA.rage = 0; gtaTint(null); if (!quiet) radio('特殊技能結束。', 'info'); }
+function gtaTint(c) { let d = GTA.tint; if (!d) { d = GTA.tint = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;transition:background .3s;box-shadow:inset 0 0 160px rgba(0,0,0,.45)'; document.body.appendChild(d); } d.style.background = c || 'transparent'; d.style.display = c ? '' : 'none'; }
+/* ---------- 逮捕／重傷 ---------- */
+function gtaBusted(why) {
+  if (!W.stars && !W.charges.length) return;
+  clearWanted(); if (MIS.cur) MIS.end(false, '任務失敗：你被逮捕了。'); gtaEndSpecial(true);
+  P.anim = null; if (P.mode === 'vehicle') { P.veh.speed = 0; P.veh = null; P.mode = 'foot'; $('speedo').classList.add('hidden'); }
+  const lost = bkHas(); bkConfiscate(); AU.cuff(); S.gst.busted++;
+  const fine = Math.max(300, Math.min(8000, Math.round(S.money * 0.1 / 100) * 100));
+  fadeTo('🚔 BUSTED　' + (why || '你被逮捕了'), () => {
+    const st = SITES.station; P.x = st.x; P.z = st.z + 6; P.yaw = 0; S.time += 90; S.money = Math.max(0, S.money - fine); updateHUD(true);
+    toast('bad', '🚔 被警察放出來了', '保釋金 ' + fmtMoney(fine) + (lost ? '，身上的槍被沒收' : '')); respawnOwned();
+  });
+}
+function gtaWasted() { gtaEndSpecial(true); S.gst.wasted++; }
+/* ---------- 每幀 ---------- */
+function gtaUpdate(dt) {
+  if (!S.gta) return;
+  if (GTA.sw) { gtaSwitchTick(dt); return; }
+  if (GTA.act) { GTA.act.left -= dt / Math.max(GTA.ts, 0.01) * (GTA.ts); S.gsp = Math.max(0, 100 * GTA.act.left / 12); if (GTA.act.left <= 0) { S.gsp = 0; gtaEndSpecial(); } }
+  else { if (P.mode === 'vehicle' && P.veh && P.veh.speed > 22) gtaGain(3 * dt); gtaGain(0.7 * dt); }
+  if (typeof gtaTick2 === 'function') gtaTick2(dt);
+  GTA.hudT -= dt; if (GTA.hudT <= 0) { GTA.hudT = 0.25; gtaHud(); }
+}
+function gtaHud() {
+  let d = $('gtaHud'); if (!d) { d = document.createElement('div'); d.id = 'gtaHud'; d.style.cssText = 'position:fixed;left:10px;bottom:150px;z-index:5;font:12px sans-serif;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none;display:flex;flex-direction:column;gap:4px'; document.body.appendChild(d); }
+  if (!S.gta || !GAME.running) { d.style.display = 'none'; return; } d.style.display = '';
+  const g = GPROT[S.char]; const pct = Math.round(S.gsp || 0);
+  d.innerHTML = ['a', 'b', 'c'].map(k => `<span style="opacity:${k === S.char ? 1 : .45}">${CHARS[k].icon} ${GPROT[k].nick}${k === S.char ? ' ◀' : ''}</span>`).join('') +
+    `<div style="width:130px;height:9px;background:rgba(0,0,0,.55);border:1px solid #fff6;border-radius:5px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${pct >= 100 ? g.col : '#8a8a8a'}"></div></div><span style="font-size:11px">${pct >= 100 ? '按 Z：' + g.skill : g.skill + ' ' + pct + '%'}　Y 切換</span>`;
+}
+/* ---------- 打擊加成與殺敵累積 ---------- */
+const _killNPC = killNPC; killNPC = function (h) { _killNPC(h); if (S.gta) { S.gst.kills++; gtaGain(12); } };
+
+/* ================= GTA 模式：劇情任務、搶案、支線 ================= */
+const GMC = { cars: [], drop: null };
+function gmRoadSpot(cx, cz, mn, mx) {
+  const r = randomSegNear(cx, cz, mn, mx); if (!r) return null;
+  const c = new NPCVeh('car', 'sedan', false); c.place(...r); const o = { x: c.px, z: c.pz, yaw: c.yaw, r }; scene.remove(c.mesh); return o;
+}
+function gmDropPoint() { if (!GMC.drop) { const d = SITES.dealer; GMC.drop = gmRoadSpot(d.x, d.z, 5, 70) || { x: d.x, z: d.z + 20 }; } return GMC.drop; }
+function gmWanted(n) {
+  if (!W.charges.length) W.charges.push({ code: 'robbery', v: {}, extra: 0 });
+  W.stars = Math.max(W.stars, n); W.lost = 0; W.lx = P.x; W.lz = P.z; W.seen = true; updateWantedHUD(); dispatchHunters(); radio('⭐ 通緝等級 ' + W.stars + ' 顆星！', 'warn'); AU.bad();
+}
+function gmGang(n, x, z, spread, hp) {
+  const L = [];
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, 6.28), r = rand(2, spread);
+    const h = spawnAI({ shirt: pick([0x222222, 0x552222, 0x223355, 0x444444]), pants: 0x1a1a1a }, x + Math.cos(a) * r, z + Math.sin(a) * r, rand(0, 6), { role: 'gang', gm: true });
+    h.hp = hp || 70; h.state = 'idle'; h.moveT = 0; h.shootT = rand(1, 2.5); h.armed = true; h.P.gun.visible = true; L.push(h);
+  }
+  return L;
+}
+function gmGangTick(L, dt, trig) { for (const h of L) { if (h.state === 'idle' && !h.dead && (h.alerted || dist(h.x, h.z, P.x, P.z) < trig)) h.state = 'fight'; suspAI(h, dt); } }
+function gmGangShot(L, r, type) {
+  const h = r.h; if (!h || !h.gm || !L.includes(h)) return false;
+  if (h.dead) return true;
+  for (const q of L) q.alerted = true;
+  h.hp -= type === 'punch' ? 30 : type === 'taser' ? 20 : (r.head ? 200 : (r.dmg || 40));
+  if (h.hp <= 0) { killNPC(h); h.alive = true; } else if (h.state === 'idle') h.state = 'fight';
+  return true;
+}
+function gmAlive(L) { return L.filter(h => !h.dead).length; }
+function gmClean(L) { for (const h of L) removeHuman(h); }
+function gmFinish(m, ok, reward, msg) {
+  if (m._done) return; m._done = true;
+  if (ok) { S.money += reward; txn(reward, '任務報酬：' + m.title); S.gst.cash += reward; S.gm.done[m.gid] = 1; toast('rank', '✅ 任務完成：' + m.title, '報酬 ' + fmtMoney(reward)); AU.good(); updateHUD(true); S.gm.last = S.day; }
+  MIS.end(ok, msg);
+}
+function gmLoaner(key) { const sp = gmRoadSpot(P.x, P.z, 8, 30); if (!sp) return null; const v = new PVeh(key || 'sport', sp.x, sp.z, sp.yaw); v.gm = true; PVEHS.push(v); return v; }
+function gmCarGone(v) { return !v || v.wreck || v.hp <= 0; }
+/* ---------- 任務 1：偷車交貨（阿明） ---------- */
+function gmM1() {
+  const r = randomSegNear(P.x, P.z, 70, 130); const car = new NPCVeh('car', 'suv', false); car.place(...r); car.flag = true; car.state = 'parked'; car.speed = 0; car.gm = true; car.plate = genPlate(); car.mesh.position.set(car.px, 0, car.pz); TRAFFIC.push(car);
+  const drop = gmDropPoint(); let stage = 0, t0 = 0;
+  const m = {
+    gid: 'm1', icon: '🚗', title: '偷車交貨', radio: '阿龍：「西邊有台銀灰色休旅車，客人點名要。偷來，開到車行後面交給我，不要被抓到。」', allowSwitch: false,
+    target: () => stage === 0 ? { x: car.px, z: car.pz } : drop,
+    obj: () => stage === 0 ? '找到<b>銀灰色休旅車</b>，偷走它（F 敲窗或撬鎖）' : '把車開到<b>車行後面</b>（黃色光柱），甩掉警察',
+    update(dt) {
+      t0 += dt; if (t0 > 900) { gmFinish(m, false, 0, '任務失敗：時間太久了，客人不要了。'); return; }
+      const v = P.mode === 'vehicle' ? P.veh : null;
+      if (stage === 0 && v && v.gm) { stage = 1; radio('阿龍：「很好！直接開過來。」', 'radio'); }
+      if (stage === 1) {
+        if (!v || !v.gm) { if (GMC.v && dist(P.x, P.z, GMC.v.x, GMC.v.z) > 120) { gmFinish(m, false, 0, '任務失敗：你把車丟了。'); return; } } else GMC.v = v;
+        if (v && v.gm && (v.wreck || v.hp <= 0)) { gmFinish(m, false, 0, '任務失敗：車子被毀了。'); return; }
+        if (v && v.gm && dist(P.x, P.z, drop.x, drop.z) < 9 && !W.stars) { P.veh.speed = 0; gmFinish(m, true, 6000, '阿龍：「漂亮，這份是你的。」'); }
+        else if (v && v.gm && dist(P.x, P.z, drop.x, drop.z) < 9 && W.stars && !m._warn) { m._warn = 1; radio('阿龍：「後面有警察！先甩掉再進來！」', 'warn'); }
+      }
+    },
+    cleanup() { const k = TRAFFIC.indexOf(car); if (k >= 0 && car.state === 'parked') { TRAFFIC.splice(k, 1); scene.remove(car.mesh); } },
+  };
+  return m;
+}
+/* ---------- 任務 2：追車（雅婷） ---------- */
+function gmM2() {
+  const loan = gmLoaner('sport'); if (!loan) return null; const sp = gmRoadSpot(P.x, P.z, 80, 130); if (!sp) return null;
+  const en = new NPCVeh('car', 'sedan', false); en.place(...sp.r); en.flag = true; en.state = 'drive'; en.hp = 100; en.gm = true; TRAFFIC.push(en);
+  let stage = 0, lost = 0, hold = 0, driver = null;
+  const m = {
+    gid: 'm2', icon: '🏎️', title: '追上黑色轎車', radio: '阿龍：「黃董的人帶著我的東西跑了，黑色轎車！我借你一台跑車在你旁邊，去追，撞停它！」', allowSwitch: false,
+    target: () => stage === 0 ? { x: loan.x, z: loan.z } : stage === 1 ? { x: en.px, z: en.pz } : driver ? { x: driver.x, z: driver.z } : { x: en.px, z: en.pz },
+    obj: () => stage === 0 ? '上你旁邊的<b>跑車</b>（F）' : stage === 1 ? '追上<b>黑色轎車</b>，撞它直到停下（' + Math.max(0, Math.round(en.hp)) + '%）' : '下車，到駕駛旁按 <b>E</b> 拿回公事包',
+    update(dt) {
+      if (stage === 0 && P.veh === loan) { stage = 1; en.state = 'flee'; radio('黑色轎車加速逃跑了！', 'warn'); }
+      if (stage === 1) {
+        const d = dist(P.x, P.z, en.px, en.pz); if (d > 260) lost += dt; else lost = Math.max(0, lost - dt); if (lost > 14) { gmFinish(m, false, 0, '任務失敗：你把車跟丟了。'); return; }
+        if (P.veh === loan) { if (d < 6 && Math.abs(P.veh.speed) > 7) { en.hp -= dt * 38; } }
+        if (en.hp <= 0 || en.state === 'broken') { en.state = 'stopped'; en.speed = 0; stage = 2; driver = spawnAI({ shirt: 0x333333, pants: 0x111111 }, en.px + 2.2, en.pz, 0, { role: 'gang', gm: true }); driver.state = 'surrender'; radio('車停下來了！駕駛舉手投降，去拿公事包。', 'info'); }
+      }
+      if (P.veh === loan && (loan.wreck || loan.hp <= 0)) { gmFinish(m, false, 0, '任務失敗：跑車被撞爛了。'); }
+      if (driver) suspAI(driver, dt);
+    },
+    interacts() { return stage === 2 && P.mode === 'foot' && driver && dist(P.x, P.z, driver.x, driver.z) < 3.5 ? [{ x: driver.x, z: driver.z, r: 3.5, label: '拿走公事包', act: () => { gmFinish(m, true, 7000, '阿龍：「搞定！那個老闆這下沒話講了。」'); } }] : []; },
+    cleanup() { if (driver) removeHuman(driver); const k = TRAFFIC.indexOf(en); if (k >= 0) { TRAFFIC.splice(k, 1); scene.remove(en.mesh); } const j = PVEHS.indexOf(loan); if (j >= 0 && P.veh !== loan) { scene.remove(loan.mesh); PVEHS.splice(j, 1); } },
+  };
+  return m;
+}
+/* ---------- 任務 3：倉庫槍戰（阿明） ---------- */
+function gmM3() {
+  const sp = gmRoadSpot(P.x, P.z, 120, 200) || { x: P.x + 120, z: P.z }; const L = gmGang(6, sp.x, sp.z, 10, 70); let stage = 0, crate = { x: sp.x, z: sp.z };
+  const m = {
+    gid: 'm3', icon: '🔫', title: '碼頭槍戰', radio: '阿龍：「金龍會的人佔了我的貨點，六個人，帶槍的。清乾淨，把箱子拿回來。」', allowSwitch: false,
+    target: () => stage === 0 ? { x: sp.x, z: sp.z } : crate,
+    obj: () => stage === 0 ? '消滅<b>金龍會槍手</b>（剩 ' + gmAlive(L) + ' 人）。可從掩體（X）射擊' : '到箱子旁按 <b>E</b> 拿貨',
+    update(dt) { gmGangTick(L, dt, 38); if (stage === 0 && gmAlive(L) === 0) { stage = 1; radio('都解決了，去拿箱子！', 'info'); } },
+    onShot(r, type) { return gmGangShot(L, r, type); },
+    interacts() { return stage === 1 && P.mode === 'foot' && dist(P.x, P.z, crate.x, crate.z) < 4 ? [{ x: crate.x, z: crate.z, r: 4, label: '拿走貨箱', act: () => gmFinish(m, true, 9000, '阿龍：「乾淨俐落。」') }] : []; },
+    cleanup() { gmClean(L); },
+  };
+  return m;
+}
+/* ---------- 任務 4：爆破（老王） ---------- */
+function gmM4() {
+  const sp = sidewalkSpot(100, 200); if (!sp) return null; const T = { x: sp.x, z: sp.z }; let stage = 0, arm = 0, fuse = 0;
+  const m = {
+    gid: 'm4', icon: '💣', title: '拆房子', radio: '阿龍：「黃董的違建工地，老王你最懂炸藥。去裝上，退到安全距離，讓它自己倒。」', allowSwitch: false,
+    target: () => T,
+    obj: () => stage === 0 ? '到工地牆邊按 <b>E</b> 裝炸藥（要待 4 秒）' : stage === 1 ? '快退到 <b>40 公尺</b>外！' : '爆炸了',
+    update(dt) {
+      if (stage === 0 && arm > 0) { if (dist(P.x, P.z, T.x, T.z) < 4.5) { arm += dt; if (arm > 4) { stage = 1; fuse = 8; radio('炸藥裝好了，倒數 8 秒！', 'warn'); } } else { arm = 0; radio('你離開太遠，炸藥沒裝好。', 'info'); } }
+      if (stage === 1) { fuse -= dt; if (fuse <= 0) { gmBoom(T.x, T.z); const d = dist(P.x, P.z, T.x, T.z); stage = 2; if (d < 18) { hurtPlayer(70, T.x, T.z); gmFinish(m, false, 0, '任務失敗：你被炸到了！'); } else { gmWanted(2); gmFinish(m, true, 8000, '阿龍：「哈哈哈，聲音傳到北屯了！先躲一下。」'); } } }
+    },
+    interacts() { return stage === 0 && P.mode === 'foot' && dist(P.x, P.z, T.x, T.z) < 3.5 && arm === 0 ? [{ x: T.x, z: T.z, r: 3.5, label: '安裝炸藥', act: () => { arm = 0.01; radio('安裝中…留在原地。', 'info'); } }] : []; },
+    cleanup() { },
+  };
+  return m;
+}
+function gmBoom(x, z) {
+  AU.noiseBurst && AU.noiseBurst(1.0, 1, 250, 0.6); AU.tone(60, 0.8, 0.4, 'sawtooth', 20);
+  for (let i = 0; i < 14; i++) spawnFX(new THREE.Vector3(x + rand(-3, 3), rand(0.5, 5), z + rand(-3, 3)), i % 2 ? 0xff8a2a : 0xffd27a, rand(0.5, 1.6), rand(0.3, 0.9));
+  scareNear(x, z, 80); P.shake = Math.max(P.shake || 0, dist(P.x, P.z, x, z) < 60 ? 1.2 : 0.3);
+  for (const t of TRAFFIC) if (dist(t.px, t.pz, x, z) < 14 && !t.flag) t.state = 'broken';
+}
+/* ---------- 任務 5：限時送貨（雅婷） ---------- */
+function gmM5() {
+  const v = gmLoaner('sport'); if (!v) return null; const far = gmRoadSpot(P.x, P.z, 500, 900) || gmDropPoint(); let stage = 0, left = 330;
+  const m = {
+    gid: 'm5', icon: '📦', title: '限時送貨', radio: '阿龍：「後車廂有一箱東西，5 分半內送到對面那個點。警察已經盯上這台車了，別被攔下。」', allowSwitch: false,
+    target: () => stage === 0 ? { x: v.x, z: v.z } : far,
+    obj: () => stage === 0 ? '上<b>跑車</b>（F）' : `送到<b>黃色光柱</b>，還剩 <b>${Math.max(0, Math.ceil(left))} 秒</b>`,
+    update(dt) {
+      if (stage === 0 && P.veh === v) { stage = 1; gmWanted(2); }
+      if (stage === 1) { left -= dt; if (left <= 0) { gmFinish(m, false, 0, '任務失敗：超過時間了。'); return; }
+        if (P.veh === v && dist(P.x, P.z, far.x, far.z) < 10) { P.veh.speed = 0; gmFinish(m, true, 9500, '收貨人：「準時！好車。」'); }
+        else if (P.veh !== v && dist(P.x, P.z, v.x, v.z) > 80) { gmFinish(m, false, 0, '任務失敗：你把車丟了。'); } if (v.wreck || v.hp <= 0) gmFinish(m, false, 0, '任務失敗：貨車被撞壞了。'); }
+    },
+    cleanup() { const j = PVEHS.indexOf(v); if (j >= 0 && P.veh !== v) { scene.remove(v.mesh); PVEHS.splice(j, 1); } },
+  };
+  return m;
+}
+/* ---------- 任務 6：暗殺（老王） ---------- */
+function gmM6() {
+  const sp = sidewalkSpot(120, 220); if (!sp) return null;
+  const tg = spawnAI({ shirt: 0xe8e8e8, pants: 0x1a1a22 }, sp.x, sp.z, 0, { role: 'gang', gm: true, boss: true }); tg.hp = 130; tg.state = 'wander'; tg.rect = sp.rect; tg.t = sp.t; tg.dir = 1;
+  const guards = gmGang(3, sp.x, sp.z, 5, 70); const L = [tg, ...guards]; for (const g of guards) g.state = 'idle'; let stage = 0;
+  const m = {
+    gid: 'm6', icon: '🎯', title: '黃董', radio: '阿龍：「黃董白天在街上走，只帶三個保鑣。他倒了，我們才有活路。穿白襯衫的那個。」', allowSwitch: false,
+    target: () => ({ x: tg.x, z: tg.z }),
+    obj: () => stage === 0 ? '解決<b>穿白襯衫的黃董</b>（有 ' + gmAlive(guards) + ' 名保鑣）' : '甩掉警察',
+    update(dt) {
+      if (tg.state === 'wander') { tg.t += 0.9 * dt; const [nx, nz] = rectPos(tg.rect, tg.t); tg.yaw = Math.atan2(nx - tg.x, nz - tg.z) || tg.yaw; tg.x = nx; tg.z = nz; for (const g of guards) if (g.state === 'idle' && !g.dead) { g.x += (tg.x - g.x) * dt * 1.2; g.z += (tg.z + 1.5 - g.z) * dt * 1.2; } }
+      for (const h of L) { if (h !== tg || tg.state !== 'wander') suspAI(h, dt); else { posePerson(tg.P, 'walk', dt, 1.4); tg.P.g.rotation.y = tg.yaw; tg.P.g.position.set(tg.x, 0.2, tg.z); } if (!h.dead && h.state === 'idle' && h !== tg && (h.alerted || dist(h.x, h.z, P.x, P.z) < 14)) h.state = 'fight'; }
+      if (stage === 0 && tg.dead) { stage = 1; gmWanted(3); radio('黃董倒下了！警察馬上到，快逃！', 'warn'); }
+      if (stage === 1 && !W.stars) gmFinish(m, true, 15000, '阿龍：「你們三個，我欠你們一個大人情。」');
+    },
+    onShot(r, type) { if (r.h === tg && tg.state === 'wander') { tg.state = 'fight'; for (const g of guards) { g.alerted = true; } } return gmGangShot(L, r, type); },
+    cleanup() { gmClean(L); },
+  };
+  return m;
+}
+/* ---------- 搶案（共同策劃） ---------- */
+const CREW = [
+  { k: 'gun', n: '槍手 老K', cut: 0.12, d: '警衛減半，火力夠用' },
+  { k: 'drv', n: '駕駛 阿德', cut: 0.10, d: '逃脫時通緝消退更快' },
+  { k: 'hack', n: '駭客 小Q', cut: 0.08, d: '警方延遲出動，通緝少一顆星' },
+];
+function gmHeistPlan(kind) {
+  const crew = {}; const title = kind === 'truck' ? '運鈔車搶案' : '銀行大劫案';
+  const draw = () => MODAL.show(`<h2>🗂️ ${title}：選人手</h2><p style="font-size:13px">每個人會分走一成左右的收入，也會讓過程輕鬆很多。</p>` +
+    CREW.map(c => `<div class="phrow" data-cr="${c.k}" style="cursor:pointer;opacity:${crew[c.k] ? 1 : .6}"><div><b>${crew[c.k] ? '✅' : '⬜'} ${c.n}</b>（分 ${Math.round(c.cut * 100)}%）<br><small>${c.d}</small></div></div>`).join(''),
+    [['開始搶案', 'r', () => { MODAL.close(); gmStartHeist(kind, crew); }], ['取消', 'gray', () => MODAL.close()]]);
+  draw(); const bind = () => document.querySelectorAll('#mbox [data-cr]').forEach(el => el.onclick = () => { crew[el.dataset.cr] = !crew[el.dataset.cr]; draw(); bind(); }); bind();
+}
+function gmStartHeist(kind, crew) {
+  if (MIS.cur) { radio('目前已經有任務在進行了。', 'info'); return; }
+  const m = kind === 'truck' ? gmHeistTruck(crew) : gmHeistBank(crew); if (!m) { radio('找不到合適的地點，換個地方再試。', 'warn'); return; }
+  MIS.start(m);
+}
+function gmPayout(m, base, crew) {
+  let cut = 0.2; for (const c of CREW) if (crew[c.k]) cut += c.cut; const take = Math.round(base * (1 - cut) / 100) * 100;
+  S.gst.heists++; if (m.gid === 'h2') gtasHeistNews(); gmFinish(m, true, take, '分贓完成：總額 ' + fmtMoney(base) + '，扣掉阿龍與人手的分成，你拿 ' + fmtMoney(take) + '。');
+}
+function gmHeistTruck(crew) {
+  const sp = gmRoadSpot(P.x, P.z, 90, 170); if (!sp) return null; const loan = gmLoaner('sport');
+  const tr = new NPCVeh('car', 'van', false); tr.place(...sp.r); tr.flag = true; tr.state = 'drive'; tr.hp = crew.gun ? 160 : 240; tr.gm = true; tr.mesh.scale.set(1.12, 1.25, 1.12); TRAFFIC.push(tr);
+  let stage = 0, L = [], open = 0, bags = 0, lost = 0; const hide = gmRoadSpot(SITES.homes.b.x, SITES.homes.b.z, 5, 60) || gmDropPoint();
+  const m = {
+    gid: 'h1', icon: '🚛', title: '運鈔車搶案', radio: '阿龍：「每週四這個時間有一台運鈔車。撞停它、幹掉警衛、炸開後門。得手後逃回藏身處。」', allowSwitch: false,
+    target: () => stage === 0 ? { x: tr.px, z: tr.pz } : stage === 1 ? { x: tr.px, z: tr.pz } : stage === 2 ? { x: tr.px, z: tr.pz } : hide,
+    obj: () => stage === 0 ? '上跑車（F）' : stage === 1 ? `追上並撞停<b>運鈔車</b>（${Math.max(0, Math.round(tr.hp / 2.4))}%）` : stage === 2 ? `解決警衛（${gmAlive(L)}），再到後門按 <b>E</b> 炸開（${bags}/3 袋）` : '帶著錢逃回<b>藏身處</b>，甩掉警察',
+    update(dt) {
+      if (stage === 0 && loan && P.veh === loan) { stage = 1; tr.state = 'flee'; tr.maxSp = 18; radio('運鈔車發現你了，加速逃！', 'warn'); }
+      if (stage === 0 && !loan && P.mode === 'vehicle') { stage = 1; tr.state = 'flee'; }
+      if (stage === 1) {
+        const d = dist(P.x, P.z, tr.px, tr.pz); if (d > 280) lost += dt; else lost = Math.max(0, lost - dt); if (lost > 14) { gmFinish(m, false, 0, '任務失敗：運鈔車跑掉了。'); return; }
+        if (P.mode === 'vehicle' && d < 6.5 && Math.abs(P.veh.speed) > 8) tr.hp -= dt * 60;
+        if (tr.hp <= 0) { tr.state = 'stopped'; tr.speed = 0; stage = 2; L = gmGang(crew.gun ? 1 : 2, tr.px, tr.pz, 3, 90); for (const h of L) h.alerted = true; gmWanted(crew.hack ? 2 : 3); radio('運鈔車停了，警衛下車開火！', 'warn'); }
+      }
+      if (stage === 2) { gmGangTick(L, dt, 60); if (gmAlive(L) === 0 && bags >= 3) { stage = 3; radio('錢到手了，快逃！', 'info'); } }
+      if (stage === 3) { const near = dist(P.x, P.z, hide.x, hide.z) < 10; if (near && !W.stars) gmPayout(m, 55000, crew); else if (near && !m._w) { m._w = 1; radio('阿龍：「後面有尾巴，先甩掉！」', 'warn'); }
+        if (crew.drv && W.stars) W.lost += dt * 1.2; }
+    },
+    onShot(r, type) { return gmGangShot(L, r, type); },
+    interacts() { return stage === 2 && gmAlive(L) === 0 && P.mode === 'foot' && bags < 3 && dist(P.x, P.z, tr.px, tr.pz) < 6 ? [{ x: tr.px, z: tr.pz, r: 6, label: open ? '搬鈔票袋（' + bags + '/3）' : '炸開後門', act: () => { if (!open) { open = 1; gmBoom(tr.px - Math.sin(tr.yaw) * 3, tr.pz - Math.cos(tr.yaw) * 3); radio('後門炸開了！搬三袋錢上車。', 'info'); } else { bags++; AU.click(); radio('鈔票袋 ' + bags + '/3', 'info'); } } }] : []; },
+    cleanup() { gmClean(L); const k = TRAFFIC.indexOf(tr); if (k >= 0) { TRAFFIC.splice(k, 1); scene.remove(tr.mesh); } if (loan) { const j = PVEHS.indexOf(loan); if (j >= 0 && P.veh !== loan) { scene.remove(loan.mesh); PVEHS.splice(j, 1); } } },
+  };
+  return m;
+}
+function gmHeistBank(crew) {
+  const bk = SITES.bank; if (!bk) return null; let stage = 0, clerks = [], bags = 0, vault = 0, timer = 0, L = [], alarmed = false;
+  const hide = gmRoadSpot(SITES.homes.c.x, SITES.homes.c.z, 5, 60) || gmDropPoint();
+  const vaultPos = { x: bk.cx, z: bk.z0 + 2.2 };
+  const m = {
+    gid: 'h2', icon: '🏦', title: '銀行大劫案', radio: '阿龍：「麥麥商業銀行。進去、嚇住所有人、開金庫、出來。你們三個一起上，我在外面等。」', allowSwitch: false,
+    target: () => stage === 0 ? bk.door : stage === 1 ? vaultPos : hide,
+    obj: () => stage === 0 ? '手上拿著槍（Tab 選槍），走進<b>銀行大門</b>' : stage === 1 ? (vault ? `炸開金庫（${Math.max(0, Math.ceil(8 - vault))}）` : `按 <b>E</b> 啟動金庫（${bags}/5 袋）`) : '帶錢逃到<b>藏身處</b>，甩掉警察',
+    update(dt) {
+      if (stage === 0 && insideShop(P.x, P.z) === bk) {
+        if (!bgHeld()) { if (!m._noGun) { m._noGun = 1; radio('你手上沒有槍！先到黑市買一把，再拿出來（Tab）。', 'warn'); } }
+        else { stage = 1; for (const c of [bk.clerk, bk.clerk2]) { const h = spawnHuman({ shirt: 0xdddddd, pants: 0x222244, data: { role: 'civ', ai: false } }, c.x, c.z, 0); h.pose = 'hands'; clerks.push(h); say(h, '不要開槍！', {}); } scareNear(bk.cx, bk.z1, 30); radio('「搶劫！通通趴下！」行員舉起手了。', 'warn'); }
+      }
+      if (stage === 1) {
+        for (const h of clerks) { h.pose = 'hands'; posePerson(h.P, 'hands', dt, 0); }
+        if (vault > 0) { vault += dt; if (!alarmed && vault > 2) { alarmed = true; radio('🚨 警鈴響了！警察 20 秒後就到！', 'warn'); timer = 20; }
+          if (vault >= 8) { vault = 0; bags = 1; radio('金庫開了！拿錢（5 袋）。', 'info'); } }
+        if (timer > 0) { timer -= dt; if (timer <= 0) { gmWanted(crew.hack ? 3 : 4); L = gmGang(0, bk.cx, bk.z1, 1); } }
+        if (bags >= 5) { stage = 2; gmWanted(crew.hack ? 3 : 4); radio('錢到手了！快跑出去！', 'info'); }
+      }
+      if (stage === 2) { const near = dist(P.x, P.z, hide.x, hide.z) < 10; if (near && !W.stars) gmPayout(m, 140000, crew); else if (near && !m._w) { m._w = 1; radio('阿龍：「還有警察在追，甩掉再來！」', 'warn'); } if (crew.drv && W.stars) W.lost += dt * 1.2; }
+    },
+    interacts() { if (stage !== 1 || P.mode !== 'foot') return []; if (!vault && bags === 0) return dist(P.x, P.z, vaultPos.x, vaultPos.z) < 4 ? [{ x: vaultPos.x, z: vaultPos.z, r: 4, label: '啟動金庫', act: () => { vault = 0.01; radio('金庫啟動，需要 8 秒。', 'info'); } }] : []; if (bags >= 1 && bags < 5 && dist(P.x, P.z, vaultPos.x, vaultPos.z) < 4) return [{ x: vaultPos.x, z: vaultPos.z, r: 4, label: '搬錢袋（' + bags + '/5）', act: () => { bags++; AU.click(); radio('錢袋 ' + bags + '/5', 'info'); } }]; return []; },
+    cleanup() { for (const h of clerks) removeHuman(h); },
+  };
+  return m;
+}
+/* ---------- 劇情表 ---------- */
+const GM_STORY = [
+  { id: 'm1', who: 'a', title: '偷車交貨', brief: '偷一台銀灰色休旅車，開去車行後面交貨。', make: gmM1, reward: 6000 },
+  { id: 'm2', who: 'c', title: '追上黑色轎車', brief: '開跑車追上逃跑的轎車，撞停它。', make: gmM2, reward: 7000 },
+  { id: 'm3', who: 'a', title: '碼頭槍戰', brief: '清掉金龍會的六名槍手。', make: gmM3, reward: 9000 },
+  { id: 'm4', who: 'b', title: '拆房子', brief: '在黃董的工地裝炸藥並退開。', make: gmM4, reward: 8000 },
+  { id: 'm5', who: 'c', title: '限時送貨', brief: '被警察盯上，五分半內送到。', make: gmM5, reward: 9500 },
+  { id: 'm6', who: 'b', title: '黃董', brief: '在街上解決黃董，再甩掉警察。', make: gmM6, reward: 15000 },
+];
+function gmNext() { return GM_STORY.find(m => !S.gm.done[m.id]); }
+function gmStart(id) {
+  if (!S.gta || MIS.cur || MODAL.open) { if (MIS.cur) radio('目前已經有任務在進行了。', 'info'); return; }
+  const d = GM_STORY.find(m => m.id === id); if (!d) return;
+  if (S.char !== d.who) { radio('這份工作要由 ' + CHARS[d.who].name + ' 來做，按 Y 切換主角。', 'info'); return; }
+  if (W.stars) { radio('先甩掉警察再接任務。', 'info'); return; }
+  if (P.inside) { radio('先走到外面再接任務。', 'info'); return; }
+  const m = d.make(); if (!m) { radio('這附近放不下任務場景，換個地方再試。', 'warn'); return; }
+  m.title = d.title; MIS.start(m);
+}
+/* ---------- 手機 App ---------- */
+function gtamBody() {
+  const nx = gmNext(), d = S.gm.done; const heistOk = d.m3, bankOk = d.m6 && d.h1;
+  const card = (id, ic, t, sub, btn, ok) => `<div class="phrow" ${ok ? `data-gm="${id}"` : ''} style="opacity:${ok ? 1 : .5}"><div><b>${ic} ${t}</b><br><small>${sub}</small></div><div class="ar">${btn}</div></div>`;
+  let h = `<h3>🕶️ 聯絡人：阿龍</h3><p class="phnote">${MIS.cur ? '任務進行中：' + MIS.cur.title : '你現在是 ' + CHARS[S.char].name}</p><div class="phlist">`;
+  if (nx) h += card('s:' + nx.id, '📖', '劇情：' + nx.title, nx.brief + '（由 ' + CHARS[nx.who].name + '）', S.char === nx.who ? '開始' : '切換', true);
+  else h += `<div class="phmsg">🎉 劇情任務已全部完成。</div>`;
+  h += card('h:truck', '🚛', '搶案：運鈔車', heistOk ? '55,000 元，可選人手' : '先完成「碼頭槍戰」', '策劃', !!heistOk);
+  h += card('h:bank', '🏦', '搶案：銀行大劫案', bankOk ? '140,000 元，需要手上有槍' : '先完成「黃董」與運鈔車搶案', '策劃', !!bankOk);
+  h += `</div><h4>💼 支線</h4><p class="phnote">・拿槍走進超商，在櫃檯按 E 搶劫店員（通緝 2 星）<br>・開贓車到車行後門，按 E 賣掉</p><h4>📊 紀錄</h4><p class="phnote">完成任務 ${Object.keys(d).length}　搶案 ${S.gst.heists}　擊倒 ${S.gst.kills}　被捕 ${S.gst.busted}　重傷 ${S.gst.wasted}</p>`;
+  return h;
+}
+function gtamClick(id) {
+  phClose();
+  setTimeout(() => { if (id.startsWith('s:')) gmStart(id.slice(2)); else if (id === 'h:truck') { if (S.char !== 'a') { radio('這次搶案要用阿明（Y 切換）。', 'info'); return; } if (MIS.cur || W.stars || P.inside) { radio('現在不能策劃，先結束目前的事。', 'info'); return; } gmHeistPlan('truck'); } else if (id === 'h:bank') { if (MIS.cur || W.stars || P.inside) { radio('現在不能策劃，先結束目前的事。', 'info'); return; } gmHeistPlan('bank'); } }, 60);
+}
+/* ---------- 支線：搶超商、賣贓車 ---------- */
+const GMS = { rob: {} };
+function gtaInteracts() {
+  const L = []; if (!S.gta || P.mode === 'vehicle' && !(P.veh && P.veh.stolen)) return L;
+  const d = SITES.dealer;
+  if (P.mode === 'vehicle' && P.veh.stolen && !P.veh.gm) { const dp = gmDropPoint(); if (dist(P.x, P.z, dp.x, dp.z) < 10) L.push({ x: dp.x, z: dp.z, r: 10, veh: true, label: '把贓車賣給車行老闆（' + fmtMoney(P.veh.value || 2000) + '）', act: () => { const v = P.veh; const m = sellStolen(v); P.mode = 'foot'; P.veh = null; $('speedo').classList.add('hidden'); const j = PVEHS.indexOf(v); if (j >= 0) { scene.remove(v.mesh); PVEHS.splice(j, 1); } S.gst.cash += m; toast('good', '💰 贓車賣了', fmtMoney(m)); updateHUD(true); } }); }
+  if (P.mode === 'foot') { const st = insideShop(P.x, P.z); if (st && st.kind === 'store' && st.counter && bgHeld() && dist(P.x, P.z, st.counter.x, st.counter.z) < 3.5) L.push({ x: st.counter.x, z: st.counter.z, r: 3.5, label: '持槍搶劫店員', act: () => gmHoldup(st) }); }
+  return L;
+}
+function gmHoldup(st) {
+  const key = st.name; if (GMS.rob[key] && GMS.rob[key] > S.day - 1 + S.time / 1440 - 0.5) { radio('這家店剛被搶過，抽屜是空的。', 'info'); return; }
+  GMS.rob[key] = S.day + S.time / 1440; const cash = Math.round(rand(500, 2200) / 50) * 50;
+  radio('「把錢拿出來！」店員舉起手，顫抖著打開收銀機…', 'warn'); AU.shot(5); scareNear(P.x, P.z, 30);
+  setTimeout(() => { S.money += cash; txn(cash, '搶劫超商'); S.gst.cash += cash; toast('good', '💵 搶到 ' + fmtMoney(cash), '店員按了警鈴！'); updateHUD(true); addCrime('robbery', 0, st.clerk || null); }, 1800);
+}
+
+/* ================= GTA 模式：武器改裝、服裝髮型刺青、房產事業 ================= */
+let GBASE = null;
+const GATT = {
+  pistol: [
+    { k: 'mag', n: '擴充彈匣（+6 發）', p: 15000 }, { k: 'sup', n: '滅音器（聲響降 75%）', p: 12000 }, { k: 'scope', n: '紅點瞄準鏡（傷害 +15%）', p: 20000 }, { k: 'fast', n: '輕量槍機（射速 +30%）', p: 18000 }],
+  shotgun: [
+    { k: 'mag', n: '延長彈管（+3 發）', p: 20000 }, { k: 'sup', n: '消音槍管（聲響降 60%）', p: 18000 }, { k: 'scope', n: '收束槍口（射程 +40%）', p: 22000 }, { k: 'fast', n: '泵動強化（射速 +25%）', p: 24000 }],
+};
+function gtaApplyMods() {
+  if (!GBASE) GBASE = JSON.parse(JSON.stringify(BGUNS));
+  const M = S.wmods || {};
+  for (const k of Object.keys(GBASE)) {
+    const b = GBASE[k], m = M[k] || {}, D = BGUNS[k];
+    D.cap = b.cap + (m.mag ? (k === 'pistol' ? 6 : 3) : 0);
+    D.noise = b.noise * (m.sup ? (k === 'pistol' ? 0.25 : 0.4) : 1);
+    D.dmg = b.dmg * (m.scope && k === 'pistol' ? 1.15 : 1);
+    D.range = b.range * (m.scope && k === 'shotgun' ? 1.4 : 1);
+    D.cd = b.cd * (m.fast ? (k === 'pistol' ? 0.7 : 0.75) : 1);
+  }
+}
+function gwmBody() {
+  if (!GBASE) GBASE = JSON.parse(JSON.stringify(BGUNS));
+  const M = S.wmods = S.wmods || {};
+  let h = `<h3>🔧 武器改裝</h3><p class="phnote">改裝跟著槍走，所有主角共用。存款：${fmtMoney(S.money)}</p><div class="phlist">`;
+  for (const gk of ['pistol', 'shotgun']) {
+    h += `<h4>${BGUNS[gk].icon} ${GBASE[gk].n}${S.guns && S.guns[gk] ? '' : '（尚未持有）'}</h4>`;
+    for (const a of GATT[gk]) { const own = M[gk] && M[gk][a.k]; h += `<div class="phrow" ${own ? '' : `data-gx="w:${gk}:${a.k}"`}><div><b>${own ? '✅ ' : ''}${a.n}</b></div><div class="ar">${own ? '已安裝' : fmtMoney(a.p)}</div></div>`; }
+  }
+  return h + '</div>';
+}
+/* ---------- 服裝髮型刺青 ---------- */
+const GLOOK0 = {}; function gtaLook0() { if (!GLOOK0.a) for (const k of ['a', 'b', 'c']) GLOOK0[k] = JSON.parse(JSON.stringify(CHARS[k].look)); }
+const GSHIRT = [['白 T 恤', 0xffffff], ['海軍藍', 0x1f3a6e], ['酒紅夾克', 0x8a1f2b], ['墨綠外套', 0x2b5a3a], ['黑色皮衣', 0x161616], ['螢光黃', 0xf2e84c], ['紫色襯衫', 0x7a4ab8]];
+const GPANTS = [['黑長褲', 0x1a1a1a], ['牛仔褲', 0x2e4a7a], ['卡其褲', 0x8a7a55], ['灰運動褲', 0x555a60]];
+const GHAIR = [['黑', 0x111111], ['褐', 0x3b2a1c], ['灰', 0x888888], ['金', 0xd9b84a], ['紅', 0xa03020]];
+const GSTYLE = { short: '短髮', crew: '平頭', bald: '光頭', long: '長髮', bob: '鮑伯頭', pony: '馬尾' };
+const GTAT = [['無', 0], ['藍黑刺青', 0x1f2a5a], ['紅色龍紋', 0xa01818], ['綠色藤蔓', 0x1f6a3a]];
+function gtaApplyLook() {
+  gtaLook0();
+  const G = S.gcs || {};
+  for (const k of ['a', 'b', 'c']) { const L = CHARS[k].look; Object.assign(L, GLOOK0[k], G[k] || {}); if (!(G[k] && G[k].tattoo)) delete L.tattoo; }
+  if (typeof playerModelBuild === 'function' && S.gta) playerModelBuild();
+}
+function gclBody() {
+  gtaLook0();
+  const k = S.char, G = (S.gcs = S.gcs || {})[k] = S.gcs[k] || {}; const fem = CHARS[k].look.fem;
+  const styles = fem ? ['long', 'bob', 'pony'] : ['short', 'crew', 'bald'];
+  const row = (cat, arr, cur) => arr.map(([n, c], i) => `<div class="phrow" data-gx="c:${cat}:${i}"><div><b>${cur === c ? '✅ ' : ''}${n}</b></div><div class="ar">${cur === c ? '穿著中' : '$ ' + (cat === 't' ? '3,000' : cat === 'h' ? '800' : '1,500')}</div></div>`).join('');
+  return `<h3>👕 ${CHARS[k].name} 的造型</h3><p class="phnote">存款：${fmtMoney(S.money)}</p><div class="phlist"><h4>上衣</h4>${row('s', GSHIRT, G.shirt != null ? G.shirt : GLOOK0[k].shirt)}<h4>褲子</h4>${row('p', GPANTS, G.pants != null ? G.pants : GLOOK0[k].pants)}<h4>髮型</h4>` +
+    styles.map(s => `<div class="phrow" data-gx="c:y:${s}"><div><b>${G.style === s ? '✅ ' : ''}${GSTYLE[s]}</b></div><div class="ar">$ 800</div></div>`).join('') + `<h4>髮色</h4>${row('h', GHAIR, G.hair)}<h4>刺青</h4>${row('t', GTAT, G.tattoo || 0)}</div>`;
+}
+/* ---------- 房產與事業 ---------- */
+const GPROPS = [
+  { k: 'flat', n: '🏠 西屯區套房', p: 1200000, inc: 1800, d: '出租收入' },
+  { k: 'wash', n: '🚿 自助洗車場', p: 450000, inc: 1100, d: '投幣式，幾乎不用顧' },
+  { k: 'bar', n: '🍸 一中街酒吧', p: 1800000, inc: 3600, d: '夜間生意，偶爾要擺平客人' },
+  { k: 'tow', n: '🚚 拖吊與車行入股', p: 3000000, inc: 6200, d: '跟大墩車業合夥' },
+  { k: 'club', n: '🎤 KTV 會館', p: 6000000, inc: 13000, d: '現金流大，也最容易被盯上' },
+];
+function propBody() {
+  const O = S.props = S.props || {}; let tot = 0; for (const p of GPROPS) if (O[p.k]) tot += p.inc;
+  let h = `<h3>🏠 房產與事業</h3><p class="phnote">存款：${fmtMoney(S.money)}　每日收入合計：<b>${fmtMoney(tot)}</b>（每天清晨自動入帳到目前主角）</p><div class="phlist">`;
+  for (const p of GPROPS) h += `<div class="phrow" ${O[p.k] ? '' : `data-gx="p:${p.k}"`}><div><b>${O[p.k] ? '✅ ' : ''}${p.n}</b><br><small>${p.d}，日收 ${fmtMoney(p.inc)}</small></div><div class="ar">${O[p.k] ? '已擁有' : fmtMoney(p.p)}</div></div>`;
+  return h + '</div>';
+}
+function gtasClick(id) {
+  const [t, a, b] = id.split(':');
+  const pay = (n, why) => { if (S.money < n) return '錢不夠（需要 ' + fmtMoney(n) + '）'; S.money -= n; txn(-n, why); AU.good(); return ''; };
+  if (t === 'w') { const M = S.wmods = S.wmods || {}; const att = GATT[a].find(x => x.k === b); const e = pay(att.p, '槍械改裝：' + att.n); if (e) return e; (M[a] = M[a] || {})[b] = 1; gtaApplyMods(); return '✅ 已安裝 ' + att.n; }
+  if (t === 'p') { const O = S.props = S.props || {}; const p = GPROPS.find(x => x.k === a); const e = pay(p.p, '購入：' + p.n); if (e) return e; O[a] = 1; return '✅ 買下 ' + p.n; }
+  if (t === 'c') {
+    const k = S.char, G = (S.gcs = S.gcs || {})[k] = S.gcs[k] || {};
+    const price = { s: 1500, p: 1500, h: 800, y: 800, t: 3000 }[a]; const e = pay(price, '服裝美髮'); if (e) return e;
+    if (a === 's') G.shirt = GSHIRT[+b][1]; else if (a === 'p') G.pants = GPANTS[+b][1]; else if (a === 'h') G.hair = GHAIR[+b][1]; else if (a === 'y') G.style = b; else if (a === 't') G.tattoo = GTAT[+b][1] || 0;
+    gtaApplyLook(); return '✅ 換好了';
+  }
+  return '';
+}
+function gtaTick2(dt) {
+  if (S.gpd == null) S.gpd = S.day;
+  if (S.day !== S.gpd) { S.gpd = S.day; const O = S.props || {}; let tot = 0; for (const p of GPROPS) if (O[p.k]) tot += p.inc; if (tot) { S.money += tot; txn(tot, '房產事業日收入'); S.gst.cash += tot; toast('good', '🏠 事業收入入帳', fmtMoney(tot)); updateHUD(true); } }
+}
+function gtasHeistNews() {
+  if (!S.mk) return; const i = STOCKS.findIndex(s => s.c === '2881'); if (i < 0) return;
+  S.mk[i].p = roundTick(S.mk[i].p * 0.9); S.news = S.news || []; S.news.unshift({ d: S.mkDay, t: '📉 麥邦金（2881）分行遭搶，股價重挫' });
+}
+function gtasInit() { S.wmods = {}; S.gcs = {}; S.props = {}; S.gpd = S.day; gtaApplyLook(); gtaApplyMods(); if (typeof initMarket === 'function') initMarket(); }
+
 /* ---------- GTA5 式通緝導演：星級決定警力、距離、強度 ---------- */
 const WSTAR = [null,
   { cars: 2, gap: 10, dmin: 120, dmax: 190, vmax: 26, ram: 0.0, shoot: 0.0, rb: 0, heli: 0, swat: 0, arm: 0, zone: 90, need: 20 },
@@ -6469,6 +6961,7 @@ function updatePhoneBadge() { const n = (S.msgs || []).filter(m => !m.read).leng
 /* ---------- 另外兩個角色（城裡會遇到） ---------- */
 const FRIENDS = {};
 function friendSpot(k) {
+  if (S.gta && S.gtaC && S.gtaC[k] && S.gtaC[k].pos && k !== S.char) return { x: S.gtaC[k].pos.x, z: S.gtaC[k].pos.z, slot: { pose: 'idle' } };
   const c = CHARS[k], hr = S.time / 60;
   const slot = c.hang.find(s => hr >= s.from && hr < s.to);
   if (!slot) return null;
@@ -6651,7 +7144,7 @@ function useItem(k) {
 const PHONE = { app: 'home', sel: 0, qty: 1000, cat: '食品', msg: '' };
 const APPS = [
   ['stock', '📈', '股票'], ['shop', '🛒', '購物'], ['job', '💼', '求職'], ['map', '🗺️', '地圖'],
-  ['msg', '💬', '訊息'], ['bank', '🏦', '銀行'], ['bag', '🎒', '背包'], ['news', '📰', '新聞'], ['r110', '📞', '110報案'], ['quick', '⚡', '叫車叫餐'],
+  ['msg', '💬', '訊息'], ['bank', '🏦', '銀行'], ['bag', '🎒', '背包'], ['news', '📰', '新聞'], ['r110', '📞', '110報案'], ['quick', '⚡', '叫車叫餐'], ...(S.gta ? [['gtam', '🕶️', '聯絡人'], ['prop', '🏠', '房產事業'], ['gwm', '🔧', '武器改裝'], ['gcl', '👕', '服裝美髮']] : []),
 ];
 function openPhone(app) {
   if (!GAME.running || MODAL.open) return;
@@ -6723,6 +7216,14 @@ function renderPhone() {
     body = `<h3>📰 麥麥新聞</h3><div class="phlist">` + ((S.news || []).length ? S.news.map(n => `<div class="phmsg"><small>第${n.d}天</small><div>${n.t}</div></div>`).join('') : '<p class="phnote">今天沒有大新聞</p>') + '</div>';
   } else if (A === 'r110') {
     body = r110Body();
+  } else if (A === 'gtam') {
+    body = gtamBody();
+  } else if (A === 'prop') {
+    body = propBody();
+  } else if (A === 'gwm') {
+    body = gwmBody();
+  } else if (A === 'gcl') {
+    body = gclBody();
   }
   B.innerHTML = `<div class="phframe">${top}${back}<div class="phbody">${body}${PHONE.msg ? `<div class="phtoast">${PHONE.msg}</div>` : ''}</div><button class="phhome" id="phHome"></button></div><button class="btn gray phx" id="phX">✕</button>`;
   const on = (sel, fn) => B.querySelectorAll(sel).forEach(el => el.onclick = (e) => { AU.click(); fn(el, e); });
@@ -6731,6 +7232,8 @@ function renderPhone() {
   on('#phBack', () => { PHONE.app = PHONE.app === 'stockD' ? 'stock' : 'home'; PHONE.msg = ''; renderPhone(); });
   on('[data-app]', el => { const a = el.dataset.app; if (a === 'map') { phClose(); toggleMap(); return; } if (a === 'quick') { phClose(); setTimeout(quickMenu, 60); return; } PHONE.app = a; PHONE.msg = ''; renderPhone(); });
   on('[data-rp]', el => rpPhoneClick(el.dataset.rp));
+  on('[data-gm]', el => gtamClick(el.dataset.gm));
+  on('[data-gx]', el => { PHONE.msg = gtasClick(el.dataset.gx) || ''; updateHUD(true); renderPhone(); });
   on('[data-st]', el => { PHONE.sel = +el.dataset.st; PHONE.app = 'stockD'; renderPhone(); });
   on('[data-q]', el => { PHONE.qty = +el.dataset.q; renderPhone(); });
   on('#phBuy', () => { PHONE.msg = buyStock(PHONE.sel, PHONE.qty) || '✅ 買進成功'; updateHUD(true); renderPhone(); });
@@ -7934,7 +8437,7 @@ function camFirst() {
 }
 function playerModelBuild() {
   const c = myChar(), L = c.look || {};
-  const o = { fem: c.sex === '女', shirt: L.shirt, pants: L.pants, skin: L.skin, police: isCop() && S.onDuty };
+  const o = { fem: c.sex === '女', shirt: L.shirt, pants: L.pants, skin: L.skin, hair: L.hair, style: L.style, tattoo: L.tattoo, police: isCop() && S.onDuty };
   if (CAMST.model) scene.remove(CAMST.model.g);
   const m = makePerson(o); m.g.visible = false; scene.add(m.g); m.body.scale.set(1, 1, 1);
   CAMST.model = m; CAMST.key = (S.char || 'a') + (o.police ? 'p' : '');
@@ -8253,6 +8756,7 @@ function bgReload() {
 /* ---------- 被警察攔查才會發現 ---------- */
 function bkConfiscate() { S.guns = {}; S.held = null; BK.rt = 0; }
 function bkBusted(intro) {
+  if (S.gta) { gtaBusted('身上有槍被查獲'); return; }
   if (MIS.cur) MIS.end(false);
   clearWanted();
   P.anim = null; if (P.mode === 'vehicle') { P.veh.speed = 0; P.veh = null; P.mode = 'foot'; $('speedo').classList.add('hidden'); }
@@ -8338,8 +8842,8 @@ function updateHUD(force) {
   $('clock').textContent = fmtTime(S.time) + (isNight() ? ' 🌙' : ' ☀️');
   $('dateline').textContent = '第 ' + S.day + ' 天（週' + WEEK[weekday(S.day)] + '）' + (isWorkday(S.day) ? '' : ' 休假');
   const cop = S.job === 'police' && !S.dismissed;
-  const du = $('duty'); du.textContent = S.onDuty ? '執勤中' : S.working ? '工作中' : S.job && !S.dismissed ? '下班' : '無業'; du.className = 'duty ' + (S.onDuty || S.working ? 'on' : 'off');
-  $('rank').textContent = (S.name ? S.name + '・' : '') + (S.dismissed ? '已免職' : S.job ? jobName() : '找工作中');
+  const du = $('duty'); du.textContent = S.gta ? '🔫 ' + GPROT[S.char].nick : S.onDuty ? '執勤中' : S.working ? '工作中' : S.job && !S.dismissed ? '下班' : '無業'; du.className = 'duty ' + (S.onDuty || S.working ? 'on' : 'off');
+  $('rank').textContent = (S.name ? S.name + '・' : '') + (S.gta ? GPROT[S.char].title : S.dismissed ? '已免職' : S.job ? jobName() : '找工作中');
   const nx = RANKS[S.rank + 1]; $('merit').parentElement.style.display = cop ? '' : 'none';
   $('merit').textContent = S.merit + (nx ? ' / ' + nx.need + '（升' + nx.name + '）' : '（最高職等）');
   $('money').textContent = fmtMoney(S.money);
@@ -8356,7 +8860,7 @@ function findInteract() {
   if (MODAL.open) return null;
   const inVeh = P.mode === 'vehicle';
   let best = null, bd = 1e9;
-  const mi = MIS.interacts(); const list = STATIC_INTERACT.concat(mi, friendInteracts(), homeInteracts(), shopInteracts(), deliveryInteract(), taxiInteract(), blackInteracts(), reportInteracts(), streetInteracts(), JOB.cust ? [{ x: JOB.cust.x, z: JOB.cust.z, r: 2.8, label: '幫客人結帳', act: clerkGame }] : []);
+  const mi = MIS.interacts(); const list = STATIC_INTERACT.concat(mi, friendInteracts(), homeInteracts(), shopInteracts(), deliveryInteract(), taxiInteract(), blackInteracts(), reportInteracts(), streetInteracts(), gtaInteracts(), JOB.cust ? [{ x: JOB.cust.x, z: JOB.cust.z, r: 2.8, label: '幫客人結帳', act: clerkGame }] : []);
   const pri = new Set(mi); // 任務的互動優先
   for (const it of list) { if (inVeh && !it.veh) continue; const d = dist(P.x, P.z, it.x, it.z) - (pri.has(it) ? 1.5 : 0); const r = inVeh ? it.r + 8 : it.r; if (d < r && d < bd) { bd = d; best = it; } }
   if (!best && !inVeh) { const pd = nearestChatPed(); if (pd) best = { x: pd.x, z: pd.z, r: 2.1, label: '和路人聊天', act: () => chatDialog(pd) }; }
@@ -8387,7 +8891,7 @@ const MODAL = {
 function openPause() {
   if (!GAME.running || MODAL.open) return;
   const online = /^https?:$/.test(location.protocol);
-  MODAL.show(`<h2>⏸ 暫停</h2><p>${S.name || ''}・${isCop() ? RANKS[S.rank].name + '・考績 ' + S.merit : '無業'}・存款 ${fmtMoney(S.money)}</p>`, [
+  MODAL.show(`<h2>⏸ 暫停</h2><p>${S.name || ''}・${S.gta ? GPROT[S.char].title : isCop() ? RANKS[S.rank].name + '・考績 ' + S.merit : '無業'}・存款 ${fmtMoney(S.money)}</p>`, [
     ['📱 手機', '', () => { MODAL.close(); openPhone(); }],
     ['▶ 繼續', 'g', () => { MODAL.close(); }],
     ['📋 考績與紀錄', '', showRecord],
@@ -8615,8 +9119,8 @@ function updateTime(dt) {
   const hr = Math.floor(S.time / 60);
   if (hr !== lastHour) {
     lastHour = hr;
-    if (hr === 7 && isWorkday(S.day) && !S.onDuty) radio('⏰ 07:00 了！08:00 前到大墩分局打卡上班（08:30 後算遲到）。', 'info');
-    if (hr === 8 && isWorkday(S.day) && !S.workedToday) radio('⏰ 08:00 上班時間到了，快去分局打卡！', 'warn');
+    if (hr === 7 && isWorkday(S.day) && !S.onDuty && !S.gta) radio('⏰ 07:00 了！08:00 前到大墩分局打卡上班（08:30 後算遲到）。', 'info');
+    if (hr === 8 && isWorkday(S.day) && !S.workedToday && !S.gta) radio('⏰ 08:00 上班時間到了，快去分局打卡！', 'warn');
     if (hr === 17 && S.onDuty) radio('📻 17:00 下班時間到了，可以回分局打卡下班（繼續上班算加班費）。', 'radio');
     if (hr === 17 && !S.onDuty) radio('🏮 一中街夜市開始營業了！', 'info');
     if (hr === 23 && !S.onDuty) radio('🌙 很晚了，回家睡覺吧（走到大墩華廈門口按 E）。', 'info');
@@ -8628,13 +9132,13 @@ function updateTime(dt) {
 let lastT = performance.now(), frame = 0;
 function loop(now) {
   requestAnimationFrame(loop);
-  let dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  let dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; const rdt = dt; dt = dt * GTA.ts;
   if (!GAME.running) { renderer.render(scene, camera); return; }
   const paused = MODAL.open || GAME.mapOpen;
   if (!paused) {
     updateTime(dt);
     updateLights(dt);
-    updatePlayer(dt);
+    updatePlayer(GTA.ts < 1 ? rdt * GTA.pm : dt); gtaUpdate(rdt);
     updateTraffic(dt);
     updatePeds(dt);
     MIS.update(dt);
@@ -8653,7 +9157,7 @@ function loop(now) {
 }
 
 // 測試用：快速模擬（不畫圖）
-function simStep(sec) { const dt = 0.05; for (let t = 0; t < sec; t += dt) { if (MODAL.open) break; updateTime(dt); updateLights(dt); updatePlayer(dt); updateTraffic(dt); updatePeds(dt); MIS.update(dt); updateFX(dt); updateVehDamage(dt); updateNav(dt); updateAim(dt); updateTrafficLaw(dt); updateTalk(dt); updateServices(dt); updateCrime(dt); updateSteal(dt); updateReport(dt); updateMarket(dt); updateFriends(dt); updateTrains(dt); updateJobs(dt); updateHome(dt); updateShops(dt); updateQuick(dt); updateBlack(dt); quickLeavers(dt); } }
+function simStep(sec) { const dt = 0.05; for (let t = 0; t < sec; t += dt) { if (MODAL.open) break; updateTime(dt); updateLights(dt); updatePlayer(dt); gtaUpdate(dt); updateTraffic(dt); updatePeds(dt); MIS.update(dt); updateFX(dt); updateVehDamage(dt); updateNav(dt); updateAim(dt); updateTrafficLaw(dt); updateTalk(dt); updateServices(dt); updateCrime(dt); updateSteal(dt); updateReport(dt); updateMarket(dt); updateFriends(dt); updateTrains(dt); updateJobs(dt); updateHome(dt); updateShops(dt); updateQuick(dt); updateBlack(dt); quickLeavers(dt); } }
 
 /* ---------- 開始 ---------- */
 function startGame(fresh) {
@@ -8692,7 +9196,7 @@ function boot() {
   $('loading').classList.add('hidden'); $('introBtns').classList.remove('hidden');
   const sv = loadGame();
   if (!sv) $('bCont').classList.add('hidden');
-  $('bNew').onclick = () => { if (sv && !window.__autoChar && !confirm('要開始新的人生嗎？舊的存檔會被覆蓋。')) return; const go = k => { MODAL.close(); S = newState(); S.diff = +$('diffSel').value; applyChar(k); if (window.__testCop) { S.job = 'police'; } startGame(true); }; if (window.__autoChar) go(window.__autoChar); else charSelect(go); };
+  $('bNew').onclick = () => { if (sv && !window.__autoChar && !confirm('要開始新的人生嗎？舊的存檔會被覆蓋。')) return; const go = k => { MODAL.close(); S = newState(); S.diff = +$('diffSel').value; applyChar(k); if (window.__testCop) { S.job = 'police'; } startGame(true); }; if (window.__autoChar) go(window.__autoChar); else modeSelect(() => charSelect(go), () => gtaStart()); };
   $('bCont').onclick = () => { S = sv; startGame(false); };
   requestAnimationFrame(loop);
 }
