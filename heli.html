@@ -2378,7 +2378,7 @@ const TWBOX=[-23000,18500,-8500,68500]; // 自由模式飛行範圍 x0,x1,z0,z1
 
 /* 海岸線（由北邊舊地圖邊界順時針繞一圈，最後回到舊地圖的海岸） */
 const OLDC=[]; for(let z=-4500;z<=4500;z+=500) OLDC.push([coastX(z),z]);
-const TWP=[OLDC[0],[3000,-4900],[5950,-5351],[8398,-7569],[8800,-8010],[11047,-7569],[11860,-6015],[12880,-4240],[16960,-1800],[16200,1750],[15500,7500],[10400,21265],[5500,40800],[1450,48500],[-4240,57400],[-5260,67400],[-8300,65200],[-10300,57400],[-16400,51900],[-19450,43400],[-19450,34800],[-19050,25700],[-12300,14600],[-7900,7070]].concat(OLDC.slice(1).reverse());
+const TWP=[OLDC[0],[3000,-4900],[5950,-5351],[8398,-7569],[8800,-8010],[11047,-7569],[11860,-6015],[12880,-4240],[16960,-1800],[16200,1750],[15500,7500],[LX(121.72),LZ(24.40)],[LX(121.65),LZ(24.15)],[10400,21265],[LX(121.55),LZ(23.62)],[5500,40800],[LX(121.42),LZ(23.12)],[LX(121.25),LZ(22.90)],[1450,48500],[-4240,57400],[-5260,67400],[-8300,65200],[-10300,57400],[LX(120.25),LZ(22.78)],[-16400,51900],[-19450,43400],[LX(120.08),LZ(23.15)],[-19450,34800],[LX(120.15),LZ(23.60)],[-19050,25700],[LX(120.32),LZ(23.93)],[-12300,14600],[-7900,7070]].concat(OLDC.slice(1).reverse());
 function twCoastD(x,z){ let ins=false, md=1e18; const n=TWP.length;
  for(let i=0,j=n-1;i<n;j=i++){ const xi=TWP[i][0],zi=TWP[i][1],xj=TWP[j][0],zj=TWP[j][1];
   if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi)) ins=!ins;
@@ -2419,7 +2419,7 @@ const TWCITY=[
  {n:'宜蘭',x:LX(121.75),z:LZ(24.75),r:800,t:1},{n:'花蓮',x:9500,z:20900,r:700,t:1},
  {n:'台東',x:100,z:47800,r:650,t:1},{n:'恆春',x:-6250,z:65200,r:400,t:0},
 ];
-const TWAIR=[{n:'松山機場',x:LX(121.55),z:LZ(25.07),ang:0,len:600},{n:'清泉崗機場',x:LX(120.62),z:LZ(24.26),ang:0,len:700},{n:'高雄機場',x:LX(120.35)+300,z:LZ(22.57)-200,ang:0,len:700},{n:'花蓮機場',x:LX(121.62)-900,z:LZ(24.02),ang:0,len:700}];
+const TWAIR=[{n:'松山機場',x:LX(121.55),z:LZ(25.07),ang:0,len:600},{n:'清泉崗機場',x:LX(120.62),z:LZ(24.26),ang:0,len:700},{n:'高雄機場',x:-13000,z:51800,ang:0,len:700},{n:'花蓮機場',x:LX(121.62)-900,z:LZ(24.02),ang:0,len:700}];
 const TWLAKE={x:LX(120.91),z:LZ(23.86),r:600,y:135};
 const TWFL=[]; // 壓平區 x,z,r,R,目標高
 { const cache=(x,z)=>twRaw(x,z,twCoastD(x,z));
@@ -2440,7 +2440,7 @@ function twBuildHeights(){
     const dl=Math.hypot(x-TWLAKE.x,z-TWLAKE.z);
     if(dl<1500){ h+=(Math.max(h,170)-h)*(1-twSm(700,1500,dl)); if(dl<650) h+=(112-h)*(1-twSm(450,650,dl)); } }
    TWRAWH[k]=h; TWDC[k]=dc;
-   const dx=Math.max(Math.abs(x)-WH,0), dz=Math.max(Math.abs(z)-WH,0), d=Math.sqrt(dx*dx+dz*dz), t=twSm(0,3500,d);
+   const dx=Math.max(Math.abs(x)-WH,0), dz=Math.max(Math.abs(z)-WH,0), d=Math.sqrt(dx*dx+dz*dz), t=twSm(0,6000,d);
    TWF[k]=t>=1?h:HqIn(x,z)*(1-t)+h*t; } } }
 function twH(x,z){
  let fx=(x-TWX0)/TWC, fz=(z-TWZ0)/TWC; fx=clamp(fx,0,TWNX-.001); fz=clamp(fz,0,TWNZ-.001);
@@ -2537,11 +2537,11 @@ let TWBMAT=null;
 function twBuildCities(){
  const r=rng(555), cols=[0xd8d4cc,0xc8c4bc,0xb9b6b0,0xafb4b8,0xd2c6b0,0xc0b4a0,0x98a0a4,0xdedad2,0xc9b8a8,0xa9a294,0xb7c3cc];
  const list=[]; const S=140;
- for(const c of TWCITY){ const ox=Math.round(c.x/S)*S, oz=Math.round(c.z/S)*S, hmax=[14,30,52,98][c.t];
+ for(const c of TWCITY){ const ox=Math.round(c.x/S)*S, oz=Math.round(c.z/S)*S, hmax=[12,24,40,72][c.t];
   for(let bx=ox-Math.ceil(c.r/S)*S;bx<=ox+c.r;bx+=S) for(let bz=oz-Math.ceil(c.r/S)*S;bz<=oz+c.r;bz+=S){
    const dd=Math.hypot(bx-c.x,bz-c.z); if(dd>c.r*.93) continue; const f=1-dd/c.r;
    const nb=TWQ?4:2;
-   for(let q=0;q<nb;q++){ if(r()<.2) continue; const ox2=(q&1?1:-1)*(TWQ?31:0), oz2=(q&2?1:-1)*(TWQ?31:(r()<.5?-1:1)*20);
+   for(let q=0;q<nb;q++){ if(r()<.38) continue; const ox2=(q&1?1:-1)*(TWQ?31:0), oz2=(q&2?1:-1)*(TWQ?31:(r()<.5?-1:1)*20);
     const w=TWQ?44+r()*14:80+r()*20, d=TWQ?44+r()*14:50+r()*14, h=8+r()*hmax*(.25+1.1*f*f)+(f>.6&&c.t>=3&&r()<.12?hmax*.7:0);
     const x=bx+ox2, z=bz+oz2; if(Hq(x,z)<2) continue; list.push([x,z,w,d,h,cols[(r()*cols.length)|0]]); } } }
  list.forEach(b=>addBld(b[0],b[1],b[2],b[3],b[4],b[5],0));
