@@ -199,6 +199,7 @@ body.touch .toast{font-size:13px}
   <button class="btn gold" id="bMissions">🎯 任務模式</button>
   <button class="btn" id="bEndless">♾️ 無盡防衛戰</button>
   <button class="btn" id="bFree">🕊️ 自由模式</button>
+  <button class="btn" id="bAch">🏆 成就與存檔</button>
   <button class="btn" id="bAC">🛩️ 選擇機型</button>
   <button class="btn" id="bDaily">🏠 日常生活（從宿舍開始過一天）</button>
   <button class="btn" id="bJoin">🔗 加入朋友的房間</button>
@@ -213,6 +214,9 @@ body.touch .toast{font-size:13px}
 </div></div>
 
 <div class="scr hidden" id="acSel"><div class="box" style="width:min(640px,96vw)"><h2>🛩️ 選擇機型</h2><div id="acList"></div><button class="btn gray" id="acBack">← 返回</button></div></div>
+<div class="scr hidden" id="achWall"><div class="box" style="width:min(640px,96vw);max-height:92vh;overflow:auto"><h2>🏆 成就與存檔</h2><div id="achCount" class="tip"></div><div id="achList"></div>
+ <h3 style="margin:12px 0 4px">💾 存檔代碼（換手機或電腦時用）</h3><textarea id="saveBox" rows="3" style="width:100%;padding:8px;border-radius:8px;border:1px solid #5d7f4c;background:#10190f;color:#fff" placeholder="按「產生」會出現代碼；要讀取請貼上代碼再按「讀取」"></textarea>
+ <div id="saveMsg" class="tip" style="min-height:1.4em"></div><button class="btn" id="saveOut">📤 產生並複製</button><button class="btn" id="saveIn">📥 讀取</button><button class="btn gray" id="achBack">← 返回</button></div></div>
 <div class="scr hidden" id="freeSet"><div class="box" style="width:min(520px,94vw)">
  <h2>🕊️ 自由模式</h2>
  <p class="tip" style="margin:0 0 6px">想去哪就去哪，沒有任務限制。彈藥和機體跟任務一樣有限，回基地停機坪降落就能補給。</p>
@@ -1164,7 +1168,7 @@ function jetGround(dt,lift,fl2,gy2,bt2,water){ const A=ACS.jet; const low=ME.pos
  if(!low) return false;
  const vs=-ME.vel.y, onPad=inBasePad(ME.pos);
  if(water&&ME.pos.y<2){ crashMe('掉進海裡了'); return true; }
- if(onPad&&ME.spd<=A.vland&&vs<9&&Math.abs(ME.pitch)<.35&&bt2<=gy2+2){ ME.landed=true; ME.pos.y=fl2+1.55; ME.vel.y=0; ME.pitch=0; ME.roll=0; sfx('clank',.6); say('塔台','降落成功！可以滑行到停機坪補給。'); return false; }
+ if(onPad&&ME.spd<=A.vland&&vs<9&&Math.abs(ME.pitch)<.35&&bt2<=gy2+2){ ME.landed=true; ME.pos.y=fl2+1.55; ME.vel.y=0; ME.pitch=0; ME.roll=0; sfx('clank',.6); say('塔台','降落成功！可以滑行到停機坪補給。'); if(typeof unlockAch==='function') unlockAch('jet'); return false; }
  crashMe(onPad?'降落太快，衝出跑道了':(bt2>gy2+2?'撞到大樓了':'戰機撞地了')); return true; }
 function updMe(dt){
  if(ME.dead){ ME.respawn-=dt; if(ME.respawn<=0){ centerMsg(null); respawnMe(); } return; }
@@ -1801,7 +1805,7 @@ $('rNext').onclick=()=>{ const idx=MISSIONS.findIndex(x=>x.id===MS.def.id); show
 $('rRetry').onclick=()=>startMission(MS.def.id);
 $('rMenu').onclick=()=>showMissions();
 $('rTitleB').onclick=()=>{ if(isClient()){ netLeave(); location.reload(); } else showTitle(); };
-function showTitle(){ dailyExit(); applyAC(ACSEL); clearWorld(); setEnv('day','clear'); MS=null; mode='title'; ['missions','brief','pause','result','joinDlg','help','settings','freeSet','acSel'].forEach(i=>$(i).classList.add('hidden')); $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); $('title').classList.remove('hidden'); ME.model.visible=true; resetMe({x:BASE_PADS[1][0],z:BASE_PADS[1][1],yaw:Math.PI/2},false); ME.rotor=1; }
+function showTitle(){ dailyExit(); applyAC(ACSEL); clearWorld(); setEnv('day','clear'); MS=null; mode='title'; ['missions','brief','pause','result','joinDlg','help','settings','freeSet','acSel','achWall'].forEach(i=>$(i).classList.add('hidden')); $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); $('title').classList.remove('hidden'); ME.model.visible=true; resetMe({x:BASE_PADS[1][0],z:BASE_PADS[1][1],yaw:Math.PI/2},false); ME.rotor=1; }
 function backToBase(){ dailyExit(); applyAC(ACSEL); if(MS){ clearWorld(); MS=null; } setEnv(CURENV.t,CURENV.w); ME.model.visible=true; resetMe({x:BASE_PADS[1][0],z:BASE_PADS[1][1],yaw:Math.PI/2},false); ME.rotor=1; $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); }
 function showMissions(){ backToBase(); setEnv('day','clear'); ['title','brief','result'].forEach(i=>$(i).classList.add('hidden')); const L=$('mList'); L.innerHTML='';
  MISSIONS.forEach((m,i)=>{ const unlocked=i===0||PROG.stars[MISSIONS[i-1].id]||PROG.unlockAll; const st=PROG.stars[m.id]||0; const d=document.createElement('div'); d.className='mcard'+(unlocked?'':' lock');
@@ -1843,9 +1847,31 @@ $('fGo').onclick=()=>{ FREEC.start=$('fStart').value; FREEC.time=$('fTime').valu
 $('fBack').onclick=()=>{ $('freeSet').classList.add('hidden'); showTitle(); };
 /* ================= 日常生活模式（營區走路＋三餐＋兩段飛行＋自由時間） ================= */
 const DKEY='mmheli-daily';
-const DSAVE=Object.assign({names:['阿凱','小雅','大熊'],boss:'陳中校',bond:[0,0,0],days:0,best:0},loadJ(DKEY)||{});
+const DSAVE=Object.assign({names:['阿凱','小雅','大熊'],boss:'陳中校',bond:[0,0,0],days:0,best:0,streak:0,lastDate:'',ach:{},maxed:[0,0,0],st:{}},loadJ(DKEY)||{});
+if(!DSAVE.st) DSAVE.st={}; if(!DSAVE.ach) DSAVE.ach={}; if(!DSAVE.maxed) DSAVE.maxed=[0,0,0];
 function saveDaily(){ saveJ(DKEY,DSAVE); }
-const DLY={on:false,phase:'',min:390,stam:80,rep:0,buff:null,take:1,regen:false,fl:[null,null,null],talk:[0,0,0],bond0:[0,0,0],kills:0,lock:0,flights:0,meals:[],chats:0,restN:0};
+/* ---------- 成就、連續天數 ---------- */
+const todayS=()=>new Date().toLocaleDateString('sv');
+const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
+function curStreak(){ if(!DSAVE.lastDate) return 0; const d=dayDiff(DSAVE.lastDate,todayS()); return d<=1?DSAVE.streak:0; }
+const ACHS=[
+ ['first','🌅','第一天','完成日常生活的第一天',()=>DSAVE.days>=1],
+ ['days10','📆','老兵','累積過了 10 天',()=>DSAVE.days>=10],
+ ['streak3','🔥','三日不間斷','連續 3 天都有玩日常生活',()=>DSAVE.streak>=3],
+ ['streak7','🏅','七日全勤','連續 7 天都有玩日常生活（之後每天一出門就吃飽）',()=>DSAVE.streak>=7],
+ ['allbond','💞','生死之交','三位同袍的好感度全部滿格',()=>DSAVE.maxed.every(x=>x)],
+ ['perfect','🎯','雙響砲','同一天完成上午巡邏和下午演訓',()=>DLY.fl[0]&&DLY.fl[0].win&&DLY.fl[1]&&DLY.fl[1].win],
+ ['ace','💥','王牌','一天之內擊毀 12 個以上目標',()=>DLY.kills>=12],
+ ['night','🌙','夜鷹','完成夜間攔截任務',()=>DLY.fl[2]&&DLY.fl[2].night&&DLY.fl[2].win],
+ ['holiday','🎉','過節','參加假日活動',()=>(DSAVE.st.hol||0)>=1],
+ ['foodie','🍜','美食家','在食堂吃過 8 種不同的菜',()=>Object.keys(DSAVE.st.meals||{}).length>=8],
+ ['rankS','⭐','優等生','拿到一次 S 評級',()=>(DSAVE.st.sRank||0)>=1],
+ ['jet','✈️','噴射機降落','駕駛戰隼成功降落在停機坪',()=>false]];
+function toastAny(m){ if(mode==='walk') wmsg(m,'gold'); else toast(m,'good'); }
+function unlockAch(id){ if(DSAVE.ach[id]) return false; const a=ACHS.find(x=>x[0]===id); if(!a) return false; DSAVE.ach[id]=Date.now(); saveDaily(); toastAny('🏆 解鎖成就：'+a[2]); sfx('good'); (DLY.newAch||(DLY.newAch=[])).push(a); return true; }
+function checkAchs(){ for(const a of ACHS) if(!DSAVE.ach[a[0]]&&a[4]()) unlockAch(a[0]); }
+
+const DLY={on:false,phase:'',min:390,stam:80,rep:0,buff:null,take:1,regen:false,fl:[null,null,null],talk:[0,0,0],bond0:[0,0,0],kills:0,lock:0,flights:0,meals:[],chats:0,restN:0,pend:[],holDone:0,newAch:[]};
 const FACES=['😄','🙂','😎'];
 const pad2=n=>(n<10?'0':'')+n;
 const fmtT=m=>pad2((m/60|0)%24)+':'+pad2(m%60|0);
@@ -1921,12 +1947,12 @@ function runDlg(steps,done){ const q=steps.slice(); DLG_OPEN=true; $('dlg').clas
  nextStep(); }
 addEventListener('keydown',e=>{ if(!DLG_OPEN||!DLG_NEXT) return; if(e.code==='Space'||e.code==='Enter'){ DLG_NEXT(0); e.preventDefault(); } else if(/^Digit[1-4]$/.test(e.code)) DLG_NEXT(+e.code.slice(5)-1); });
 /* ---------- 轉場、提示 ---------- */
-function fadeScene(txt,cb,hold){ DLY.lock++; const f=$('fade'); $('fadeTxt').textContent=txt||''; f.classList.remove('hidden'); f.style.opacity=0; requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.opacity=1));
+function fadeScene(txt,cb,hold){ DLY.lock++; const f=$('fade'); $('fadeTxt').innerHTML=txt||''; f.classList.remove('hidden'); f.style.opacity=0; requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.opacity=1));
  setTimeout(()=>{ try{ cb&&cb(); }catch(e){ console.error(e); } setTimeout(()=>{ f.style.opacity=0; setTimeout(()=>{ f.classList.add('hidden'); DLY.lock--; },650); },hold||1300); },650); }
 function wmsg(t,k){ const d=document.createElement('div'); d.className='wt '+(k||''); d.textContent=t; const b=$('wToast'); b.appendChild(d); while(b.children.length>3) b.firstChild.remove(); setTimeout(()=>d.remove(),4200); }
 /* ---------- 狀態與時間 ---------- */
 const addStam=n=>{ DLY.stam=clamp(DLY.stam+n,0,100); };
-function addBond(i,n){ DSAVE.bond[i]=clamp(DSAVE.bond[i]+n,0,100); saveDaily(); }
+function addBond(i,n){ DSAVE.bond[i]=clamp(DSAVE.bond[i]+n,0,100); if(DSAVE.bond[i]>=100&&!DSAVE.maxed[i]){ DSAVE.maxed[i]=1; DLY.pend.push(i); } saveDaily(); }
 function hearts(v){ const n=Math.floor(v/20); return '♥'.repeat(n)+'♡'.repeat(5-n); }
 function timeEnv(){ const m=DLY.min; return m<450?'dusk':m<1005?'day':m<1135?'dusk':'night'; }
 function advance(min){ DLY.min+=min; }
@@ -1943,11 +1969,13 @@ function rebuildIA(){ IA.length=0; const ph=DLY.phase, g=GOAL[ph];
  if(ph==='fly1') add('apache',PADX,PADZ+7,5.5,'上飛機（上午巡邏）',()=>doPreflight(0));
  if(ph==='fly2') add('apache',PADX,PADZ+7,5.5,'上飛機（下午演訓）',()=>doPreflight(1));
  if(ph==='free'){ NPC.c.forEach((n,i)=>add('c'+i,n.x+(i===2?0:0),n.z+1.2,3.6,'和 '+DSAVE.names[i]+' 聊天',()=>doChat(i)));
+  if(isHoliday()&&!DLY.holDone) add('hol',REC.court[0],REC.court[1]+4,5,'🎉 假日活動',doHoliday);
   add('gaz',REC.gaz[0],REC.gaz[1]+5,4.5,'在涼亭休息一下',doRest); add('apache',PADX,PADZ+7,5.5,'夜航（自由飛行）',()=>doPreflight(2)); add('dorm',DOOR.dorm[0],DOOR.dorm[1]+1,4.5,'回宿舍就寢（結束一天）',doBed); }
  if(ph==='bed') add('dorm',DOOR.dorm[0],DOOR.dorm[1]+1,4.5,'回宿舍就寢',doBed); }
+const isHoliday=()=>((DSAVE.days+1)%4===0);
 function wHud(force){ $('wClock').textContent=(DLY.min<450||DLY.min>=1005&&DLY.min<1135?'🌅 ':DLY.min>=1135?'🌙 ':'☀️ ')+fmtT(DLY.min); $('wStamF').style.width=DLY.stam+'%'; $('wStamF').style.background=DLY.stam<30?'#e0603a':DLY.stam<60?'#e0c040':'#6ccf5a';
  $('wStamT').textContent='體力 '+Math.round(DLY.stam)+(DLY.buff?'　✨'+({tough:'飽足',ammo:'彈藥充足',regen:'清爽'})[DLY.buff]:'');
- let o=PHOBJ[DLY.phase]||''; if(DLY.phase==='free') o+='（剩 '+Math.max(0,1170-DLY.min|0)+' 分）'; if(force||wHud.o!==o){ wHud.o=o; $('wObj').textContent='🎯 '+o; } }
+ let o=PHOBJ[DLY.phase]||''; if(DLY.phase==='free') o+='（剩 '+Math.max(0,1170-DLY.min|0)+' 分）'+(isHoliday()&&!DLY.holDone?'　🎉 球場有假日活動':''); if(force||wHud.o!==o){ wHud.o=o; $('wObj').textContent='🎯 '+o; } }
 /* ---------- 事件：點名、用餐、上飛機、聊天、休息、就寢 ---------- */
 const BOSS=()=>DSAVE.boss, ME_N=()=>ME.name||'麥麥1號';
 function doBrief(){ const b=BOSS();
@@ -1966,11 +1994,15 @@ const MENU={
  d:[['排骨飯',26,null,'扎實的一餐'],['咖哩飯',26,null,'香濃下飯'],['雞胸沙拉',18,null,'清爽少負擔']]};
 function doMeal(k){ const when={b:'早餐',l:'午餐',d:'晚餐'}[k];
  fadeScene('🍚 食堂',()=>{
-  runDlg([{w:'食堂',f:'🍱',t:'食堂裡人聲鼎沸，飯菜香撲鼻而來。今天的'+when+'要吃什麼？',ch:MENU[k].map(m=>[m[0]+'（體力 +'+m[1]+'｜'+m[3]+'）',ins=>{ addStam(m[1]); DLY.buff=m[2]||DLY.buff; DLY.meals.push(m[0]); ins([{w:'食堂',f:'🍱',t:'端著「'+m[0]+'」找位子坐下。'},
+  runDlg([{w:'食堂',f:'🍱',t:'食堂裡人聲鼎沸，飯菜香撲鼻而來。今天的'+when+'要吃什麼？',ch:MENU[k].map(m=>[m[0]+'（體力 +'+m[1]+'｜'+m[3]+'）',ins=>{ addStam(m[1]); DLY.buff=m[2]||DLY.buff; DLY.meals.push(m[0]); DSAVE.st.meals=DSAVE.st.meals||{}; DSAVE.st.meals[m[0]]=1; saveDaily(); ins([{w:'食堂',f:'🍱',t:'端著「'+m[0]+'」找位子坐下。'},
      {w:'食堂',f:'🍱',t:'要跟誰一起坐？',ch:[...DSAVE.names.map((n,i)=>[n+'（'+hearts(DSAVE.bond[i])+'）',ins2=>ins2(chatSteps(i))]),['自己安靜吃',ins2=>{ addStam(4); ins2([{w:'食堂',f:'🍱',t:'一個人慢慢吃完，心情也平靜下來。（體力 +4）'}]); }]]}]); }])}],
    ()=>{ const ph=DLY.phase; if(ph==='bfast') setPhase('fly1',470); else if(ph==='lunch') setPhase('fly2',770); else { setPhase('free',1110); wmsg('吃飽了！一小時自由時間開始','good'); } });
  },900); }
-function chatSteps(i){ const tp=TOPICS[i][DLY.talk[i]%3]; DLY.talk[i]++; DLY.chats++; const nm=DSAVE.names[i], fc=FACES[i];
+const HEART=[
+ ['其實……我一直想謝謝你。第一天來的時候，是你主動跟我說話的。',[['我才要謝謝你，一直照顧我。',15,'別這麼說啦……我們以後一起進步，好嗎？'],['小事一件啦。',8,'對你是小事，對我可是很大的事。'],['（微笑點頭）',4,'嗯，這樣就夠了。']]],
+ ['有件事我沒跟別人說過：我以前很怕飛，現在居然每天都期待上機。',[['這都是你自己努力的成果。',15,'嗯……有你們在，我才敢往前。'],['那我們一起飛更遠！',12,'好！說好了，不准先降落喔。'],['怕就別飛啦。',0,'哎，你這個人真是……']]],
+ ['喂，如果有一天我們都退伍了，你還會記得今天的食堂嗎？',[['一定記得，還有你說的笑話。',15,'哈哈哈！那我要多準備幾個好笑的。'],['我們約好每年聚一次。',15,'好耶，這個約定我寫進行事曆！'],['到時候再說吧。',3,'也對，先把今天過好最重要。']]]];
+function chatSteps(i){ const n=DSAVE.st['t'+i]=(DSAVE.st['t'+i]||0)+1; const heart=DSAVE.bond[i]>=60&&n%3===0; const tp=heart?HEART[i]:TOPICS[i][(n-1)%3]; DLY.talk[i]++; DLY.chats++; const nm=DSAVE.names[i], fc=FACES[i];
  return [{w:nm,f:fc,t:tp[0],ch:tp[1].map(c=>[c[0],ins=>{ addBond(i,c[1]); ins([{w:nm,f:fc,t:c[2]+(c[1]>0?'<br><span style="color:#ff9ab0">好感 +'+c[1]+' '+hearts(DSAVE.bond[i])+'</span>':'')}]); }])}]; }
 const TOPICS=[
  [['今天早上我跑了五公里，你要不要一起來？',[['好啊，明天一起跑！',12,'太棒了，明天早上五點半操場見！'],['我體力沒你好……',6,'沒關係，我陪你慢慢跑。'],['我只想睡覺。',0,'哈哈，那你繼續當懶蟲吧。']]],
@@ -1982,12 +2014,27 @@ const TOPICS=[
  [['我想到一個新笑話：為什麼阿帕契從不迷路？',[['因為有導航。',3,'錯！因為它「旋」轉一下就找到方向了！'],['我猜不到，快說。',9,'因為它永遠「直」升，不「直」走！哈哈哈'],['冷死了。',0,'哎唷，你的笑點要升級一下啦。']]],
   ['你覺得我們誰飛得最好？',[['當然是你！',9,'嘿嘿，眼光不錯！'],['我啦，開玩笑的。',12,'哈哈哈，你有自信的樣子很帥。'],['要看實際比賽。',6,'那週末來個模擬賽，輸的請喝飲料！']]],
   ['我在想，如果阿帕契會說話，它會說什麼？',[['「別再亂撞了！」',12,'哈哈哈，一定超有梗！'],['「今天也要加油！」',9,'好暖，我要把它寫在筆記本。'],['它不會說話。',0,'你好認真喔……']]]]];
+
+const STORY=[
+ ['阿凱把一個小小的護身符放到你手心。','這是我入伍前，我媽縫給我的。從今天起，它是你的了。<br>你是我最信得過的夥伴。'],
+ ['小雅遞來一本翻得有點舊的筆記本。','我把每次飛行的心得都寫在裡面……現在，我想讓你也看看。<br>謝謝你一直陪著我。'],
+ ['大熊從背後拿出一個大大的便當盒。','我偷偷幫你留了最後一個雞腿！別跟別人說喔。<br>你是我在營區最好的朋友！']];
+function storySteps(i){ const n=DSAVE.names[i], f=FACES[i], t=STORY[i];
+ return [{w:n,f:f,t:'……我有東西想給你。'},{w:'旁白',f:'✨',t:t[0]},{w:n,f:f,t:t[1]},{w:'旁白',f:'💞',t:'<b>'+n+' 的好感度達到滿格！</b><br>永久獎勵：每天出發時體力 +5。'}]; }
 function doChat(i){ runDlg(chatSteps(i),()=>{ advance(10); addStam(-1); wHud(); }); }
+
+function doHoliday(){ const N=DSAVE.names; let adv=30;
+ const bump=(ids,v)=>ids.forEach(i=>addBond(i,v));
+ const fin=()=>{ DLY.holDone=1; DSAVE.st.hol=(DSAVE.st.hol||0)+1; saveDaily(); advance(adv); rebuildIA(); wHud(true); checkAchs(); };
+ runDlg([{w:'廣播',f:'📻',t:'🎉 今天是營區的假日活動日！球場邊大家都在，要一起做什麼？',ch:[
+  ['烤餅乾（全員好感 +8）',ins=>{ adv=35; bump([0,1,2],8); addStam(6); ins([{w:N[1],f:FACES[1],t:'我借到食堂的烤箱了！'+N[0]+'負責拌麵糰，'+N[2]+'負責試吃。'},{w:N[2],f:FACES[2],t:'試吃是很重要的工作！（嚼嚼）嗯，合格！'},{w:'旁白',f:'🍪',t:'一爐香噴噴的餅乾出爐了，大家笑成一團。<br><span style="color:#ff9ab0">全員好感 +8，體力 +6</span>'}]); }],
+  ['爬營區後山（體力 −10，選一位同行好感 +14）',ins=>{ adv=40; addStam(-10); ins([{w:'旁白',f:'⛰️',t:'後山的步道可以看到整片桃園的夜景。要約誰一起走？',ch:N.map((nm,i)=>[nm,ins2=>{ bump([i],14); ins2([{w:nm,f:FACES[i],t:'哇……從這裡看，基地好小。你看，那是我們的停機坪！'},{w:'旁白',f:'🌃',t:'兩個人並肩坐在石階上看了很久。<br><span style="color:#ff9ab0">'+nm+' 好感 +14</span>'}]); }])}]); }],
+  ['野餐聊天（全員好感 +5，體力 +12）',ins=>{ adv=30; bump([0,1,2],5); addStam(12); ins([{w:N[0],f:FACES[0],t:'我帶了水果！大家分一分。'},{w:'旁白',f:'🧺',t:'草地上鋪起野餐墊，四個人聊起各自的家鄉。<br><span style="color:#ff9ab0">全員好感 +5，體力 +12</span>'}]); }]]}],fin); }
 function doRest(){ fadeScene('🌿 在涼亭坐著休息…',()=>{ addStam(12); advance(15); DLY.restN++; wmsg('休息了一會兒，體力 +12','good'); },1000); }
-function doPreflight(k){ const names=['上午巡邏飛行','下午射擊演訓','夜航自由飛行'], tired=DLY.stam<30;
+function doPreflight(k){ const names=['上午巡邏飛行','下午射擊演訓','夜航'], tired=DLY.stam<30;
  const go=()=>dailyFly(k);
  const steps=[{w:'地勤班長',f:'🧑‍🔧',t:'機長，油量、彈藥、旋翼都檢查好了。'+(DLY.buff?'<br>你吃得很飽，'+({tough:'機身更耐打',ammo:'多帶了一些彈藥',regen:'機體會慢慢自動修復'})[DLY.buff]+'。':'')+(tired?'<br><span style="color:#ff9a8a">你看起來很累，被打到會更痛（受傷 +20%）。</span>':'')},
-  {w:'地勤班長',f:'🧑‍🔧',t:'準備好要出發「'+names[k]+'」了嗎？',ch:[['出發！',ins=>{ ins([()=>{ go(); return null; }]); }],tired?['先去休息一下',null]:['再等一下',null]]}];
+  {w:'地勤班長',f:'🧑‍🔧',t:'準備好要出發「'+names[k]+'」了嗎？',ch:k===2?[['夜間攔截任務（有獎勵，要擊落 6 架）',ins=>{ ins([()=>{ dailyFly(3); return null; }]); }],['自由夜航（隨便飛）',ins=>{ ins([()=>{ go(); return null; }]); }],['再等一下',null]]:[['出發！',ins=>{ ins([()=>{ go(); return null; }]); }],tired?['先去休息一下',null]:['再等一下',null]]}];
  runDlg(steps); }
 /* ---------- 飛行時段 ---------- */
 const DM1=MISSIONS[0], DM2=MISSIONS[1];
@@ -1995,45 +2042,57 @@ const regenTick=(M,dt)=>{ if(DLY.regen&&!ME.dead) ME.hp=Math.min(100,ME.hp+dt*.5
 const DLYMS={
  dailyAM:Object.assign({},DM1,{id:'dailyAM',name:'上午：巡邏飛行',daily:true,env:['day','clear'],init(M){ DM1.init(M); },tick(M,dt){ regenTick(M,dt); return DM1.tick(M,dt); }}),
  dailyPM:Object.assign({},DM2,{id:'dailyPM',name:'下午：射擊演訓',daily:true,env:['day','cloudy'],start:DM1.start,ground:true,init(M){ DM2.init(M); },tick(M,dt){ regenTick(M,dt); return DM2.tick(M,dt); }}),
+ dailyNight:{id:'dailyNight',name:'夜間攔截',place:'龍潭基地',daily:true,env:['night','clear'],start:DM1.start,ground:true,brief:'',objs:[],tip:'',stars:null,init(M){ M.w0=0; },
+  tick(M,dt){ regenTick(M,dt); const left=enemiesLeft(u=>u.type==='heli'); M.marks=[[PL.base.x,PL.base.z,'基地']];
+   const wave=(z0)=>{ for(let i=0;i<3;i++) spawnUnit('heli','e',3300,z0+i*330,{alt:170+i*25,goal:[PL.base.x,PL.base.z]}); };
+   if(!M.w0&&M.t>6){ M.w0=1; wave(-900); say('指揮所','雷達發現不明直升機從東方接近基地！立刻起飛攔截！'); }
+   if(M.w0===1&&M.t>40&&left<=1){ M.w0=2; wave(300); say('指揮所','第二批入侵機出現了，小心！'); }
+   const killed=M.w0===2?6-left:M.w0===1?3-left:0;
+   M.obj=[['起飛',!ME.landed||M.t>25],['擊落入侵直升機 '+killed+'/6',M.w0===2&&left===0],['回停機坪降落',false]];
+   if(M.w0===2&&left===0&&ME.landed&&inBasePad(ME.pos)) return 'win';
+   if(M.t>480&&left>0) return 'lose:入侵者逃走了'; } },
  dailyFree:{id:'dailyFree',name:'傍晚：自由夜航',place:'龍潭基地',daily:true,env:['dusk','clear'],start:DM1.start,ground:true,brief:'',objs:[],tip:'',stars:null,init(M){},
   tick(M,dt){ regenTick(M,dt); M.marks=[[PL.base.x,PL.base.z,'停機坪']]; M.obj=[['想飛多久都可以，要回營區就降落在停機坪',false],['按 Esc 可以直接回營區',false]]; if(M.t>25&&ME.landed&&inBasePad(ME.pos)) return 'win'; } }};
-function dailyFly(k){ const id=['dailyAM','dailyPM','dailyFree'][k];
+function dailyFly(k){ const id=['dailyAM','dailyPM','dailyFree','dailyNight'][k];
  DLY.take=(DLY.buff==='tough'?.9:1)*(DLY.stam<30?1.2:1); DLY.regen=DLY.buff==='regen'; const ammoB=DLY.buff==='ammo';
  $('walkUI').classList.add('hidden'); $('dlg').classList.add('hidden'); DLG_OPEN=false; if(CAMP) CAMP.visible=false; $('fade').classList.add('hidden');
  startMission(id); if(ammoB){ ME.ammo.gun=Math.round(ME.ammo.gun*1.25); ME.ammo.rkt=Math.round(ME.ammo.rkt*1.25); ME.ammo.hf=Math.round(ME.ammo.hf*1.25); }
  DLY.flights++; DLY.cur=k; }
 function dailyQuit(){ $('pause').classList.add('hidden'); paused=false; askConfirm('回營區？','這段飛行不算完成。',()=>dailyFlightEnd({win:false,abort:true,id:MS.def.id,t:Math.round(MS.t)})); }
-function dailyFlightEnd(res){ const k=DLY.cur||0; const x={win:!!res.win,t:res.t||0,kills:ME.kills||0,deaths:ME.deaths||0,stars:res.stars||0,abort:!!res.abort}; DLY.fl[k]=x; DLY.kills+=x.kills;
- DLY.take=1; DLY.regen=false; DLY.buff=null; addStam(k<2?-22:-10);
+function dailyFlightEnd(res){ const k=DLY.cur||0, slot=k===3?2:k; const x={night:k===3,win:!!res.win,t:res.t||0,kills:ME.kills||0,deaths:ME.deaths||0,stars:res.stars||0,abort:!!res.abort}; DLY.fl[slot]=x; DLY.kills+=x.kills; if(k===3&&x.win) DLY.rep+=3;
+ DLY.take=1; DLY.regen=false; DLY.buff=null; addStam(k<2?-22:k===3?-18:-10);
  clearWorld(); MS=null; paused=false; mode='walk'; $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); $('pause').classList.add('hidden'); $('result').classList.add('hidden');
  fadeScene(x.abort?'返航…':x.win?'✈️ 平安降落':'返回營區…',()=>{
   resetMe({x:PADX,z:PADZ,yaw:Math.PI/2},false); ME.rotor=0; ME.model.visible=true; CAMP.visible=true; $('walkUI').classList.remove('hidden');
   PW.pos.set(PADX-3,Hq(PADX,PADZ+9),PADZ+9); PW.cam=0.2;
   if(k===0){ advance(0); DLY.min=Math.max(DLY.min,700); setPhase('lunch'); wmsg('上午飛行結束，去吃午餐吧'); }
   else if(k===1){ DLY.min=Math.max(DLY.min,1010); setPhase('assemble2',1030); wmsg('下午演訓結束，傍晚集合'); }
-  else { advance(25); setPhase(DLY.min>=1170?'bed':'free'); wmsg('夜航結束，回到營區'); } },1100); }
+  else { advance(k===3?45:25); setPhase(DLY.min>=1170?'bed':'free'); wmsg('夜航結束，回到營區'); } },1100); }
 /* ---------- 就寢與結算 ---------- */
 function doBed(){ runDlg([{w:ME_N(),f:'🧑‍✈️',t:'回到宿舍，洗了個澡。熄燈號響起……'}],()=>{ fadeScene('🌙 晚安',()=>showDayEnd(),1200); }); }
 function showDayEnd(){ const f=DLY.fl, gain=DSAVE.bond.map((b,i)=>b-DLY.bond0[i]);
- let pts=(f[0]?(f[0].win?30:10):0)+(f[1]?(f[1].win?30:10):0)+Math.min(20,DLY.kills*3)+Math.round(gain.reduce((a,b)=>a+b,0)/2)+DLY.rep*2+(DLY.stam>=50?5:0);
- pts=clamp(pts,0,100); const rank=pts>=80?'S':pts>=60?'A':pts>=40?'B':'C'; DSAVE.days++; DSAVE.best=Math.max(DSAVE.best,pts); saveDaily();
+ let pts=(f[0]?(f[0].win?30:10):0)+(f[1]?(f[1].win?30:10):0)+(f[2]&&f[2].night&&f[2].win?10:0)+Math.min(20,DLY.kills*3)+Math.round(gain.reduce((a,b)=>a+b,0)/2)+DLY.rep*2+(DLY.stam>=50?5:0);
+ pts=clamp(pts,0,100); const rank=pts>=80?'S':pts>=60?'A':pts>=40?'B':'C'; DSAVE.days++; DSAVE.best=Math.max(DSAVE.best,pts);
+ const td=todayS(); if(!DSAVE.lastDate) DSAVE.streak=1; else { const d=dayDiff(DSAVE.lastDate,td); if(d===1) DSAVE.streak++; else if(d>1||d<0) DSAVE.streak=1; } DSAVE.lastDate=td;
+ if(rank==='S') DSAVE.st.sRank=(DSAVE.st.sRank||0)+1; DLY.newAch=[]; checkAchs(); saveDaily();
  const fl=(n,x)=>n+'：'+(x?(x.abort?'中途返航':x.win?'完成 ✅（'+Math.floor(x.t/60)+' 分，擊毀 '+x.kills+'）':'未完成 ❌'):'未出任務');
- $('deRank').textContent=rank; $('deTitle').textContent='第 '+DSAVE.days+' 天結束';
- $('deBody').innerHTML=[fl('上午巡邏',f[0]),fl('下午演訓',f[1]),'夜航：'+(f[2]?'飛了一趟 🌆':'沒有'),'擊毀敵標：'+DLY.kills,'長官評價：'+(DLY.rep>=3?'很好 👍':DLY.rep>=0?'普通':'要加油'),'體力：'+Math.round(DLY.stam)+'　用餐：'+(DLY.meals.join('、')||'沒吃')].join('<br>')+'<hr style="border-color:#3a5a46">'+DSAVE.names.map((n,i)=>n+'　'+hearts(DSAVE.bond[i])+(gain[i]>0?'　<span style="color:#ff9ab0">+'+gain[i]+'</span>':'')).join('<br>')+'<br><span class="tip">今日分數 '+pts+'（最佳 '+DSAVE.best+'）</span>';
+ $('deRank').textContent=rank; $('deTitle').textContent='第 '+DSAVE.days+' 天結束　🔥 連續 '+DSAVE.streak+' 天';
+ const nextR=DSAVE.streak<3?'連續 3 天：每天體力 +10':DSAVE.streak<7?'連續 7 天：每天一出門就吃飽':'已拿到全部連續獎勵 🎖️';
+ $('deBody').innerHTML=[fl('上午巡邏',f[0]),fl('下午演訓',f[1]),(f[2]&&f[2].night?'夜間攔截：'+(f[2].win?'完成 ✅':f[2].abort?'中途返航':'未完成 ❌'):'夜航：'+(f[2]?'飛了一趟 🌆':'沒有')),'擊毀敵標：'+DLY.kills,'長官評價：'+(DLY.rep>=3?'很好 👍':DLY.rep>=0?'普通':'要加油'),'體力：'+Math.round(DLY.stam)+'　用餐：'+(DLY.meals.join('、')||'沒吃'),'<hr style="border-color:#44563b">'+DSAVE.names.map((x,i)=>x+' '+hearts(DSAVE.bond[i])+(gain[i]>0?' (+'+gain[i]+')':'')).join('<br>'),'<small style="color:#ffd75e">'+nextR+'</small>'+(DLY.newAch.length?'<br>'+DLY.newAch.map(a=>'🏆 新成就：'+a[1]+' '+a[2]).join('<br>'):'')].join('<br>');
  $('walkUI').classList.add('hidden'); $('dayEnd').classList.remove('hidden'); musSting(true); }
 /* ---------- 進出日常模式 ---------- */
 function showDailySet(){ backToBase(); ['title','missions','brief','result'].forEach(i=>$(i).classList.add('hidden')); const n=$('dsNames'); n.innerHTML='';
  [['同袍 1',DSAVE.names[0]],['同袍 2',DSAVE.names[1]],['同袍 3',DSAVE.names[2]],['長官',DSAVE.boss]].forEach((r,i)=>{ const d=document.createElement('div'); d.className='set'; d.innerHTML='<span>'+r[0]+'</span><input id="dsN'+i+'" maxlength="6" value="'+r[1]+'" style="width:9em;padding:7px;border-radius:8px;border:1px solid #5d7f4c;background:#10201a;color:#fff;font-size:16px">'; n.appendChild(d); });
- $('dsBond').innerHTML=DSAVE.names.map((x,i)=>x+' '+hearts(DSAVE.bond[i])).join('　')+(DSAVE.days?'<br>已經過了 '+DSAVE.days+' 天':''); $('dailySet').classList.remove('hidden'); mode='menu'; }
+ $('dsBond').innerHTML=DSAVE.names.map((x,i)=>x+' '+hearts(DSAVE.bond[i])).join('　')+(DSAVE.days?'<br>已經過了 '+DSAVE.days+' 天'+(curStreak()?'　🔥 連續 '+curStreak()+' 天':''):'')+(isHoliday()?'<br>🎉 今天是假日活動日！':''); $('dailySet').classList.remove('hidden'); mode='menu'; }
 function startDay(){ ['dailySet','dayEnd','title','missions','brief','result','pause'].forEach(i=>$(i).classList.add('hidden')); const g=i=>$('dsN'+i);
- DLY.on=true; Object.assign(DLY,{min:390,stam:Math.min(100,Math.max(70,DLY.stam+25)),rep:0,buff:null,take:1,regen:false,fl:[null,null,null],talk:[0,0,0],kills:0,lock:0,flights:0,meals:[],chats:0,restN:0,bond0:DSAVE.bond.slice()});
+ const cs=curStreak(), mx=DSAVE.maxed.filter(x=>x).length; DLY.on=true; Object.assign(DLY,{min:390,stam:Math.min(100,Math.max(70,DLY.stam+25)+(cs>=3?10:0)+mx*5),rep:0,buff:cs>=7?'tough':null,pend:[],holDone:0,newAch:[],take:1,regen:false,fl:[null,null,null],talk:[0,0,0],kills:0,lock:0,flights:0,meals:[],chats:0,restN:0,bond0:DSAVE.bond.slice()});
  clearWorld(); MS=null; buildCamp(); CAMP.visible=true; resetMe({x:PADX,z:PADZ,yaw:Math.PI/2},false); ME.rotor=0; ME.model.visible=true;
  PW.pos.set(DOOR.dorm[0]+4,Hq(DOOR.dorm[0],DOOR.dorm[1]+6),DOOR.dorm[1]+6); PW.yaw=0; PW.cam=Math.PI*.1; PW.cam=0;
  mode='walk'; $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); $('walkUI').classList.remove('hidden'); $('wJoy').style.display=IS_TOUCH?'block':'none'; audioInit();
- setPhase('wake',390); fadeScene('☀️ 06:30　起床號響了，新的一天開始！',()=>{ wmsg(IS_TOUCH?'左邊搖桿走路，拖曳畫面轉視角，靠近黃色光柱按「互動」':'WASD 走路，按住滑鼠拖曳（或 Q/R）轉視角，靠近黃色光柱按 E 互動'); },1500); }
+ setPhase('wake',390); fadeScene((isHoliday()?'🎉 假日！':'☀️')+' 06:30　起床號響了，新的一天開始！'+(cs>=2?'<br><small>🔥 連續第 '+(cs+(DSAVE.lastDate===todayS()?0:1))+' 天</small>':''),()=>{ wmsg(IS_TOUCH?'左邊搖桿走路，拖曳畫面轉視角，靠近黃色光柱按「互動」':'WASD 走路，按住滑鼠拖曳（或 Q/R）轉視角，靠近黃色光柱按 E 互動'); },1500); }
 function dailyExit(){ if(!DLY.on) return; DLY.on=false; DLY.take=1; DLY.regen=false; DLG_OPEN=false; ['walkUI','dlg','fade','dayEnd','dailySet'].forEach(i=>$(i).classList.add('hidden')); if(CAMP) CAMP.visible=false; ME.model.visible=true; }
 $('bDaily').onclick=()=>{ audioInit(); showDailySet(); };
-$('dsGo').onclick=()=>{ for(let i=0;i<3;i++) DSAVE.names[i]=($('dsN'+i).value.trim()||['阿凱','小雅','大熊'][i]).slice(0,6); DSAVE.boss=($('dsN3').value.trim()||'陳中校').slice(0,6); saveDaily(); startDay(); };
+$('dsGo').onclick=()=>{ const cl=v=>v.replace(/[<>&"']/g,''); for(let i=0;i<3;i++) DSAVE.names[i]=(cl($('dsN'+i).value.trim())||['阿凱','小雅','大熊'][i]).slice(0,6); DSAVE.boss=(cl($('dsN3').value.trim())||'陳中校').slice(0,6); saveDaily(); startDay(); };
 $('dsBack').onclick=()=>{ $('dailySet').classList.add('hidden'); showTitle(); };
 $('deAgain').onclick=()=>{ $('dayEnd').classList.add('hidden'); showDailySet(); };
 $('deTitle2').onclick=()=>{ $('dayEnd').classList.add('hidden'); showTitle(); };
@@ -2055,6 +2114,7 @@ let NEAR=null; const WJ={x:0,y:0}; let camDrag=null;
  addEventListener('keydown',e=>{ if(mode!=='walk'||e.target.tagName==='INPUT') return; if(e.code==='KeyE'||(e.code==='Space'&&!DLG_OPEN)){ actNow(); e.preventDefault(); } if(e.code==='Escape') $('wQuit').click(); }); })();
 function walkTick(dt){
  if(!CAMP) return;
+ if(DLY.pend.length&&!DLG_OPEN&&!DLY.lock&&$('dayEnd').classList.contains('hidden')){ const bi=DLY.pend.shift(); runDlg(storySteps(bi),()=>{ checkAchs(); }); }
  // 時間
  if(!DLY.lock&&!DLG_OPEN&&$('dayEnd').classList.contains('hidden')){ DLY.min+=dt/(DLY.phase==='free'?4:2.5); if(DLY.phase==='free'&&DLY.min>=1170){ setPhase('bed'); wmsg('熄燈時間到了，回宿舍就寢','gold'); } }
  walkTick.e=(walkTick.e||0)+dt; if(walkTick.e>1){ walkTick.e=0; setEnv(timeEnv(),'clear'); wHud(); }
@@ -2083,6 +2143,17 @@ function walkTick(dt){
   camera.position.set(cx,cy,cz); camera.lookAt(PW.pos.x,PW.pos.y+1.35,PW.pos.z); }
  updSun(PW.pos); skyDome.position.copy(camera.position); if(NL.intensity>0){ NL.position.set(PW.pos.x,PW.pos.y+3,PW.pos.z); NL.target.position.set(PW.pos.x-Math.sin(PW.cam)*20,PW.pos.y,PW.pos.z-Math.cos(PW.cam)*20); NL.target.updateMatrixWorld(); NL.intensity=Math.min(NL.intensity,.9); }
  updParts(dt); musState(dt); envTick(dt); updRain(dt); rotorAudio(0); }
+
+/* ---------- 成就牆與存檔代碼 ---------- */
+function showAchWall(){ const L=$('achList'); L.innerHTML=''; const n=ACHS.filter(a=>DSAVE.ach[a[0]]).length; $('achCount').textContent='已解鎖 '+n+' / '+ACHS.length+(curStreak()?'　🔥 連續 '+curStreak()+' 天':'');
+ ACHS.forEach(a=>{ const ok=!!DSAVE.ach[a[0]]; const d=document.createElement('div'); d.className='acc'+(ok?' on':''); d.style.opacity=ok?1:.55; d.style.cursor='default'; d.innerHTML=`<div class="ic">${ok?a[1]:'🔒'}</div><div><b>${a[2]}</b><small>${a[3]}</small></div>`; L.appendChild(d); });
+ $('saveBox').value=''; $('title').classList.add('hidden'); $('achWall').classList.remove('hidden'); }
+function exportSave(){ try{ return btoa(unescape(encodeURIComponent(JSON.stringify({v:1,d:DSAVE,ac:ACSEL})))); }catch(e){ return ''; } }
+function importSave(code){ try{ const o=JSON.parse(decodeURIComponent(escape(atob(code.trim())))); if(!o||!o.d||!Array.isArray(o.d.bond)) return false; Object.assign(DSAVE,o.d); if(!DSAVE.st) DSAVE.st={}; if(!DSAVE.ach) DSAVE.ach={}; if(!DSAVE.maxed) DSAVE.maxed=[0,0,0]; saveDaily(); if(o.ac&&ACS[o.ac]){ ACSEL=o.ac; try{ localStorage.setItem('mmheli-ac',o.ac); }catch(e){} } return true; }catch(e){ return false; } }
+$('bAch').onclick=()=>{ audioInit(); showAchWall(); };
+$('achBack').onclick=()=>{ $('achWall').classList.add('hidden'); $('title').classList.remove('hidden'); };
+$('saveOut').onclick=()=>{ const c=exportSave(); $('saveBox').value=c; try{ navigator.clipboard.writeText(c); $('saveMsg').textContent='✅ 存檔代碼已產生並複製，貼到另一台裝置的「讀取」即可'; }catch(e){ $('saveMsg').textContent='✅ 存檔代碼已產生，請手動複製文字框內容'; } };
+$('saveIn').onclick=()=>{ if(importSave($('saveBox').value)){ $('saveMsg').textContent='✅ 讀取成功！'; showAchWall(); $('saveMsg').textContent='✅ 讀取成功！'; } else $('saveMsg').textContent='❌ 代碼不正確，請重新貼上完整的代碼'; };
 /* ================= 機型系統（阿帕契／小鳥／戰隼） ================= */
 const ACS={
  apache:{id:'apache',icon:'🚁',name:'AH-64E 阿帕契',kind:'重裝火力型',type:'rotor',
