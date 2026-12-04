@@ -1178,7 +1178,7 @@ function setupTouch(){
 
 /* ---------------- 飛行 ---------------- */
 const now=()=>performance.now()/1000;
-function inBasePad(p){ for(const q of BASE_PADS) if(Math.hypot(p.x-q[0],p.z-q[1])<14) return true; return Math.hypot(p.x-PL.base.x,p.z-PL.base.z)<340||(p.x>RW.x0-80&&p.x<RW.x1+80&&Math.abs(p.z-RW.z)<60); }
+function inBasePad(p){ if(typeof TWAIR!=='undefined') for(const a of TWAIR) if(Math.abs(p.x-a.x)<50&&Math.abs(p.z-a.z)<a.len/2+50) return true; for(const q of BASE_PADS) if(Math.hypot(p.x-q[0],p.z-q[1])<14) return true; return Math.hypot(p.x-PL.base.x,p.z-PL.base.z)<340||(p.x>RW.x0-80&&p.x<RW.x1+80&&Math.abs(p.z-RW.z)<60); }
 
 /* ---------- 噴射機飛行 ---------- */
 function toggleGear(){ if(mode!=='game'||paused||ME.dead||!isJet()) return; if(ME.landed){ toast('停在地面上，起落架要放著','bad'); return; }
@@ -2533,6 +2533,7 @@ function twBuildRoads(){
 const TWGRID=new Map();
 
 /* ---------- 城市建築 ---------- */
+let TWBMAT=null;
 function twBuildCities(){
  const r=rng(555), cols=[0xd8d4cc,0xc8c4bc,0xb9b6b0,0xafb4b8,0xd2c6b0,0xc0b4a0,0x98a0a4,0xdedad2,0xc9b8a8,0xa9a294,0xb7c3cc];
  const list=[]; const S=140;
@@ -2545,7 +2546,7 @@ function twBuildCities(){
     const x=bx+ox2, z=bz+oz2; if(Hq(x,z)<2) continue; list.push([x,z,w,d,h,cols[(r()*cols.length)|0]]); } } }
  list.forEach(b=>addBld(b[0],b[1],b[2],b[3],b[4],b[5],0));
  const geo=new T.BoxGeometry(1,1,1); geo.translate(0,.5,0);
- const im=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color:0xffffff}),list.length), m4=new T.Matrix4(), col=new T.Color();
+ TWBMAT=new T.MeshLambertMaterial({color:0xffffff}); const im=new T.InstancedMesh(geo,TWBMAT,list.length), m4=new T.Matrix4(), col=new T.Color();
  list.forEach((b,i)=>{ const y=Hq(b[0],b[1])-1; m4.makeScale(b[2],b[4]+1,b[3]); m4.setPosition(b[0],y,b[1]); im.setMatrixAt(i,m4); im.setColorAt(i,col.setHex(b[5])); });
  im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; im.frustumCulled=false; scene.add(im);
  // 機場跑道
@@ -2601,6 +2602,7 @@ function twSpawnCar(c,cam){
   const e=L[(Math.random()*L.length)|0], R=TWNET[e[0]]; c.r=e[0]; c.seg=e[1]; const a=R.pts[c.seg], b=R.pts[c.seg+1]; c.s=Math.random()*(Math.hypot(b[0]-a[0],b[1]-a[1])); c.dir=Math.random()<.5?1:-1; c.spd=R.spd*(.8+Math.random()*.4); c.off=R.w*.25; c.on=1; twCarPos(c); return; }
  c.on=0; }
 function twTick(dt){
+ if(TWBMAT){ const n=CURENV.t==='night'?0x5a4620:CURENV.t==='dusk'?0x2a2010:0; if(TWBMAT.emissive.getHex()!==n) TWBMAT.emissive.setHex(n); }
  if(!TWCAR.body||mode==='menu') return; const cam=camera.position;
  if(dt>.1) dt=.1;
  let sp=0;
