@@ -1193,7 +1193,7 @@ function jetStep(dt,fwd,turn,lift){ const A=ACS[ACT]; const fx=-Math.sin(ME.yaw)
  let tgt=A.vmin+ME.thr*(A.vmax-A.vmin)-ME.pitch*45; tgt=clamp(tgt,A.vmin,A.vmax+30); if(ME.gear||ME.gearT>.15) tgt=Math.min(tgt,A.vland*1.35);
  ME.spd+=(tgt-ME.spd)*clamp(dt*.9,0,1); ME.spd=Math.max(ME.spd,A.vmin);
  ME.pitch+=lift*(A.pr||.75)*dt; if(!lift) ME.pitch*=1-clamp(dt*.7,0,1); ME.pitch=clamp(ME.pitch,-.9,.7);
- if(ME.pos.y>(A.ceil||1250)&&ME.pitch>0) ME.pitch*=1-clamp(dt*3,0,1);
+ if(ME.pos.y>twCeil(A)&&ME.pitch>0) ME.pitch*=1-clamp(dt*3,0,1);
  let tn=turn; if(twOut(ME.pos.x,ME.pos.z)>80){ const cc=twCenter(), want=Math.atan2(ME.pos.x-cc[0],ME.pos.z-cc[1]), d=wrapA(want-ME.yaw); tn=clamp(-d*2,-1,1); }
  ME.yaw-=tn*A.turn*(.55+.45*ME.spd/A.vmax)*dt;
  ME.roll=lerp(ME.roll,-tn*.95,clamp(dt*3,0,1));
@@ -1226,7 +1226,7 @@ function updMe(dt){
  ME.vel.x+=(fx*fwd*acc+rx*str*sacc)*dt; ME.vel.z+=(fz*fwd*acc+rz*str*sacc)*dt;
  const drag=(fwd===0&&str===0)?.9:.2; ME.vel.x-=ME.vel.x*drag*dt; ME.vel.z-=ME.vel.z*drag*dt;
  if(A.vmax){ const h=Math.hypot(ME.vel.x,ME.vel.z); if(h>A.vmax){ ME.vel.x*=A.vmax/h; ME.vel.z*=A.vmax/h; } }
- let vyT=lift*A.climb; if(ME.pos.y>(A.ceil||1250)&&vyT>0) vyT=0;
+ let vyT=lift*A.climb; if(ME.pos.y>twCeil(A)&&vyT>0) vyT=0;
  if(ME.rotor<1) vyT=-2;
  ME.vel.y+=(vyT-ME.vel.y)*clamp(dt*2.2,0,1);
  ME.yaw-=turn*(A.turn-Math.min(.5*A.turn/1.35,Math.hypot(ME.vel.x,ME.vel.z)/160))*dt;
@@ -1577,7 +1577,7 @@ function updHud(dt){
  if(MS){ const t=MS.t|0; $('timer').textContent=MS.def.endless?'第 '+(MS.wave||1)+' 波':'⏱ '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); }
  // 警告
  const w=$('warn'); let wt='';
- if(MWARN>0) wt='🚀 飛彈來襲！按 F 投熱焰彈'; else if(ME.outT) wt='⚠️ 即將離開作戰區域，請轉向'; else if(!ME.dead&&agl<25&&ME.vel.y<-8) wt='⚠️ 下降太快！拉高！'; else if(ME.pos.y>1200) wt='已達最大飛行高度'; else if(isJet()&&!ME.landed&&!ME.gear&&agl<70&&ME.spd<ACS[ACT].vland*1.4&&inBasePad(ME.pos)) wt='⚠️ 起落架還沒放下！按 L（手機按「起落架」）'; else if(isJet()&&!ME.landed&&ME.gear&&agl>30) wt='起飛了！按 L 收起落架（手機按「起落架」）';
+ if(MWARN>0) wt='🚀 飛彈來襲！按 F 投熱焰彈'; else if(ME.outT) wt='⚠️ 即將離開作戰區域，請轉向'; else if(!ME.dead&&agl<25&&ME.vel.y<-8) wt='⚠️ 下降太快！拉高！'; else if(ME.pos.y>twCeil(ACS[ACT])-50) wt='已達最大飛行高度'; else if(isJet()&&!ME.landed&&!ME.gear&&agl<70&&ME.spd<ACS[ACT].vland*1.4&&inBasePad(ME.pos)) wt='⚠️ 起落架還沒放下！按 L（手機按「起落架」）'; else if(isJet()&&!ME.landed&&ME.gear&&agl>30) wt='起飛了！按 L 收起落架（手機按「起落架」）';
  w.textContent=wt; w.classList.toggle('on',!!wt);
  drawCompass(); drawRadar();
 }
@@ -2386,7 +2386,7 @@ function twCoastD(x,z){ let ins=false, md=1e18; const n=TWP.length;
  md=Math.sqrt(md); return ins?md:-md; }
 
 /* 山脈（經度、緯度、真實海拔）→ 垂直縮放 0.4 */
-const TWVS=.28;
+const TWVS=.6;
 const TWR=[
  [2800,[[121.62,24.95,600],[121.52,24.82,1500],[121.42,24.70,2400],[121.30,24.55,2900],[121.25,24.40,3500],[121.28,24.20,3300],[121.26,24.10,3200],[121.12,23.95,3200],[121.00,23.70,3500],[120.96,23.47,3900],[120.93,23.25,3000],[120.86,22.98,2500],[120.80,22.70,2800],[120.78,22.45,2400],[120.82,22.20,1200],[120.85,22.00,600]]],
  [1800,[[120.88,23.65,2600],[120.80,23.45,2300],[120.78,23.20,1800],[120.72,22.95,1200]]],
@@ -2455,10 +2455,10 @@ function twColor(h,dc,x,z,out){
  if(h<=0) c=TWCOL.sea;
  else if(dc<80&&h<40) c=TWCOL.sand;
  else if(h<130){ c=n<.35?TWCOL.pad1:n<.7?TWCOL.pad2:TWCOL.pad3; if(n2>.85) c=TWCOL.pad1; }
- else if(h<420){ const t=twSm(130,420,h); c=[TWCOL.hill[0]+(TWCOL.forest[0]-TWCOL.hill[0])*t,TWCOL.hill[1]+(TWCOL.forest[1]-TWCOL.hill[1])*t,TWCOL.hill[2]+(TWCOL.forest[2]-TWCOL.hill[2])*t]; }
- else if(h<800){ const t=twSm(420,800,h); c=[TWCOL.forest[0]+(TWCOL.dark[0]-TWCOL.forest[0])*t,TWCOL.forest[1]+(TWCOL.dark[1]-TWCOL.forest[1])*t,TWCOL.forest[2]+(TWCOL.dark[2]-TWCOL.forest[2])*t]; }
- else if(h<980){ const t=twSm(800,980,h); c=[TWCOL.dark[0]+(TWCOL.rock[0]-TWCOL.dark[0])*t,TWCOL.dark[1]+(TWCOL.rock[1]-TWCOL.dark[1])*t,TWCOL.dark[2]+(TWCOL.rock[2]-TWCOL.dark[2])*t]; }
- else { const t=twSm(980,1100,h); c=[TWCOL.rock[0]+(TWCOL.peak[0]-TWCOL.rock[0])*t,TWCOL.rock[1]+(TWCOL.peak[1]-TWCOL.rock[1])*t,TWCOL.rock[2]+(TWCOL.peak[2]-TWCOL.rock[2])*t]; }
+ else if(h<900){ const t=twSm(130,900,h); c=[TWCOL.hill[0]+(TWCOL.forest[0]-TWCOL.hill[0])*t,TWCOL.hill[1]+(TWCOL.forest[1]-TWCOL.hill[1])*t,TWCOL.hill[2]+(TWCOL.forest[2]-TWCOL.hill[2])*t]; }
+ else if(h<1700){ const t=twSm(900,1700,h); c=[TWCOL.forest[0]+(TWCOL.dark[0]-TWCOL.forest[0])*t,TWCOL.forest[1]+(TWCOL.dark[1]-TWCOL.forest[1])*t,TWCOL.forest[2]+(TWCOL.dark[2]-TWCOL.forest[2])*t]; }
+ else if(h<2100){ const t=twSm(1700,2100,h); c=[TWCOL.dark[0]+(TWCOL.rock[0]-TWCOL.dark[0])*t,TWCOL.dark[1]+(TWCOL.rock[1]-TWCOL.dark[1])*t,TWCOL.dark[2]+(TWCOL.rock[2]-TWCOL.dark[2])*t]; }
+ else { const t=twSm(2100,2350,h); c=[TWCOL.rock[0]+(TWCOL.peak[0]-TWCOL.rock[0])*t,TWCOL.rock[1]+(TWCOL.peak[1]-TWCOL.rock[1])*t,TWCOL.rock[2]+(TWCOL.peak[2]-TWCOL.rock[2])*t]; }
  let k=.9+.2*n2*(h>130?1:.4); out[0]=c[0]*k; out[1]=c[1]*k; out[2]=c[2]*k;
  if(h>0){ for(const cc of TWCITY){ const dd=Math.hypot(x-cc.x,z-cc.z); if(dd<cc.r*.98){ const t=(1-twSm(cc.r*.8,cc.r*.98,dd))*.85; out[0]+=(TWCOL.city[0]-out[0])*t; out[1]+=(TWCOL.city[1]-out[1])*t; out[2]+=(TWCOL.city[2]-out[2])*t; break; } } } }
 
@@ -2643,8 +2643,9 @@ function twPlace(p){
  for(const c of TWCITY){ const d=Math.hypot(p.x-c.x,p.z-c.z)-c.r; if(d<bd){ bd=d; best=c.n+(d<0?'市區上空':'附近'); } }
  for(const l of TWLM){ const d=Math.hypot(p.x-l.x,p.z-l.z)-(l.k==='peak'?900:l.k==='lake'?700:300); if(d<bd){ bd=d; best=l.n+(l.k==='peak'?'上空':'附近'); } }
  if(bd<600) return best;
- const h=Hq(p.x,p.z); return h<=0?'海上':h>780?'中央山脈上空':h>250?'山區上空':'台灣上空'; }
+ const h=Hq(p.x,p.z); return h<=0?'海上':h>1600?'中央山脈上空':h>500?'山區上空':'台灣上空'; }
 function twOut(x,z){ const f=MS&&MS.def&&MS.def.free; if(!f) return Math.max(Math.abs(x),Math.abs(z))-AREA; return Math.max(TWBOX[0]-x,x-TWBOX[1],TWBOX[2]-z,z-TWBOX[3]); }
+function twCeil(A){ return (A.ceil||1250)+((MS&&MS.def&&MS.def.free)?1800:0); }
 function twCenter(){ return (MS&&MS.def&&MS.def.free)?[-2000,30000]:[0,0]; }
 
 function drawMapTW(){
@@ -2675,9 +2676,9 @@ function drawMapTW(){
   taichung:S('台中市上空',tc.x,tc.z,0,260), tainan:S('台南上空',tn.x,tn.z,0,230),
   kaohsiung:S('高雄上空（85大樓）',LX(120.30)+1800,LZ(22.61)+900,Math.PI,280),
   hualien:S('花蓮上空',hl.x,hl.z,0,240),
-  sunmoon:S('日月潭上空',TWLAKE.x,TWLAKE.z,0,480),
-  yushan:S('玉山上空',LX(120.96),LZ(23.47),0,1900),
-  alishan:S('阿里山上空',LX(120.80),LZ(23.51),0,1200),
+  sunmoon:S('日月潭上空',TWLAKE.x,TWLAKE.z,0,350),
+  yushan:S('玉山上空',LX(120.96),LZ(23.47),0,350),
+  alishan:S('阿里山上空',LX(120.80),LZ(23.51),0,300),
   kenting:S('墾丁・鵝鑾鼻上空',LX(120.85)-700,LZ(21.90)-900,0,200) }); }
 
 /* ---------- 建立 ---------- */
