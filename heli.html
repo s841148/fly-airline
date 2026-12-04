@@ -204,6 +204,7 @@ body.touch .toast{font-size:13px}
   <button class="btn" id="bFree">🕊️ 自由模式</button>
   <button class="btn" id="bAch">🏆 成就與存檔</button>
   <button class="btn" id="bAC">🛩️ 選擇機型</button>
+  <button class="btn" id="bEnlist">🪖 加入陸軍（台北募兵中心・回答問題）</button>
   <button class="btn" id="bDaily">🏠 日常生活（從宿舍開始過一天）</button>
   <button class="btn" id="bJoin">🔗 加入朋友的房間</button>
   <div class="row"><button class="btn gray" id="bHelp">🎮 操作說明</button><button class="btn gray" id="bSet">⚙️ 設定</button></div>
@@ -1178,7 +1179,7 @@ function setupTouch(){
 
 /* ---------------- 飛行 ---------------- */
 const now=()=>performance.now()/1000;
-function inBasePad(p){ if(typeof TWAIR!=='undefined') for(const a of TWAIR) if(Math.abs(p.x-a.x)<50&&Math.abs(p.z-a.z)<a.len/2+50) return true; for(const q of BASE_PADS) if(Math.hypot(p.x-q[0],p.z-q[1])<14) return true; return Math.hypot(p.x-PL.base.x,p.z-PL.base.z)<340||(p.x>RW.x0-80&&p.x<RW.x1+80&&Math.abs(p.z-RW.z)<60); }
+function inBasePad(p){ if(typeof TWBASE!=='undefined') for(const b of TWBASE) if(Math.abs(p.x-b.x)<85&&Math.abs(p.z-b.z-20)<70) return true; if(typeof TWPADS!=='undefined') for(const a of TWPADS) if(Math.hypot(p.x-a.x,p.z-a.z)<28) return true; if(typeof TWAIR!=='undefined') for(const a of TWAIR) if(Math.abs(p.x-a.x)<50&&Math.abs(p.z-a.z)<a.len/2+50) return true; for(const q of BASE_PADS) if(Math.hypot(p.x-q[0],p.z-q[1])<14) return true; return Math.hypot(p.x-PL.base.x,p.z-PL.base.z)<340||(p.x>RW.x0-80&&p.x<RW.x1+80&&Math.abs(p.z-RW.z)<60); }
 
 /* ---------- 噴射機飛行 ---------- */
 function toggleGear(){ if(mode!=='game'||paused||ME.dead||!isJet()) return; if(ME.landed){ toast('停在地面上，起落架要放著','bad'); return; }
@@ -1774,7 +1775,7 @@ function freeSpot(minD,maxD){ for(let k=0;k<80;k++){ const an=Math.random()*6.28
 function freeCluster(M){ const p=freeSpot(M.lvl>=2?3000:1800,4600); if(!p) return; const pool=[['truck','apc','apc','tank'],['tank','apc','truck','aa','apc'],['tank','tank','aa','sam','apc','aa']][M.lvl]; const n=3+(M.lvl>=2?1:0)+(Math.random()<.4?1:0);
  for(let i=0;i<n;i++){ const t=pool[(Math.random()*pool.length)|0]; const u=spawnUnit(t,'e',p[0]+(Math.random()-.5)*70,p[1]+(Math.random()-.5)*70,{yaw:Math.random()*6.28}); u.parked=true; } }
 const FREE={ id:'free', name:'自由模式', place:'桃園', free:true, start:START_BASE, brief:'', objs:[], tip:'',
- prep(){ const s=FSTARTS[FREEC.start]||FSTARTS.base; this.start={x:s.x,z:s.z,yaw:s.yaw,alt:s.alt||120}; this.ground=!!s.ground; },
+ prep(){ const s=FSTARTS[FREEC.start]||FSTARTS.base; this.start={x:s.x,z:s.z,yaw:s.yaw,alt:s.alt||120}; this.ground=!!s.ground&&!(s.city&&isJet()); },
  init(M){ M.ecnt=[0,6,14,26][FREEC.cnt|0]; M.lvl=FREEC.lvl|0; M.fs=2; M.hs=60; if(M.ecnt>0) wings(M,2); },
  tick(M,dt){ M.fs-=dt; if(M.ecnt>0&&M.fs<=0){ M.fs=6; if(enemiesLeft()<M.ecnt) freeCluster(M); }
   if(M.ecnt>0&&M.lvl>=1){ M.hs-=dt; if(M.hs<=0){ M.hs=M.lvl>=2?70:130; if(enemiesLeft(u=>u.type==='heli')<M.lvl){ spawnUnit('heli','e',-3100,(Math.random()-.5)*3000,{alt:220,goal:[ME.pos.x,ME.pos.z]}); say('指揮所','雷達發現敵軍直升機！'); } } }
@@ -1841,7 +1842,7 @@ $('rNext').onclick=()=>{ const idx=MISSIONS.findIndex(x=>x.id===MS.def.id); show
 $('rRetry').onclick=()=>startMission(MS.def.id);
 $('rMenu').onclick=()=>showMissions();
 $('rTitleB').onclick=()=>{ if(isClient()){ netLeave(); location.reload(); } else showTitle(); };
-function showTitle(){ dailyExit(); applyAC(ACSEL); clearWorld(); setEnv('day','clear'); MS=null; mode='title'; ['missions','brief','pause','result','joinDlg','help','settings','freeSet','acSel','achWall'].forEach(i=>$(i).classList.add('hidden')); $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); $('title').classList.remove('hidden'); ME.model.visible=true; resetMe({x:BASE_PADS[1][0],z:BASE_PADS[1][1],yaw:Math.PI/2},false); ME.rotor=1; }
+function showTitle(){ window.ENLR=0; window.ENLH=0; dailyExit(); applyAC(ACSEL); clearWorld(); setEnv('day','clear'); MS=null; mode='title'; ['missions','brief','pause','result','joinDlg','help','settings','freeSet','acSel','achWall'].forEach(i=>$(i).classList.add('hidden')); $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); $('title').classList.remove('hidden'); ME.model.visible=true; resetMe({x:BASE_PADS[1][0],z:BASE_PADS[1][1],yaw:Math.PI/2},false); ME.rotor=1; }
 function backToBase(){ dailyExit(); applyAC(ACSEL); if(MS){ clearWorld(); MS=null; } setEnv(CURENV.t,CURENV.w); ME.model.visible=true; resetMe({x:BASE_PADS[1][0],z:BASE_PADS[1][1],yaw:Math.PI/2},false); ME.rotor=1; $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); }
 function showMissions(){ backToBase(); setEnv('day','clear'); ['title','brief','result'].forEach(i=>$(i).classList.add('hidden')); const L=$('mList'); L.innerHTML='';
  MISSIONS.forEach((m,i)=>{ const unlocked=i===0||PROG.stars[MISSIONS[i-1].id]||PROG.unlockAll; const st=PROG.stars[m.id]||0; const d=document.createElement('div'); d.className='mcard'+(unlocked?'':' lock');
@@ -2121,7 +2122,7 @@ function showDailySet(){ backToBase(); ['title','missions','brief','result'].for
  [['同袍 1',DSAVE.names[0]],['同袍 2',DSAVE.names[1]],['同袍 3',DSAVE.names[2]],['長官',DSAVE.boss]].forEach((r,i)=>{ const d=document.createElement('div'); d.className='set'; d.innerHTML='<span>'+r[0]+'</span><input id="dsN'+i+'" maxlength="6" value="'+r[1]+'" style="width:9em;padding:7px;border-radius:8px;border:1px solid #5d7f4c;background:#10201a;color:#fff;font-size:16px">'; n.appendChild(d); });
  $('dsBond').innerHTML=DSAVE.names.map((x,i)=>x+' '+hearts(DSAVE.bond[i])).join('　')+(DSAVE.days?'<br>已經過了 '+DSAVE.days+' 天'+(curStreak()?'　🔥 連續 '+curStreak()+' 天':''):'')+(isHoliday()?'<br>🎉 今天是假日活動日！':''); $('dailySet').classList.remove('hidden'); mode='menu'; }
 function startDay(){ ['dailySet','dayEnd','title','missions','brief','result','pause'].forEach(i=>$(i).classList.add('hidden')); const g=i=>$('dsN'+i);
- const cs=curStreak(), mx=DSAVE.maxed.filter(x=>x).length; DLY.on=true; Object.assign(DLY,{min:390,stam:Math.min(100,Math.max(70,DLY.stam+25)+(cs>=3?10:0)+mx*5),rep:0,buff:cs>=7?'tough':null,pend:[],holDone:0,newAch:[],take:1,regen:false,fl:[null,null,null],talk:[0,0,0],kills:0,lock:0,flights:0,meals:[],chats:0,restN:0,bond0:DSAVE.bond.slice()});
+ const cs=curStreak(), mx=DSAVE.maxed.filter(x=>x).length; DLY.on=true; Object.assign(DLY,{min:390,stam:Math.min(100,Math.max(70,DLY.stam+25)+(cs>=3?10:0)+mx*5),rep:0,buff:cs>=7?'tough':(DSAVE.st.eb||null),pend:[],holDone:0,newAch:[],take:1,regen:false,fl:[null,null,null],talk:[0,0,0],kills:0,lock:0,flights:0,meals:[],chats:0,restN:0,bond0:DSAVE.bond.slice()});
  clearWorld(); MS=null; buildCamp(); CAMP.visible=true; resetMe({x:PADX,z:PADZ,yaw:Math.PI/2},false); ME.rotor=0; ME.model.visible=true;
  PW.pos.set(DOOR.dorm[0]+4,Hq(DOOR.dorm[0],DOOR.dorm[1]+6),DOOR.dorm[1]+6); PW.yaw=0; PW.cam=Math.PI*.1; PW.cam=0;
  mode='walk'; $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); $('walkUI').classList.remove('hidden'); $('wJoy').style.display=IS_TOUCH?'block':'none'; audioInit();
@@ -2423,11 +2424,16 @@ const TWCITY=[
 ];
 const TWAIR=[{n:'松山機場',x:LX(121.55),z:LZ(25.07),ang:0,len:600},{n:'清泉崗機場',x:LX(120.62),z:LZ(24.26),ang:0,len:700},{n:'高雄機場',x:-13000,z:51800,ang:0,len:700},{n:'花蓮機場',x:LX(121.62)-900,z:LZ(24.02),ang:0,len:700}];
 const TWLAKE={x:LX(120.91),z:LZ(23.86),r:600,y:135};
-const TWRES={}; const TWFL=[]; // 壓平區 x,z,r,R,目標高
+const TWHQ={x:TWCITY[0].x-300,z:TWCITY[0].z+900}; const TWPADS=[{x:TWHQ.x+70,z:TWHQ.z-30}];
+const TWRES={}; const TWBASE=[]; const TWFL=[]; // 壓平區 x,z,r,R,目標高
 { const cache=(x,z)=>twRaw(x,z,twCoastD(x,z));
   TWCITY.forEach(c=>{ c.hc=c.H||Math.max(3,cache(c.x,c.z)); TWFL.push([c.x,c.z,c.r*1.0,c.r*1.7,c.hc]); });
   TWAIR.forEach(a=>{ a.hc=Math.max(3,cache(a.x,a.z)); TWFL.push([a.x,a.z,a.len*.7,a.len*1.4,a.hc]); });
-  TWRES.x=TWAIR[3].x-2600; TWRES.z=TWAIR[3].z-900; TWRES.hc=Math.max(3,cache(TWRES.x,TWRES.z)); TWFL.push([TWRES.x,TWRES.z,120,280,TWRES.hc]); }
+  TWRES.x=TWAIR[3].x-2600; TWRES.z=TWAIR[3].z-900; TWRES.hc=Math.max(3,cache(TWRES.x,TWRES.z)); TWFL.push([TWRES.x,TWRES.z,120,280,TWRES.hc]); TWFL.push([TWHQ.x,TWHQ.z,200,420,TWCITY[0].hc]);
+  for(const nm of ['台北','台中','高雄','花蓮','台南','宜蘭']){ const c=TWCITY.find(q=>q.n===nm); let ok=null;
+   for(const an of [0,Math.PI/2,-Math.PI/2,Math.PI,Math.PI/4,-Math.PI/4,3*Math.PI/4,-3*Math.PI/4]){ const d=c.r*1.3+170, x=c.x+Math.cos(an)*d, z=c.z+Math.sin(an)*d;
+    if(twCoastD(x,z)>500&&TWCITY.every(q=>Math.hypot(x-q.x,z-q.z)>q.r*1.15+160)&&TWAIR.every(q=>Math.hypot(x-q.x,z-q.z)>q.len+250)&&!(Math.abs(x)<WH+400&&Math.abs(z)<WH+400)){ ok=[x,z]; break; } }
+   if(ok){ const b={n:nm+'基地',x:ok[0],z:ok[1],hc:Math.max(3,cache(ok[0],ok[1]))}; TWBASE.push(b); TWFL.push([b.x,b.z,110,260,b.hc]); } } }
 
 /* 全島高度格 */
 const TWN=(TWNX+1)*(TWNZ+1);
@@ -2439,12 +2445,13 @@ function twBuildHeights(){
    if(Math.abs(x)<=WH&&Math.abs(z)<=WH){ TWF[k]=HqIn(x,z); TWDC[k]=TWF[k]>0?1500:-100; TWRAWH[k]=TWF[k]; continue; }
    const dc=twCoastD(x,z); let h=twRaw(x,z,dc);
    if(dc>0){
-    for(const f of TWFL){ const dd=Math.hypot(x-f[0],z-f[1]); if(dd<f[3]){ const w=1-twSm(f[2],f[3],dd); h+=(f[4]-h)*w; } }
     const dl=Math.hypot(x-TWLAKE.x,z-TWLAKE.z);
     if(dl<1500){ h+=(Math.max(h,170)-h)*(1-twSm(700,1500,dl)); if(dl<650) h+=(112-h)*(1-twSm(450,650,dl)); } }
    TWRAWH[k]=h; TWDC[k]=dc;
-   const dx=Math.max(Math.abs(x)-WH,0), dz=Math.max(Math.abs(z)-WH,0), d=Math.sqrt(dx*dx+dz*dz), t=twSm(0,6000,d);
-   TWF[k]=t>=1?h:HqIn(x,z)*(1-t)+h*t; } } }
+   const dx=Math.max(Math.abs(x)-WH,0), dz=Math.max(Math.abs(z)-WH,0), d=Math.sqrt(dx*dx+dz*dz), t=twSm(0,3500,d);
+   let fv=t>=1?h:HqIn(x,z)*(1-t)+h*t;
+   if(dc>0) for(const f of TWFL){ const dd=Math.hypot(x-f[0],z-f[1]); if(dd<f[3]){ if(f[5]===undefined){ const cx=Math.max(Math.abs(f[0])-WH,0), cz=Math.max(Math.abs(f[1])-WH,0), tc=twSm(0,3500,Math.sqrt(cx*cx+cz*cz)); f[5]=tc>=1?f[4]:HqIn(f[0],f[1])*(1-tc)+f[4]*tc; } const w=1-twSm(f[2],f[3],dd); fv+=(f[5]-fv)*w; } }
+   TWF[k]=fv; } } }
 function twH(x,z){
  let fx=(x-TWX0)/TWC, fz=(z-TWZ0)/TWC; fx=clamp(fx,0,TWNX-.001); fz=clamp(fz,0,TWNZ-.001);
  const i=fx|0, j=fz|0, u=fx-i, v=fz-j, k=j*(TWNX+1)+i, a=TWF[k], b=TWF[k+1], c=TWF[k+TWNX+1], d=TWF[k+TWNX+2];
@@ -2557,7 +2564,7 @@ function twBuildCities(){
    const nb=TWQ?4:2;
    for(let q=0;q<nb;q++){ if(r()<.38) continue; const ox2=(q&1?1:-1)*(TWQ?31:0), oz2=(q&2?1:-1)*(TWQ?31:(r()<.5?-1:1)*20);
     const w=TWQ?44+r()*14:80+r()*20, d=TWQ?44+r()*14:50+r()*14, h=8+r()*hmax*(.25+1.1*f*f)+(f>.6&&c.t>=3&&r()<.12?hmax*.7:0);
-    const x=bx+ox2, z=bz+oz2; if(Hq(x,z)<2) continue; list.push([x,z,w,d,h,cols[(r()*cols.length)|0]]); } } }
+    const x=bx+ox2, z=bz+oz2; if(Hq(x,z)<2||Math.hypot(x-TWHQ.x,z-TWHQ.z)<210) continue; list.push([x,z,w,d,h,cols[(r()*cols.length)|0]]); } } }
  list.forEach(b=>addBld(b[0],b[1],b[2],b[3],b[4],b[5],0));
  const cvw=document.createElement('canvas'); cvw.width=64; cvw.height=128; const wx=cvw.getContext('2d'); wx.fillStyle='#000'; wx.fillRect(0,0,64,128); const wr=rng(9);
  for(let yy=0;yy<16;yy++) for(let xx=0;xx<8;xx++){ if(wr()<.55){ wx.fillStyle=wr()<.8?'#ffd98a':'#bfe3ff'; wx.fillRect(xx*8+2,yy*8+2,4,4); } }
@@ -2591,7 +2598,28 @@ function twBuildLandmarks(){
  // 鵝鑾鼻燈塔
  { const x=LX(120.85)-700, z=LZ(21.90)-300, y0=Hq(x,z)-1; const g=new T.Group(); const b=new T.Mesh(new T.CylinderGeometry(3,5,34,12),mat(0xf2f0ea)); b.position.y=17; g.add(b); const t=new T.Mesh(new T.CylinderGeometry(4,4,5,12),mat(0x2a2a2a)); t.position.y=37; g.add(t);
   g.position.set(x,y0,z); scene.add(g); addBld(x,z,9,9,40,0xf2f0ea,0); lm('鵝鑾鼻燈塔',x,z,'tower'); }
+ { const B=TWHQ, y0=Hq(B.x,B.z), g=new T.Group(); g.position.set(B.x,y0,B.z);
+  const pm={polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6};
+  const slab=new T.Mesh(new T.PlaneGeometry(330,330),new T.MeshLambertMaterial(Object.assign({color:0x6b7466},pm))); slab.rotation.x=-Math.PI/2; slab.position.y=1.7; g.add(slab);
+  const wm=mat(0x8a8f86); [[0,-165,330,3],[0,165,330,3],[-165,0,3,330],[165,0,3,330]].forEach(w=>{ const m=new T.Mesh(new T.BoxGeometry(w[2],5,w[3]),wm); m.position.set(w[0],2.5,w[1]); g.add(m); });
+  const gate=new T.Mesh(new T.BoxGeometry(34,9,5),mat(0x4f5a48)); gate.position.set(0,4.5,165); g.add(gate);
+  const olive=mat(0x5d6a4e), roof=mat(0x444b40);
+  [[-80,-90,90,26],[40,-100,110,26],[-90,60,70,24]].forEach(b=>{ const m=new T.Mesh(new T.BoxGeometry(b[2],14,b[3]),olive); m.position.set(b[0],8.7,b[1]); g.add(m); const r=new T.Mesh(new T.BoxGeometry(b[2]+3,1.5,b[3]+3),roof); r.position.set(b[0],16,b[1]); g.add(r); addBld(B.x+b[0],B.z+b[1],b[2],b[3],16,0x5d6a4e,0); });
+  const pole=new T.Mesh(new T.CylinderGeometry(.5,.5,30,8),mat(0xdddddd)); pole.position.set(-20,17,120); g.add(pole);
+  const fl=new T.Mesh(new T.BoxGeometry(14,9,.3),mat(0xc8322b)); fl.position.set(-12,28,120); g.add(fl); const cn=new T.Mesh(new T.BoxGeometry(6,4.5,.35),mat(0x1f3c88)); cn.position.set(-15.5,30.2,120); g.add(cn);
+  const pad=new T.Mesh(new T.CircleGeometry(24,28),new T.MeshLambertMaterial(Object.assign({color:0x3c3f42},pm,{polygonOffsetFactor:-8}))); pad.rotation.x=-Math.PI/2; pad.position.set(70,1.9,-30); g.add(pad);
+  const rg=new T.Mesh(new T.RingGeometry(17,19,28),new T.MeshBasicMaterial({color:0xf4f4f4,polygonOffset:true,polygonOffsetFactor:-10,polygonOffsetUnits:-10})); rg.rotation.x=-Math.PI/2; rg.position.set(70,2,-30); g.add(rg);
+  for(let i=0;i<5;i++){ const t=new T.Mesh(new T.BoxGeometry(3,3,8),mat(0x4a5a3a)); t.position.set(-100+i*12,3.6,150-(i%2)*14); g.add(t); }
+  scene.add(g); lm('台北陸軍基地',B.x,B.z,'base'); }
  lm('日月潭',TWLAKE.x,TWLAKE.z,'lake');
+ for(const b of TWBASE){ const g=new T.Group(), y0=Hq(b.x,b.z)+.8; g.position.set(b.x,y0,b.z);
+  const ap=new T.Mesh(new T.PlaneGeometry(200,150),new T.MeshLambertMaterial({color:0x56595c,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})); ap.rotation.x=-Math.PI/2; g.add(ap);
+  for(const px of [-55,0,55]){ const r=new T.Mesh(new T.RingGeometry(10,12.5,28),new T.MeshBasicMaterial({color:0xf2f2f2,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})); r.rotation.x=-Math.PI/2; r.position.set(px,.25,20); g.add(r);
+   const h1=new T.Mesh(new T.PlaneGeometry(2,9),new T.MeshBasicMaterial({color:0xf2f2f2,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})), h2=h1.clone(), h3=new T.Mesh(new T.PlaneGeometry(7,2),h1.material); [h1,h2,h3].forEach(m=>{ m.rotation.x=-Math.PI/2; g.add(m); }); h1.position.set(px-3.5,.3,20); h2.position.set(px+3.5,.3,20); h3.position.set(px,.3,20); }
+  for(const hx of [-62,62]){ const hg=box(46,12,28,0x7c8478,hx,6,-48,g); box(40,.6,22,0x5b6258,hx,12.2,-48,g); addBld(b.x+hx,b.z-48,46,28,12.5,0x7c8478,0); }
+  box(9,22,9,0x9aa0a4,0,11,-52,g); addBld(b.x,b.z-52,9,9,22,0x9aa0a4,0);
+  for(let i=0;i<6;i++){ const v=box(2.6,2.4,6.4,i%2?0x4a5a3a:0x55603f,-80+i*9,1.4,-14,g); v.rotation.y=Math.PI/2; box(2.4,1.2,2.2,0x3b4a30,-80+i*9+0,2.6,-12.6,g); }
+  scene.add(g); b.y=y0; lm(b.n,b.x,b.z,'base'); }
  [['玉山',120.96,23.47],['雪山',121.23,24.38],['合歡山',121.28,24.14],['阿里山',120.80,23.51],['太魯閣',121.49,24.16],['墾丁',120.80,21.98]].forEach(a=>lm(a[0],LX(a[1]),LZ(a[2]),'peak'));
  TWAIR.forEach(a=>lm(a.n,a.x,a.z,'air'));
 }
@@ -2678,7 +2706,7 @@ function drawMapTW(){
  c.textAlign='center'; c.lineWidth=3; c.strokeStyle='#000'; c.font='bold 13px sans-serif';
  for(const ct of TWCITY){ const q=P(ct.x,ct.z); c.fillStyle='#fff'; c.strokeText(ct.n,q[0],q[1]-3); c.fillText(ct.n,q[0],q[1]-3); }
  c.font='bold 12px sans-serif';
- for(const l of TWLM){ const q=P(l.x,l.z); c.fillStyle=l.k==='peak'?'#ffe9a8':l.k==='air'?'#b7e3ff':'#fff'; c.strokeText((l.k==='peak'?'▲':l.k==='air'?'✈':'★')+l.n,q[0],q[1]-3); c.fillText((l.k==='peak'?'▲':l.k==='air'?'✈':'★')+l.n,q[0],q[1]-3); }
+ for(const l of TWLM){ const q=P(l.x,l.z); c.fillStyle=l.k==='peak'?'#ffe9a8':l.k==='air'?'#b7e3ff':l.k==='base'?'#9fd3ff':'#fff'; c.strokeText((l.k==='peak'?'▲':l.k==='air'?'✈':l.k==='base'?'🚁':'★')+l.n,q[0],q[1]-3); c.fillText((l.k==='peak'?'▲':l.k==='air'?'✈':l.k==='base'?'🚁':'★')+l.n,q[0],q[1]-3); }
  { const q=P(PL.base.x,PL.base.z); c.font='bold 13px sans-serif'; c.fillStyle='#9fd3ff'; c.strokeText('龍潭基地',q[0],q[1]); c.fillText('龍潭基地',q[0],q[1]); const t=P(-3000,-1500); c.strokeText('桃園',t[0]+30,t[1]); c.fillStyle='#fff'; c.fillText('桃園',t[0]+30,t[1]); }
  c.fillStyle='#bfe6ff'; c.font='bold 16px sans-serif'; { const q=P(-18000,5000); c.strokeText('台灣海峽',q[0],q[1]); c.fillText('台灣海峽',q[0],q[1]); const e=P(15500,35000); c.strokeText('太平洋',e[0],e[1]); c.fillText('太平洋',e[0],e[1]); }
  if(MS&&MS.marks) for(const m of MS.marks){ const [a,b]=P(m[0],m[1]); c.fillStyle='#ffd75e'; c.beginPath(); c.arc(a,b,5,0,7); c.fill(); c.strokeStyle='#000'; c.lineWidth=1.5; c.stroke(); }
@@ -2699,6 +2727,8 @@ function drawMapTW(){
   sunmoon:S('日月潭上空',TWLAKE.x,TWLAKE.z,0,350),
   yushan:S('玉山上空',LX(120.96),LZ(23.47),0,350),
   alishan:S('阿里山上空',LX(120.80),LZ(23.51),0,300),
+  ...Object.fromEntries(TWBASE.map(b=>['base_'+b.n,{n:b.n+'（地面起飛）',x:b.x,z:b.z+20,yaw:Math.PI,ground:true,city:true}])),
+  cityBase:S('台北陸軍基地上空',TWHQ.x+70,TWHQ.z+60,0,160),
   kenting:S('墾丁・鵝鑾鼻上空',LX(120.85)-700,LZ(21.90)-900,0,200) }); }
 
 /* ---------- 建立 ---------- */
@@ -2794,6 +2824,30 @@ DLYMS.dailyTrip={id:'dailyTrip',name:'全島出差',place:'龍潭基地',daily:t
   if(M.ph===0){ M.marks=[[c.x,c.z,c.n]]; if(Math.hypot(ME.pos.x-c.x,ME.pos.z-c.z)<c.r*.8&&ME.pos.y-Math.max(Hq(c.x,c.z),0)<900){ M.ph=1; DSAVE.st.trips=(DSAVE.st.trips||0)+1; saveDaily(); say('指揮所','抵達'+c.n+'。'+(TWSTORY[c.n]||'')+'送完東西，回基地吧。'); unlockAch('trip'); } }
   else M.marks=[[PL.base.x,PL.base.z,'基地']];
   M.obj=[['飛到'+c.n,M.ph>=1],['回龍潭基地降落',false]]; if(M.ph===1&&ME.landed&&inBasePad(ME.pos)&&Math.hypot(ME.pos.x-PL.base.x,ME.pos.z-PL.base.z)<400) return 'win'; } };
+
+/* ---------- 加入陸軍：城市募兵中心 ---------- */
+function enlistStart(){
+ audioInit(); ['title','missions','brief','result','dailySet','acSel','achWall'].forEach(i=>{ const e=$(i); if(e) e.classList.add('hidden'); });
+ setEnv('day','clear'); clearWorld(); MS=null; applyAC(ACSEL); const P=TWPADS[0]; resetMe({x:P.x,z:P.z,yaw:0},false); ME.rotor=0; ME.model.visible=true; mode='menu'; titleA=1.2; window.ENLR=60; window.ENLH=24;
+ const S={c:0,tr:'',sp:'',cs:'麥麥1號'}; const ask=(w,f,t,opts)=>({w,f,t,ch:opts.map(o=>[o[0],ins=>{ if(o[1]) o[1](S); ins([{w:'募兵官',f:'🧑‍✈️',t:o[2]}]); }])});
+ const steps=[
+  {w:'旁白',f:'🏙️',t:'台北市區，陸軍募兵中心。紅藍國旗在風中飄動，院子裡停著你未來的直升機。'},
+  {w:'募兵官 周上尉',f:'🧑‍✈️',t:'歡迎來到陸軍航空 601 旅的募兵中心。想成為飛行員，要先回答幾個問題。別緊張，沒有標準答案，但有兩題是真的考安全知識。'},
+  ask('募兵官 周上尉','🧑‍✈️','第一題：你的飛行代號要叫什麼？',[['麥麥1號（預設）',s=>s.cs='麥麥1號','好，麥麥1號，簡單好記。'],['獵鷹',s=>s.cs='獵鷹','獵鷹，有氣勢。'],['雷霆',s=>s.cs='雷霆','雷霆，希望你的操作也一樣乾淨俐落。'],['小麥',s=>s.cs='小麥','小麥，親切。']]),
+  ask('募兵官 周上尉','🧑‍✈️','第二題：你為什麼想加入陸軍？',[['想保護家人和台灣',s=>s.tr='tough','保護家人，這是最好的理由。'],['從小就想開飛機',s=>s.tr='ammo','熱愛飛行的人，往往學得最快。'],['想挑戰自己',s=>s.tr='regen','有挑戰的心，就不容易被打倒。'],['想帶領一個團隊',s=>s.tr='lead','很好，未來也許你就是機長。']]),
+  ask('募兵官 周上尉','🧑‍✈️','第三題（情境）：友軍車隊被困，你的彈藥只剩一半，會怎麼做？',[['先通報指揮所，評估後再支援','','冷靜通報、再行動，這是正確的流程。'],['衝過去全力支援','','勇氣可嘉，但別忘了先確認自己的狀況。'],['回基地補滿彈藥再去','','安全，但友軍可能等不及，要拿捏時間。']]),
+  ask('募兵官 周上尉','🧑‍✈️','第四題（安全）：低空飛行時，最容易忽略、也最危險的東西是什麼？',[['高壓電線和電塔',s=>s.c++,'答對了！電線很細又不顯眼，低空飛行一定要看地圖、保持高度。'],['天上的鳥',s=>{},'鳥是會撞，但最致命的還是高壓電線。記得查地圖。'],['地上的車子',s=>{},'車子不是問題，真正致命的是細到看不見的電線和電塔。']]),
+  ask('募兵官 周上尉','🧑‍✈️','第五題（知識）：熱焰彈是用來做什麼的？',[['迷惑來襲的飛彈',s=>s.c++,'沒錯！聽到「飛彈來襲」，馬上按 F 投熱焰彈。'],['照亮夜間的地面',s=>{},'不是喔，熱焰彈是用來引開追熱的飛彈。'],['攻擊地面敵人',s=>{},'不對，它沒有攻擊力，是用來誘騙飛彈的。']]),
+  ask('募兵官 周上尉','🧑‍✈️','第六題：你想往哪個專長發展？',[['重裝火力・阿帕契',s=>s.sp='apache','阿帕契，主力攻擊直升機，火力最猛。'],['靈活突擊・小鳥',s=>s.sp='scout','小鳥，小而靈活，適合貼地作戰。'],['高速偵察・夜梟',s=>s.sp='recon','夜梟，速度快、眼睛亮。'],['空優戰機・戰隼',s=>s.sp='jet','戰隼，全能的噴射機，要先學會放起落架喔。']]),
+  ask('募兵官 周上尉','🧑‍✈️','最後一題：到了基地，你想先跟誰熟起來？',[[DSAVE.names[0]+'（'+'活潑的隊友）',s=>addBond(0,10),'阿凱人很好，你們會處得來。'],[DSAVE.names[1]+'（細心的隊友）',s=>addBond(1,10),'小雅很可靠，有問題可以問她。'],[DSAVE.names[2]+'（沉穩的隊友）',s=>addBond(2,10),'大熊看起來嚴肅，其實很照顧人。']]),
+  ()=>{ const q=S.c, rk=q>=2?'少尉（優等）':'少尉'; return {w:'募兵官 周上尉',f:'🧑‍✈️',t:'測驗結束。安全知識答對 <b>'+q+'/2</b>。<br>恭喜你，<b>'+S.cs+'</b>，正式加入陸軍航空 601 旅，官階：<b>'+rk+'</b>。<br>專長：<b>'+(ACS[S.sp||'apache'].name)+'</b>。去龍潭基地報到吧，'+DSAVE.boss+'中校在等你。'}; }
+ ];
+ runDlg(steps,()=>{ window.ENLR=0; window.ENLH=0; ME.name=S.cs; try{ ACSEL=S.sp||'apache'; localStorage.setItem('mmheli-ac',ACSEL); }catch(e){}
+  DSAVE.enlist={cs:S.cs,sp:S.sp||'apache',c:S.c,tr:S.tr,date:todayS()}; if(S.tr==='lead') for(let i=0;i<3;i++) addBond(i,5); if(S.c>=2) for(let i=0;i<3;i++) addBond(i,3);
+  DSAVE.st.eb=(S.tr==='lead'?null:S.tr)||null; saveDaily(); unlockAch('enlist'); startDay(); DSAVE.st.eb=null; });
+}
+ACHS.push(['enlist','🪖','新兵報到','在台北募兵中心通過測驗，加入陸軍',()=>!!DSAVE.enlist]);
+$('bEnlist').onclick=enlistStart;
 
 /* ---------------- 連線（房間代碼） ---------------- */
 const NET={on:false,host:false,code:'',myId:'H',conns:new Map(),hc:null,peer:null,bc:null,n:0,ver:1,tS:0,tP:0};
@@ -2957,7 +3011,7 @@ function loop(){
  if(mode==='title'||mode==='menu'){
   titleA+=dt*.08; poseModel(ME.model,ME.pos,ME.yaw,0,0,1,dt);
   const hp=ME.pos.clone(); if(mode==='title'){ hp.y+=40+Math.sin(titleA*3)*1.5; ME.model.position.copy(hp); ME.model.rotation.z=Math.sin(titleA*2)*.05; }
-  camera.position.set(hp.x+Math.cos(titleA)*30,hp.y+6+Math.sin(titleA*.7)*3,hp.z+Math.sin(titleA)*30); camera.lookAt(hp.x,hp.y+1.5,hp.z); if(mode==='title'&&innerWidth>700) camera.rotateY(.3);
+  camera.position.set(hp.x+Math.cos(titleA)*(window.ENLR||30),hp.y+(window.ENLH||6)+Math.sin(titleA*.7)*3,hp.z+Math.sin(titleA)*(window.ENLR||30)); camera.lookAt(hp.x,hp.y+1.5,hp.z); if(mode==='title'&&innerWidth>700) camera.rotateY(.3);
   updParts(dt); rotorAudio(.25); musState(dt); envTick(dt); updRain(dt); renderer.render(scene,camera); return; }
  if(mode==='walk'){ walkTick(dt); renderer.render(scene,camera); return; }
  const run=!paused&&MS;
