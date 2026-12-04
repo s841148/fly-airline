@@ -225,7 +225,7 @@ body.touch .toast{font-size:13px}
  <p class="tip" style="margin:0 0 6px">想去哪就去哪，沒有任務限制。彈藥和機體跟任務一樣有限，回基地停機坪降落就能補給。</p>
  <div class="set"><span>起飛位置</span><select id="fStart"></select></div>
  <div class="set"><span>時間</span><select id="fTime"><option value="day">白天</option><option value="dusk">黃昏</option><option value="night">夜晚</option></select></div>
- <div class="set"><span>天氣</span><select id="fWea"><option value="clear">晴天</option><option value="cloudy">多雲</option><option value="fog">起霧</option><option value="rain">下雨（有雷聲）</option></select></div>
+ <div class="set"><span>天氣</span><select id="fWea"><option value="clear">晴天</option><option value="cloudy">多雲</option><option value="fog">起霧</option><option value="rain">下雨（有雷聲）</option><option value="auto">依地點（東部多雨、山區雲霧）</option></select></div>
  <div class="set"><span>敵軍數量</span><select id="fCnt"><option value="0">沒有（純飛行）</option><option value="1">少</option><option value="2">中</option><option value="3">多</option></select></div>
  <div class="set"><span>敵軍強度</span><select id="fLvl"><option value="0">輕鬆（只有卡車、裝甲車、戰車）</option><option value="1">普通（加防空砲車、敵機）</option><option value="2">困難（加防空飛彈、更多敵機）</option></select></div>
  <button class="btn gold" id="fGo">🚁 出發</button><button class="btn gray" id="fBack">← 返回</button>
@@ -2070,7 +2070,7 @@ function doRest(){ fadeScene('🌿 在涼亭坐著休息…',()=>{ addStam(12); 
 function doPreflight(k){ const names=['上午巡邏飛行','下午射擊演訓','夜航'], tired=DLY.stam<30;
  const go=()=>dailyFly(k);
  const steps=[{w:'地勤班長',f:'🧑‍🔧',t:'機長，油量、彈藥、旋翼都檢查好了。'+(DLY.buff?'<br>你吃得很飽，'+({tough:'機身更耐打',ammo:'多帶了一些彈藥',regen:'機體會慢慢自動修復'})[DLY.buff]+'。':'')+(tired?'<br><span style="color:#ff9a8a">你看起來很累，被打到會更痛（受傷 +20%）。</span>':'')},
-  {w:'地勤班長',f:'🧑‍🔧',t:'準備好要出發「'+names[k]+'」了嗎？',ch:k===2?[['夜間攔截任務（有獎勵，要擊落 6 架）',ins=>{ ins([()=>{ dailyFly(3); return null; }]); }],['自由夜航（隨便飛）',ins=>{ ins([()=>{ go(); return null; }]); }],['再等一下',null]]:[['出發！',ins=>{ ins([()=>{ go(); return null; }]); }],tired?['先去休息一下',null]:['再等一下',null]]}];
+  {w:'地勤班長',f:'🧑‍🔧',t:'準備好要出發「'+names[k]+'」了嗎？',ch:k===2?[['夜間攔截任務（有獎勵，要擊落 6 架）',ins=>{ ins([()=>{ dailyFly(3); return null; }]); }],['自由夜航（隨便飛）',ins=>{ ins([()=>{ go(); return null; }]); }],['全島出差（飛到外縣市再回來）',ins=>{ ins([{w:'地勤班長',f:'🧑‍🔧',t:'要出差到哪裡？越遠越花時間喔。',ch:[['台北（近）','台北'],['台中','台中'],['花蓮','花蓮'],['高雄（最遠）','高雄']].map(([lb,cn])=>[lb,ins2=>{ ins2([()=>{ DLY.trip=cn; dailyFly(4); return null; }]); }])}]); }],['再等一下',null]]:[['出發！',ins=>{ ins([()=>{ go(); return null; }]); }],tired?['先去休息一下',null]:['再等一下',null]]}];
  runDlg(steps); }
 /* ---------- 飛行時段 ---------- */
 const DM1=MISSIONS[0], DM2=MISSIONS[1];
@@ -2089,13 +2089,13 @@ const DLYMS={
    if(M.t>480&&left>0) return 'lose:入侵者逃走了'; } },
  dailyFree:{id:'dailyFree',name:'傍晚：自由夜航',place:'龍潭基地',daily:true,env:['dusk','clear'],start:DM1.start,ground:true,brief:'',objs:[],tip:'',stars:null,init(M){},
   tick(M,dt){ regenTick(M,dt); M.marks=[[PL.base.x,PL.base.z,'停機坪']]; M.obj=[['想飛多久都可以，要回營區就降落在停機坪',false],['按 Esc 可以直接回營區',false]]; if(M.t>25&&ME.landed&&inBasePad(ME.pos)) return 'win'; } }};
-function dailyFly(k){ const id=['dailyAM','dailyPM','dailyFree','dailyNight'][k];
+function dailyFly(k){ const id=['dailyAM','dailyPM','dailyFree','dailyNight','dailyTrip'][k];
  DLY.take=(DLY.buff==='tough'?.9:1)*(DLY.stam<30?1.2:1); DLY.regen=DLY.buff==='regen'; const ammoB=DLY.buff==='ammo';
  $('walkUI').classList.add('hidden'); $('dlg').classList.add('hidden'); DLG_OPEN=false; if(CAMP) CAMP.visible=false; $('fade').classList.add('hidden');
  startMission(id); if(ammoB){ ME.ammo.gun=Math.round(ME.ammo.gun*1.25); ME.ammo.rkt=Math.round(ME.ammo.rkt*1.25); ME.ammo.hf=Math.round(ME.ammo.hf*1.25); }
  DLY.flights++; DLY.cur=k; }
 function dailyQuit(){ $('pause').classList.add('hidden'); paused=false; askConfirm('回營區？','這段飛行不算完成。',()=>dailyFlightEnd({win:false,abort:true,id:MS.def.id,t:Math.round(MS.t)})); }
-function dailyFlightEnd(res){ const k=DLY.cur||0, slot=k===3?2:k; const x={night:k===3,win:!!res.win,t:res.t||0,kills:ME.kills||0,deaths:ME.deaths||0,stars:res.stars||0,abort:!!res.abort}; DLY.fl[slot]=x; DLY.kills+=x.kills; if(k===3&&x.win) DLY.rep+=3;
+function dailyFlightEnd(res){ const k=DLY.cur||0, slot=k>=2?2:k; const x={night:k===3,win:!!res.win,t:res.t||0,kills:ME.kills||0,deaths:ME.deaths||0,stars:res.stars||0,abort:!!res.abort}; DLY.fl[slot]=x; DLY.kills+=x.kills; if(k===3&&x.win) DLY.rep+=3;
  DLY.take=1; DLY.regen=false; DLY.buff=null; addStam(k<2?-22:k===3?-18:-10);
  clearWorld(); MS=null; paused=false; mode='walk'; $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); $('pause').classList.add('hidden'); $('result').classList.add('hidden');
  fadeScene(x.abort?'返航…':x.win?'✈️ 平安降落':'返回營區…',()=>{
@@ -2421,10 +2421,11 @@ const TWCITY=[
 ];
 const TWAIR=[{n:'松山機場',x:LX(121.55),z:LZ(25.07),ang:0,len:600},{n:'清泉崗機場',x:LX(120.62),z:LZ(24.26),ang:0,len:700},{n:'高雄機場',x:-13000,z:51800,ang:0,len:700},{n:'花蓮機場',x:LX(121.62)-900,z:LZ(24.02),ang:0,len:700}];
 const TWLAKE={x:LX(120.91),z:LZ(23.86),r:600,y:135};
-const TWFL=[]; // 壓平區 x,z,r,R,目標高
+const TWRES={}; const TWFL=[]; // 壓平區 x,z,r,R,目標高
 { const cache=(x,z)=>twRaw(x,z,twCoastD(x,z));
   TWCITY.forEach(c=>{ c.hc=c.H||Math.max(3,cache(c.x,c.z)); TWFL.push([c.x,c.z,c.r*1.0,c.r*1.7,c.hc]); });
-  TWAIR.forEach(a=>{ a.hc=Math.max(3,cache(a.x,a.z)); TWFL.push([a.x,a.z,a.len*.7,a.len*1.4,a.hc]); }); }
+  TWAIR.forEach(a=>{ a.hc=Math.max(3,cache(a.x,a.z)); TWFL.push([a.x,a.z,a.len*.7,a.len*1.4,a.hc]); });
+  TWRES.x=TWAIR[3].x-2600; TWRES.z=TWAIR[3].z-900; TWRES.hc=Math.max(3,cache(TWRES.x,TWRES.z)); TWFL.push([TWRES.x,TWRES.z,120,280,TWRES.hc]); }
 
 /* 全島高度格 */
 const TWN=(TWNX+1)*(TWNZ+1);
@@ -2476,12 +2477,17 @@ function twBuildTerrain(){
    const o=k*4; mimg.data[o]=clamp(tmp[0]*sh,0,1)*255; mimg.data[o+1]=clamp(tmp[1]*sh,0,1)*255; mimg.data[o+2]=clamp(tmp[2]*sh,0,1)*255; mimg.data[o+3]=255;
    if(TWF[k]<=0){ mimg.data[o]=24; mimg.data[o+1]=70; mimg.data[o+2]=100; } } }
  mx.putImageData(mimg,0,0); TWMAPC=mc;
- const idx=[]; const lim=WH-TWC;
+ const lim=WH-TWC, full=[], TS=24, tiles=new Map();
  for(let j=0;j<TWNZ;j++){ const z0=TWZ0+j*TWC, z1=z0+TWC; for(let i=0;i<TWNX;i++){ const x0=TWX0+i*TWC, x1=x0+TWC;
+  const a=twIdx(i,j), b=twIdx(i+1,j), c=twIdx(i,j+1), d=twIdx(i+1,j+1); full.push(a,c,b, b,c,d);
   if(x0>=-lim&&x1<=lim&&z0>=-lim&&z1<=lim) continue;
-  const a=twIdx(i,j), b=twIdx(i+1,j), c=twIdx(i,j+1), d=twIdx(i+1,j+1); idx.push(a,c,b, b,c,d); } }
- const geo=new T.BufferGeometry(); geo.setAttribute('position',new T.BufferAttribute(pos,3)); geo.setAttribute('color',new T.BufferAttribute(col,3)); geo.setIndex(idx); geo.computeVertexNormals();
- const m=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true})); m.frustumCulled=false; scene.add(m);
+  const key=((i/TS)|0)*1000+((j/TS)|0); let L=tiles.get(key); if(!L){ L=[]; tiles.set(key,L); } L.push(a,c,b, b,c,d); } }
+ const tg=new T.BufferGeometry(); tg.setAttribute('position',new T.BufferAttribute(pos,3)); tg.setIndex(full); tg.computeVertexNormals();
+ const pa=tg.attributes.position, na=tg.attributes.normal, ca=new T.BufferAttribute(col,3);
+ const tmat=new T.MeshLambertMaterial({vertexColors:true});
+ tiles.forEach((L,key)=>{ const ti=(key/1000)|0, tj=key%1000, g=new T.BufferGeometry(); g.setAttribute('position',pa); g.setAttribute('normal',na); g.setAttribute('color',ca); g.setIndex(L);
+  const cx=TWX0+(ti*TS+TS/2)*TWC, cz=TWZ0+(tj*TS+TS/2)*TWC; g.boundingSphere=new T.Sphere(new T.Vector3(cx,900,cz),Math.hypot(TS*TWC/2,TS*TWC/2)+1600);
+  const m=new T.Mesh(g,tmat); scene.add(m); TWTILES.push({m,x:cx,z:cz,r:TS*TWC*.71}); });
  // 日月潭
  const lk=new T.Mesh(new T.CircleGeometry(TWLAKE.r,28),USE_PBR?new T.MeshStandardMaterial({color:0x2a7da0,roughness:.2,metalness:0,transparent:true,opacity:.9}):new T.MeshPhongMaterial({color:0x2d7ea0,transparent:true,opacity:.9}));
  lk.rotation.x=-Math.PI/2; lk.position.set(TWLAKE.x,TWLAKE.y,TWLAKE.z); scene.add(lk);
@@ -2522,18 +2528,18 @@ function twBuildRoads(){
   for(let k=-20;k<=20;k++){ const xs=ox+S/2+k*S, dx=xs-c.x; if(Math.abs(dx)>=c.r) continue; const h=Math.sqrt(c.r*c.r-dx*dx); twAddRoad([[xs,c.z-h],[xs,c.z+h]],sp,c.t>=2?11:9,true);
    const zs=oz+S/2+k*S, dz=zs-c.z; if(Math.abs(dz)>=c.r) continue; const h2=Math.sqrt(c.r*c.r-dz*dz); twAddRoad([[c.x-h2,zs],[c.x+h2,zs]],sp,c.t>=2?11:9,true); } }
  // 畫面
- const mk=(B,color)=>{ if(!B.p.length) return; const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(new Float32Array(B.p),3)); g.setIndex(B.i); g.computeVertexNormals();
-  const m=new T.Mesh(g,new T.MeshLambertMaterial({color,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:T.DoubleSide})); m.frustumCulled=false; scene.add(m); };
- mk(TWRIB.hw,0x46484c); mk(TWRIB.st,0x55575b);
+ const mk=(B,color)=>{ if(!B.p.length) return null; const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(new Float32Array(B.p),3)); g.setIndex(B.i); g.computeVertexNormals();
+  const m=new T.Mesh(g,new T.MeshLambertMaterial({color,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:T.DoubleSide})); m.frustumCulled=false; scene.add(m); return m.material; };
+ TWRM.hw=mk(TWRIB.hw,0x46484c); TWRM.st=mk(TWRIB.st,0x55575b);
  // 路網格索引
  TWGRID.clear();
  TWNET.forEach((r,ri)=>{ for(let i=0;i<r.pts.length-1;i++){ const a=r.pts[i], b=r.pts[i+1], l=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(1,Math.ceil(l/120));
    for(let k=0;k<=n;k++){ const x=a[0]+(b[0]-a[0])*k/n, z=a[1]+(b[1]-a[1])*k/n, key=Math.floor(x/400)*100003+Math.floor(z/400); let L=TWGRID.get(key); if(!L){ L=[]; TWGRID.set(key,L); } if(!L.some(e=>e[0]===ri&&e[1]===i)) L.push([ri,i]); } } });
 }
-const TWGRID=new Map();
+const TWGRID=new Map(); const TWRM={};
 
 /* ---------- 城市建築 ---------- */
-let TWBMAT=null;
+const TWTILES=[]; let TWBMAT=null; const TWCM=[];
 function twBuildCities(){
  const r=rng(555), cols=[0xd8d4cc,0xc8c4bc,0xb9b6b0,0xafb4b8,0xd2c6b0,0xc0b4a0,0x98a0a4,0xdedad2,0xc9b8a8,0xa9a294,0xb7c3cc];
  const list=[]; const S=140;
@@ -2545,10 +2551,15 @@ function twBuildCities(){
     const w=TWQ?44+r()*14:80+r()*20, d=TWQ?44+r()*14:50+r()*14, h=8+r()*hmax*(.25+1.1*f*f)+(f>.6&&c.t>=3&&r()<.12?hmax*.7:0);
     const x=bx+ox2, z=bz+oz2; if(Hq(x,z)<2) continue; list.push([x,z,w,d,h,cols[(r()*cols.length)|0]]); } } }
  list.forEach(b=>addBld(b[0],b[1],b[2],b[3],b[4],b[5],0));
- const geo=new T.BoxGeometry(1,1,1); geo.translate(0,.5,0);
- TWBMAT=new T.MeshLambertMaterial({color:0xffffff}); const im=new T.InstancedMesh(geo,TWBMAT,list.length), m4=new T.Matrix4(), col=new T.Color();
- list.forEach((b,i)=>{ const y=Hq(b[0],b[1])-1; m4.makeScale(b[2],b[4]+1,b[3]); m4.setPosition(b[0],y,b[1]); im.setMatrixAt(i,m4); im.setColorAt(i,col.setHex(b[5])); });
- im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; im.frustumCulled=false; scene.add(im);
+ const cvw=document.createElement('canvas'); cvw.width=64; cvw.height=128; const wx=cvw.getContext('2d'); wx.fillStyle='#000'; wx.fillRect(0,0,64,128); const wr=rng(9);
+ for(let yy=0;yy<16;yy++) for(let xx=0;xx<8;xx++){ if(wr()<.55){ wx.fillStyle=wr()<.8?'#ffd98a':'#bfe3ff'; wx.fillRect(xx*8+2,yy*8+2,4,4); } }
+ const wtex=new T.CanvasTexture(cvw); TWBMAT=new T.MeshLambertMaterial({color:0xffffff,emissive:0x000000,emissiveMap:wtex});
+ const geo=new T.BoxGeometry(1,1,1); geo.translate(0,.5,0); const m4=new T.Matrix4(), col=new T.Color();
+ TWCM.length=0;
+ TWCITY.forEach(c=>{ const L=list.filter(b=>Math.hypot(b[0]-c.x,b[1]-c.z)<c.r*1.1); if(!L.length) return;
+  const im=new T.InstancedMesh(geo,TWBMAT,L.length);
+  L.forEach((b,i)=>{ const y=Hq(b[0],b[1])-1; m4.makeScale(b[2],b[4]+1,b[3]); m4.setPosition(b[0],y,b[1]); im.setMatrixAt(i,m4); im.setColorAt(i,col.setHex(b[5])); });
+  im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; im.frustumCulled=false; scene.add(im); TWCM.push({m:im,x:c.x,z:c.z,r:c.r}); });
  // 機場跑道
  for(const a of TWAIR){ const g=new T.Mesh(new T.PlaneGeometry(40,a.len),new T.MeshLambertMaterial({color:0x3c3d40,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})); g.rotation.x=-Math.PI/2; g.position.set(a.x,Hq(a.x,a.z)+.9,a.z); scene.add(g);
   const l=new T.Mesh(new T.PlaneGeometry(2,a.len*.9),new T.MeshBasicMaterial({color:0xf2f2f2,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})); l.rotation.x=-Math.PI/2; l.position.set(a.x,Hq(a.x,a.z)+1,a.z); scene.add(l); }
@@ -2586,13 +2597,14 @@ function twBuildActors(){
  const pal=[0xe8e8e8,0xc0392b,0x2c3e50,0x1f77b4,0xf1c40f,0x7f8c8d,0xe67e22,0x27ae60,0x111111];
  const col=new T.Color();
  for(let i=0;i<TWCAR.n;i++){ TWCAR.list.push({on:0,r:0,s:0,dir:1,off:0,spd:10,x:0,z:0,a:0}); bm.setColorAt(i,col.setHex(pal[(Math.random()*pal.length)|0])); }
+ const lg=new T.BoxGeometry(1.6,.22,.3); lg.translate(0,.85,2.3); const lm2=new T.InstancedMesh(lg,new T.MeshBasicMaterial({color:0xfff2c8}),TWCAR.n); lm2.visible=false; lm2.frustumCulled=false; scene.add(lm2); TWCAR.lamp=lm2;
  bm.frustumCulled=false; cm.frustumCulled=false; scene.add(bm); scene.add(cm); TWCAR.body=bm; TWCAR.cab=cm;
  const pg=new T.CylinderGeometry(.3,.3,1.35,6); pg.translate(0,.68,0); const hg=new T.SphereGeometry(.26,6,5); hg.translate(0,1.55,0);
  const pb=new T.InstancedMesh(pg,new T.MeshLambertMaterial({color:0xffffff}),TWPED.n), ph=new T.InstancedMesh(hg,new T.MeshLambertMaterial({color:0xe2b999}),TWPED.n);
  const pp=[0xc0392b,0x2980b9,0xf1c40f,0x27ae60,0x8e44ad,0xecf0f1,0x2c3e50,0xe67e22];
  for(let i=0;i<TWPED.n;i++){ TWPED.list.push({on:0,x:0,z:0,a:0,t:0,v:1.4}); pb.setColorAt(i,col.setHex(pp[(Math.random()*pp.length)|0])); }
  pb.frustumCulled=false; ph.frustumCulled=false; scene.add(pb); scene.add(ph); TWPED.body=pb; TWPED.head=ph;
- const z=new T.Matrix4().makeScale(0,0,0); for(let i=0;i<TWCAR.n;i++){ bm.setMatrixAt(i,z); cm.setMatrixAt(i,z); } for(let i=0;i<TWPED.n;i++){ pb.setMatrixAt(i,z); ph.setMatrixAt(i,z); }
+ const z=new T.Matrix4().makeScale(0,0,0); for(let i=0;i<TWCAR.n;i++){ bm.setMatrixAt(i,z); cm.setMatrixAt(i,z); lm2.setMatrixAt(i,z); } for(let i=0;i<TWPED.n;i++){ pb.setMatrixAt(i,z); ph.setMatrixAt(i,z); }
 }
 const _tq=new T.Quaternion(), _tv=new T.Vector3(), _ts=new T.Vector3(1.35,1.35,1.35), _tp=new T.Vector3(1.8,1.8,1.8), _tm=new T.Matrix4(), _ty=new T.Vector3(0,1,0), _t0=new T.Matrix4().makeScale(0,0,0);
 function twCarPos(c){ const R=TWNET[c.r], i=c.seg, a=R.pts[i], b=R.pts[i+1], l=Math.hypot(b[0]-a[0],b[1]-a[1])||1, t=c.s/l, dx=(b[0]-a[0])/l, dz=(b[1]-a[1])/l; const side=c.dir>0?1:-1;
@@ -2602,7 +2614,7 @@ function twSpawnCar(c,cam){
   const e=L[(Math.random()*L.length)|0], R=TWNET[e[0]]; c.r=e[0]; c.seg=e[1]; const a=R.pts[c.seg], b=R.pts[c.seg+1]; c.s=Math.random()*(Math.hypot(b[0]-a[0],b[1]-a[1])); c.dir=Math.random()<.5?1:-1; c.spd=R.spd*(.8+Math.random()*.4); c.off=R.w*.25; c.on=1; twCarPos(c); return; }
  c.on=0; }
 function twTick(dt){
- if(TWBMAT){ const n=CURENV.t==='night'?0x5a4620:CURENV.t==='dusk'?0x2a2010:0; if(TWBMAT.emissive.getHex()!==n) TWBMAT.emissive.setHex(n); }
+ twEnvTick(dt);
  if(!TWCAR.body||mode==='menu') return; const cam=camera.position;
  if(dt>.1) dt=.1;
  let sp=0;
@@ -2613,9 +2625,9 @@ function twTick(dt){
    while(c.s>c.l&&g++<4){ c.s-=c.l; if(c.seg<R.pts.length-2) c.seg++; else { c.dir=-1; c.s=c.l; break; } twCarPos(c); }
    while(c.s<0&&g++<4){ if(c.seg>0){ c.seg--; twCarPos(c); c.s+=c.l; } else { c.dir=1; c.s=0; break; } }
    twCarPos(c); const y=Math.max(Hq(c.x,c.z),0)+.1;
-   _tq.setFromAxisAngle(_ty,c.a); _tv.set(c.x,y,c.z); _tm.compose(_tv,_tq,_ts); TWCAR.body.setMatrixAt(i,_tm); TWCAR.cab.setMatrixAt(i,_tm);
-  } else { TWCAR.body.setMatrixAt(i,_t0); TWCAR.cab.setMatrixAt(i,_t0); } }
- TWCAR.body.instanceMatrix.needsUpdate=true; TWCAR.cab.instanceMatrix.needsUpdate=true; if(TWCAR.body.instanceColor) TWCAR.body.instanceColor.needsUpdate=true;
+   _tq.setFromAxisAngle(_ty,c.a); _tv.set(c.x,y,c.z); _tm.compose(_tv,_tq,_ts); TWCAR.body.setMatrixAt(i,_tm); TWCAR.cab.setMatrixAt(i,_tm); TWCAR.lamp.setMatrixAt(i,_tm);
+  } else { TWCAR.body.setMatrixAt(i,_t0); TWCAR.cab.setMatrixAt(i,_t0); TWCAR.lamp.setMatrixAt(i,_t0); } }
+ TWCAR.body.instanceMatrix.needsUpdate=true; TWCAR.cab.instanceMatrix.needsUpdate=true; TWCAR.lamp.instanceMatrix.needsUpdate=true; if(TWCAR.body.instanceColor) TWCAR.body.instanceColor.needsUpdate=true;
  // 路人：只在低空、城市附近
  const gy=Math.max(Hq(cam.x,cam.z),0), low=cam.y-gy<260; let sp2=0;
  for(let i=0;i<TWPED.n;i++){ const p=TWPED.list[i];
@@ -2644,9 +2656,9 @@ function twPlace(p){
  for(const l of TWLM){ const d=Math.hypot(p.x-l.x,p.z-l.z)-(l.k==='peak'?900:l.k==='lake'?700:300); if(d<bd){ bd=d; best=l.n+(l.k==='peak'?'上空':'附近'); } }
  if(bd<600) return best;
  const h=Hq(p.x,p.z); return h<=0?'海上':h>1600?'中央山脈上空':h>500?'山區上空':'台灣上空'; }
-function twOut(x,z){ const f=MS&&MS.def&&MS.def.free; if(!f) return Math.max(Math.abs(x),Math.abs(z))-AREA; return Math.max(TWBOX[0]-x,x-TWBOX[1],TWBOX[2]-z,z-TWBOX[3]); }
-function twCeil(A){ return (A.ceil||1250)+((MS&&MS.def&&MS.def.free)?1800:0); }
-function twCenter(){ return (MS&&MS.def&&MS.def.free)?[-2000,30000]:[0,0]; }
+function twOut(x,z){ const f=MS&&MS.def&&(MS.def.free||MS.def.tw); if(!f) return Math.max(Math.abs(x),Math.abs(z))-AREA; return Math.max(TWBOX[0]-x,x-TWBOX[1],TWBOX[2]-z,z-TWBOX[3]); }
+function twCeil(A){ return (A.ceil||1250)+((MS&&MS.def&&(MS.def.free||MS.def.tw))?1800:0); }
+function twCenter(){ return (MS&&MS.def&&(MS.def.free||MS.def.tw))?[-2000,30000]:[0,0]; }
 
 function drawMapTW(){
  const cv=$('mapC'), W=520, H=Math.round(W*(TWZ1-TWZ0)/(TWX1-TWX0)); if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
@@ -2683,6 +2695,97 @@ function drawMapTW(){
 
 /* ---------- 建立 ---------- */
 function buildTaiwan(){ const t=[performance.now()]; const L=n=>{ t.push(performance.now()); console.log("TW",n,Math.round(t[t.length-1]-t[t.length-2])); }; twBuildTerrain(); L("terrain"); twBuildRoads(); L("roads"); twBuildCities(); L("cities"); twBuildLandmarks(); twBuildActors(); L("actors"); }
+
+/* ---------- 夜景、顯示距離、天氣、造訪紀錄 ---------- */
+let _twN='',_twAcc=0,_twWT=0,_twWW='';
+function twEnvTick(dt){
+ const n=CURENV.t; if(n!==_twN){ _twN=n; const nt=n==='night', du=n==='dusk';
+  if(TWBMAT){ TWBMAT.emissive.setHex(nt?0xe0e0e0:du?0x555555:0); TWBMAT.needsUpdate=true; }
+  if(TWRM.st){ TWRM.st.emissive.setHex(nt?0x3d3622:du?0x1c180e:0); } if(TWRM.hw){ TWRM.hw.emissive.setHex(nt?0x2a2a1e:du?0x14140c:0); }
+  if(TWCAR.lamp) TWCAR.lamp.visible=nt||du; }
+ _twAcc+=dt; if(_twAcc<.5) return; const step=_twAcc; _twAcc=0;
+ const cam=camera.position, far=scene.fog?scene.fog.far:8000;
+ for(const t of TWTILES) t.m.visible=Math.hypot(cam.x-t.x,cam.z-t.z)<far+t.r+300;
+ for(const c of TWCM) c.m.visible=Math.hypot(cam.x-c.x,cam.z-c.z)<far+c.r+800;
+ if(mode!=='game'||!MS||ME.dead) return;
+ // 造訪城市、降落機場
+ DSAVE.st.cities=DSAVE.st.cities||{}; DSAVE.st.air=DSAVE.st.air||{};
+ const gy=Math.max(Hq(ME.pos.x,ME.pos.z),0);
+ for(const c of TWCITY) if(!DSAVE.st.cities[c.n]&&Math.hypot(ME.pos.x-c.x,ME.pos.z-c.z)<c.r*.9&&ME.pos.y-gy<900){ DSAVE.st.cities[c.n]=1; saveDaily(); toast('📍 抵達 '+c.n+'（'+Object.keys(DSAVE.st.cities).length+'/'+TWCITY.length+'）　'+(TWSTORY[c.n]||''),'good'); if(Object.keys(DSAVE.st.cities).length>=TWCITY.length) unlockAch('tour'); }
+ if(ME.landed) for(const a of TWAIR) if(!DSAVE.st.air[a.n]&&Math.abs(ME.pos.x-a.x)<50&&Math.abs(ME.pos.z-a.z)<a.len/2+50){ DSAVE.st.air[a.n]=1; saveDaily(); toast('🛬 降落 '+a.n+'（'+Object.keys(DSAVE.st.air).length+'/'+TWAIR.length+'）','good'); if(Object.keys(DSAVE.st.air).length>=TWAIR.length) unlockAch('air4'); }
+ // 依地點變天氣（自由模式選「依地點」）
+ if(MS.def.free&&FREEC.weather==='auto'){ if(MS.t<1.5) _twWW=''; const h=Hq(ME.pos.x,ME.pos.z), P=TWR[0][1]; let rx=P[0][0]; for(let i=0;i<P.length-1;i++){ if(ME.pos.z>=P[i][1]&&ME.pos.z<=P[i+1][1]){ rx=P[i][0]+(P[i+1][0]-P[i][0])*(ME.pos.z-P[i][1])/(P[i+1][1]-P[i][1]); break; } }
+  const w=h>1900?'fog':(h>1300||(ME.pos.x>8000&&ME.pos.z<-1500))?'cloudy':(ME.pos.x>rx+1500&&ME.pos.z>-3000)?'rain':'clear';
+  if(w!==_twWW){ _twWT+=step; if(_twWT>3||_twWW===''){ _twWW=w; _twWT=0; applyEnv(CURENV.t,w); toast({fog:'☁️ 進入中央山脈雲霧區',cloudy:'⛅ 天空多雲',rain:'🌧️ 東部下雨了',clear:'☀️ 晴朗'}[w],'good'); } } else _twWT=0; }
+}
+const TWSTORY={台北:'台北盆地的天際線，101 就在眼前。',基隆:'雨港基隆，港邊的夜市很有名。',新竹:'新竹的風很大，科學園區燈火通明。',苗栗:'苗栗山城，客家菜很好吃。',台中:'台中是座大城市，草悟道一帶很熱鬧。',彰化:'彰化的扇形車庫和大佛很有名。',南投:'南投在群山懷抱中，再往東就是日月潭。',斗六:'雲林斗六，田野一望無際。',嘉義:'嘉義的火雞肉飯，還有阿里山小火車的起點。',台南:'古都台南，小吃和古蹟一樣多。',高雄:'高雄港邊的 85 大樓，是南台灣的地標。',屏東:'屏東平原，再往南就是墾丁。',宜蘭:'蘭陽平原，龜山島就在外海。',花蓮:'花蓮背山面海，太魯閣峽谷在西邊。',台東:'台東的天空特別藍，慢慢來的城市。',恆春:'恆春半島，南端有鵝鑾鼻燈塔。'};
+ACHS.push(['tour','🗺️','環島飛行員','飛過全台灣 16 座城市',()=>Object.keys(DSAVE.st.cities||{}).length>=16]);
+ACHS.push(['air4','🛬','四大機場','降落在松山、清泉崗、高雄、花蓮四座機場',()=>Object.keys(DSAVE.st.air||{}).length>=4]);
+ACHS.push(['trip','🎒','出差達人','完成一次全島出差',()=>(DSAVE.st.trips||0)>=1]);
+ACHS.push(['hero','🏙️','全島守護者','完成四個全島任務',()=>['t1','t2','t3','t4'].every(k=>PROG.stars[k])]);
+
+/* ---------- 全島任務 ---------- */
+function twCoastAt(z,x0,x1){ for(let x=x0;x<x1;x+=40) if(Hq(x,z)>0) return x; return x1; }
+const TWT={x:LX(121.565),z:LZ(25.034)};
+MISSIONS.push(
+{ id:'t1', name:'8. 台北101空域防衛', place:'台北', tw:true, env:['dusk','clear'], start:{x:TWT.x+500,z:TWT.z+500,yaw:Math.PI,alt:320},
+ brief:'敵軍直升機趁黃昏從淡水外海突襲台北！他們的目標是台北101。你要在市區上空攔截，不能讓 4 架以上衝到 101 附近。注意：市區大樓很多，不要飛太低。',
+ objs:['擊落三批入侵直升機','不能讓 4 架衝到 101（目前 0/4）'],
+ tip:'敵機從西北方的海上來，在淡水河口外就先打掉最安全。地獄火射程約 10 公里。',
+ init(M){ M.w=0; M.leaks=0; M.maxLeak=4; say('指揮所','雷達發現入侵機從淡水外海逼近台北，立刻攔截！'); },
+ tick(M,dt){ const left=enemiesLeft(u=>u.type==='heli');
+  const wave=n=>{ for(let i=0;i<n;i++) spawnUnit('heli','e',3300+i*500+Math.random()*200,-7900-i*150,{alt:280+i*30,goal:[TWT.x,TWT.z]}); };
+  if(M.w===0&&M.t>6){ M.w=1; wave(3); }
+  if(M.w===1&&M.t>45&&left<=1){ M.w=2; wave(3); say('指揮所','第二批來了，數量更多！'); }
+  if(M.w===2&&M.t>95&&left<=1){ M.w=3; wave(4); say('指揮所','最後一批！全力攔截！'); }
+  for(const u of UNITS.values()) if(u.alive&&u.side==='e'&&u.type==='heli'&&Math.hypot(u.pos.x-TWT.x,u.pos.z-TWT.z)<350){ removeUnit(u); M.leaks++; say('指揮所','有敵機衝到 101 附近了！（'+M.leaks+'/'+M.maxLeak+'）'); sfx('bad'); }
+  M.marks=[[TWT.x,TWT.z,'台北101']]; const tot=[0,3,6,10][M.w];
+  M.obj=[['擊落入侵機 '+(tot-left)+'/10',M.w===3&&left===0],['衝到 101 '+M.leaks+'/'+M.maxLeak,false]];
+  if(M.leaks>=M.maxLeak) return 'lose:101 被敵機突破了'; if(M.w===3&&left===0) return 'win'; } },
+{ id:'t2', name:'9. 高雄港攔截敵艦', place:'高雄', tw:true, env:['day','cloudy'], start:{x:-14500,z:51200,yaw:Math.PI/2,alt:260},
+ brief:'敵軍艦艇從台灣海峽逼近高雄港！快艇和防空艇正在接近海岸。你要在他們靠岸前全部擊沉，不能讓 5 艘以上靠岸。',
+ objs:['擊沉三批敵艦艇','不能讓 5 艘靠岸（目前 0/5）'],
+ tip:'防空艇（橘點）會對空射擊，優先處理。用火箭打快艇很有效。',
+ init(M){ M.w=0; M.leaks=0; M.maxLeak=5; say('海岸守備隊','發現敵艦艇從西方海面接近高雄港！'); },
+ tick(M,dt){ const left=enemiesLeft(u=>u.type==='boat'||u.type==='aaboat');
+  const wave=(n,aa)=>{ for(let i=0;i<n+aa;i++){ const z=51300+(i/(n+aa)-.5)*3200+(Math.random()-.5)*100, cx=twCoastAt(z,-26000,-9000), x0=cx-2300-Math.random()*300; const u=spawnUnit(i<aa?'aaboat':'boat','e',x0,z,{yaw:-Math.PI/2,path:[[cx-150,z],[cx+20,z]],tag:'boat'}); u.spd=(i<aa?10:14)*(.9+Math.random()*.2); } };
+  if(M.w===0&&M.t>5){ M.w=1; wave(4,1); }
+  if(M.w===1&&M.t>50&&left<=1){ M.w=2; wave(5,1); say('海岸守備隊','第二批艦艇出現！'); }
+  if(M.w===2&&M.t>110&&left<=1){ M.w=3; wave(6,2); say('海岸守備隊','最後一批，數量很多！'); }
+  for(const u of UNITS.values()) if(u.alive&&u.side==='e'&&(u.type==='boat'||u.type==='aaboat')&&Hq(u.pos.x,u.pos.z)>-1.5){ removeUnit(u); M.leaks++; say('海岸守備隊','有敵艦靠岸了！（'+M.leaks+'/'+M.maxLeak+'）'); sfx('bad'); }
+  const tot=[0,5,11,19][M.w]; M.obj=[['擊沉艦艇 '+(tot-left)+'/19',M.w===3&&left===0],['靠岸 '+M.leaks+'/'+M.maxLeak,false]];
+  if(M.leaks>=M.maxLeak) return 'lose:敵艦攻進高雄港了'; if(M.w===3&&left===0) return 'win'; } },
+{ id:'t3', name:'10. 花蓮山區搜救', place:'花蓮', tw:true, env:['day','cloudy'], start:{x:0,z:0,yaw:0,alt:80},
+ brief:'登山客在花蓮山區受困，黑鷹要從花蓮機場出發去救人。山區有敵軍防空砲，你負責先清路、再全程護送，救人後平安回到機場。',
+ objs:['護送黑鷹到山區救援點','保護黑鷹 20 秒（救人中）','護送黑鷹回花蓮機場'],
+ tip:'救援點在機場西邊的山谷。先飛過去清掉防空砲，黑鷹的標籤是藍色。',
+ init(M){ const a=TWAIR[3]; ME.pos.set(a.x+60,Hq(a.x,a.z)+80,a.z+250); const u=spawnUnit('uh60','f',a.x+40,a.z-120,{ground:true,yaw:0,spd:42}); M.uh=u.id; M.ph=0; u.rotorOn=true;
+  const C=TWRES; spawnUnit('aa','e',C.x-320,C.z+220,{}); spawnUnit('aa','e',C.x+300,C.z-260,{}); spawnUnit('apc','e',C.x-200,C.z-300,{});
+  say('黑鷹','這裡是黑鷹，花蓮機場準備起飛，阿帕契請在前面開路。'); },
+ tick(M,dt){ const u=UNITS.get(M.uh), C=TWRES, a=TWAIR[3]; if(!u||!u.alive) return 'lose:黑鷹被擊落了';
+  if(M.ph===0&&M.t>8){ M.ph=1; u.flyTo=[C.x,C.z,110,1]; say('黑鷹','黑鷹起飛，前往救援點。'); }
+  if(M.ph===1&&M.t>40&&!M.h1){ M.h1=1; spawnUnit('heli','e',C.x-1800,C.z-900,{alt:260,goal:[C.x,C.z]}); spawnUnit('heli','e',C.x-1900,C.z-600,{alt:280,goal:[C.x,C.z]}); say('指揮所','雷達發現 2 架敵方直升機從西邊接近！'); }
+  if(M.ph===1&&u.landed){ M.ph=2; M.t2=20; say('黑鷹','黑鷹落地，救護員下去抬人了，掩護我們！'); for(let i=0;i<3;i++) spawnUnit('apc','e',C.x+700+i*30,C.z+700+i*30,{path:[[C.x+400,C.z+450],[C.x+40,C.z+60]]}); }
+  if(M.ph===2){ M.t2-=dt; if(M.t2<=0){ M.ph=3; u.flyTo=[a.x+40,a.z-120,110,1]; say('黑鷹','人上機了！起飛返回花蓮機場！'); spawnUnit('heli','e',C.x-1600,C.z,{alt:260,goal:[a.x,a.z]}); } }
+  if(M.ph===3&&u.landed&&Math.hypot(u.pos.x-a.x,u.pos.z-a.z)<200) return 'win';
+  const hp=Math.round(u.hp/u.maxhp*100); M.marks=[[u.pos.x,u.pos.z,'黑鷹 '+hp+'%']]; if(M.ph<2) M.marks.push([C.x,C.z,'救援點']);
+  M.obj=[['護送到救援點',M.ph>=2],['保護救援 '+(M.ph===2?Math.ceil(M.t2)+' 秒':''),M.ph>=3],['護送回機場',false],['黑鷹機體 '+hp+'%',false]]; } },
+{ id:'t4', name:'11. 日月潭防空圍剿', place:'日月潭', tw:true, env:['day','clear'], start:{x:0,z:0,yaw:0,alt:450},
+ brief:'敵軍在日月潭周圍的山頭架設了 4 個防空飛彈陣地，威脅整個中部空域。你要深入山區，把飛彈車全部摧毀。聽到「飛彈來襲」就投熱焰彈！',
+ objs:['摧毀 4 輛防空飛彈車','聽到警告就投熱焰彈','山谷很窄，注意山壁'],
+ tip:'從日月潭東邊進入，利用山脊遮擋，用地獄火遠距離鎖定發射最安全。',
+ init(M){ const L=TWLAKE; ME.pos.set(L.x+3200,Math.max(Hq(L.x+3200,L.z),0)+450,L.z+400); ME.yaw=Math.PI/2; M.sites=[];
+  for(let i=0;i<4;i++){ const an=i*Math.PI/2+.5, x=L.x+Math.cos(an)*1150, z=L.z+Math.sin(an)*1150; M.sites.push([x,z]); spawnUnit('sam','e',x,z,{tag:'samsite',yaw:Math.random()*6}); spawnUnit('aa','e',x+50,z+40,{yaw:Math.random()*6}); }
+  say('指揮所','敵軍防空飛彈陣地已經開機，小心山谷裡的風和山壁。'); },
+ tick(M){ const left=[...UNITS.values()].filter(u=>u.alive&&u.type==='sam'); M.marks=left.map(u=>[u.pos.x,u.pos.z,'飛彈陣地']);
+  M.obj=[['防空飛彈車 '+(4-left.length)+'/4',left.length===0],['熱焰彈剩 '+Math.floor(ME.ammo.fl),false]]; if(left.length===0) return 'win'; } }
+);
+/* ---------- 日常「全島出差」 ---------- */
+DLYMS.dailyTrip={id:'dailyTrip',name:'全島出差',place:'龍潭基地',daily:true,tw:true,env:['day','clear'],start:DM1.start,ground:true,brief:'',objs:[],tip:'',stars:null,init(M){ M.ph=0; },
+ tick(M,dt){ regenTick(M,dt); const c=TWCITY.find(x=>x.n===DLY.trip)||TWCITY[0];
+  if(M.ph===0){ M.marks=[[c.x,c.z,c.n]]; if(Math.hypot(ME.pos.x-c.x,ME.pos.z-c.z)<c.r*.8&&ME.pos.y-Math.max(Hq(c.x,c.z),0)<900){ M.ph=1; DSAVE.st.trips=(DSAVE.st.trips||0)+1; saveDaily(); say('指揮所','抵達'+c.n+'。'+(TWSTORY[c.n]||'')+'送完東西，回基地吧。'); unlockAch('trip'); } }
+  else M.marks=[[PL.base.x,PL.base.z,'基地']];
+  M.obj=[['飛到'+c.n,M.ph>=1],['回龍潭基地降落',false]]; if(M.ph===1&&ME.landed&&inBasePad(ME.pos)&&Math.hypot(ME.pos.x-PL.base.x,ME.pos.z-PL.base.z)<400) return 'win'; } };
 
 /* ---------------- 連線（房間代碼） ---------------- */
 const NET={on:false,host:false,code:'',myId:'H',conns:new Map(),hc:null,peer:null,bc:null,n:0,ver:1,tS:0,tP:0};
