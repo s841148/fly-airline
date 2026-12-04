@@ -2512,6 +2512,12 @@ function twAddRoad(pts,w,spd,draw){
 function twBuildRoads(){
  // 舊地圖道路（只給車子用，不重畫）
  for(const k in ROADS){ const R=ROADS[k]; twAddRoad(R.pts,R.w,R.w>=16?22:14,false); }
+ // 基地內部道路（勤務車、卡車）
+ { const bx=PL.base.x, bz=PL.base.z;
+  twAddRoad([[RW.x0+40,-838],[RW.x1-40,-838]],8,6,false);
+  twAddRoad([[bx-170,bz+20],[bx+170,bz+20],[bx+170,-838],[bx-170,-838],[bx-170,bz+20]],8,5,false);
+  twAddRoad([[bx,bz+20],[bx,-838]],8,5,false);
+  twAddRoad([[RW.x0+20,-1000],[RW.x1-20,-1000]],8,6,false); }
  const P=(lon,lat)=>[LX(lon),LZ(lat)];
  const n1n=ROADS.n1.pts[0], n1s=ROADS.n1.pts[ROADS.n1.pts.length-1];
  const cz=n=>TWCITY.find(c=>c.n===n);
@@ -2595,7 +2601,7 @@ const TWCAR={n:SET.q?90:44,list:[],body:null,cab:null};
 const TWPED={n:SET.q?60:26,list:[],body:null,head:null};
 function twBuildActors(){
  const bg=new T.BoxGeometry(2,.9,4.5); bg.translate(0,.75,0); const cg=new T.BoxGeometry(1.7,.7,2.3); cg.translate(0,1.4,-.2);
- const bm=new T.InstancedMesh(bg,new T.MeshLambertMaterial({color:0xffffff}),TWCAR.n), cm=new T.InstancedMesh(cg,new T.MeshLambertMaterial({color:0x2a3138}),TWCAR.n);
+ const bm=new T.InstancedMesh(bg,new T.MeshLambertMaterial({color:0xffffff,emissive:0x2a2a2a}),TWCAR.n), cm=new T.InstancedMesh(cg,new T.MeshLambertMaterial({color:0x2a3138}),TWCAR.n);
  const pal=[0xe8e8e8,0xc0392b,0x2c3e50,0x1f77b4,0xf1c40f,0x7f8c8d,0xe67e22,0x27ae60,0x111111];
  const col=new T.Color();
  for(let i=0;i<TWCAR.n;i++){ TWCAR.list.push({on:0,r:0,s:0,dir:1,off:0,spd:10,x:0,z:0,a:0}); bm.setColorAt(i,col.setHex(pal[(Math.random()*pal.length)|0])); }
@@ -2612,7 +2618,7 @@ const _tq=new T.Quaternion(), _tv=new T.Vector3(), _ts=new T.Vector3(1.35,1.35,1
 function twCarPos(c){ const R=TWNET[c.r], i=c.seg, a=R.pts[i], b=R.pts[i+1], l=Math.hypot(b[0]-a[0],b[1]-a[1])||1, t=c.s/l, dx=(b[0]-a[0])/l, dz=(b[1]-a[1])/l; const side=c.dir>0?1:-1;
  c.x=a[0]+(b[0]-a[0])*t-dz*c.off*side*c.dir; c.z=a[1]+(b[1]-a[1])*t+dx*c.off*side*c.dir; c.a=Math.atan2(dx*c.dir,dz*c.dir); c.l=l; }
 function twSpawnCar(c,cam){
- for(let k=0;k<14;k++){ const ang=Math.random()*6.283, d=150+Math.random()*2200, x=cam.x+Math.cos(ang)*d, z=cam.z+Math.sin(ang)*d, L=TWGRID.get(Math.floor(x/400)*100003+Math.floor(z/400)); if(!L) continue;
+ for(let k=0;k<14;k++){ const ang=Math.random()*6.283, d=Math.random()<.5?60+Math.random()*540:150+Math.random()*2200, x=cam.x+Math.cos(ang)*d, z=cam.z+Math.sin(ang)*d, L=TWGRID.get(Math.floor(x/400)*100003+Math.floor(z/400)); if(!L) continue;
   const e=L[(Math.random()*L.length)|0], R=TWNET[e[0]]; c.r=e[0]; c.seg=e[1]; const a=R.pts[c.seg], b=R.pts[c.seg+1]; c.s=Math.random()*(Math.hypot(b[0]-a[0],b[1]-a[1])); c.dir=Math.random()<.5?1:-1; c.spd=R.spd*(.8+Math.random()*.4); c.off=R.w*.25; c.on=1; twCarPos(c); return; }
  c.on=0; }
 function twTick(dt){
