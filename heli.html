@@ -27,6 +27,7 @@ button{font-family:inherit;cursor:pointer}
 #wAct{pointer-events:auto;position:absolute;right:4vw;bottom:9vh;padding:16px 22px;font-size:20px;border-radius:14px;border:2px solid #ffd75e;background:rgba(40,60,30,.88);color:#fff;font-weight:bold;max-width:60vw}
 #wToast{position:absolute;left:50%;top:14%;transform:translateX(-50%);text-align:center;width:min(90vw,520px)}
 .wt{background:rgba(10,20,16,.84);border:1px solid #5d7f4c;border-radius:10px;padding:7px 14px;margin:5px auto;display:table;font-size:15px}.wt.good{border-color:#6ccf5a}.wt.gold{border-color:#ffd75e}
+#wView{pointer-events:auto;position:absolute;right:10px;top:62px;width:44px;height:44px;border-radius:10px;border:1px solid #5d7f4c;background:rgba(14,28,22,.7);color:#fff;font-size:20px}
 #wQuit{pointer-events:auto;position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:10px;border:1px solid #5d7f4c;background:rgba(14,28,22,.7);color:#fff;font-size:20px}
 #dlg{position:fixed;left:0;right:0;bottom:0;z-index:32;display:flex;justify-content:center;padding:10px}
 #dlgBox{display:flex;gap:14px;background:rgba(10,22,16,.95);border:2px solid #5d7f4c;border-radius:16px;padding:14px 18px;width:min(820px,98vw);box-shadow:0 8px 30px rgba(0,0,0,.6);max-height:78vh;overflow:auto}
@@ -213,7 +214,7 @@ body.touch .toast{font-size:13px}
  <button class="btn gray" id="mBack">← 返回</button>
 </div></div>
 
-<div class="scr hidden" id="acSel"><div class="box" style="width:min(640px,96vw)"><h2>🛩️ 選擇機型</h2><div id="acList"></div><button class="btn gray" id="acBack">← 返回</button></div></div>
+<div class="scr hidden" id="acSel"><div class="box" style="width:min(640px,96vw);max-height:92vh;overflow:auto"><h2>🛩️ 選擇機型</h2><div id="acList"></div><button class="btn gray" id="acBack">← 返回</button></div></div>
 <div class="scr hidden" id="achWall"><div class="box" style="width:min(640px,96vw);max-height:92vh;overflow:auto"><h2>🏆 成就與存檔</h2><div id="achCount" class="tip"></div><div id="achList"></div>
  <h3 style="margin:12px 0 4px">💾 存檔代碼（換手機或電腦時用）</h3><textarea id="saveBox" rows="3" style="width:100%;padding:8px;border-radius:8px;border:1px solid #5d7f4c;background:#10190f;color:#fff" placeholder="按「產生」會出現代碼；要讀取請貼上代碼再按「讀取」"></textarea>
  <div id="saveMsg" class="tip" style="min-height:1.4em"></div><button class="btn" id="saveOut">📤 產生並複製</button><button class="btn" id="saveIn">📥 讀取</button><button class="btn gray" id="achBack">← 返回</button></div></div>
@@ -228,7 +229,7 @@ body.touch .toast{font-size:13px}
  <button class="btn gold" id="fGo">🚁 出發</button><button class="btn gray" id="fBack">← 返回</button>
 </div></div>
 <div id="walkUI" class="hidden"><div id="wTop"><div id="wClock">06:30</div><div id="wStam"><div id="wStamF"></div></div><div id="wStamT"></div><div id="wObj"></div></div>
- <div id="wArrow">➤</div><div id="wArrowD"></div><button id="wAct" class="hidden">互動</button><button id="wQuit">⏸</button><div id="wToast"></div>
+ <div id="wArrow">➤</div><div id="wArrowD"></div><button id="wAct" class="hidden">互動</button><button id="wQuit">⏸</button><button id="wView">🎥</button><div id="wToast"></div>
  <div id="wJoy" style="display:none;left:3vw;bottom:5vh"><div id="wJoyK"></div></div></div>
 <div id="dlg" class="hidden"><div id="dlgBox"><div id="dlgFace">🙂</div><div id="dlgMain"><div id="dlgWho"></div><div id="dlgTxt"></div><div id="dlgCh"></div></div></div></div>
 <div id="fade" class="hidden"><div id="fadeTxt"></div></div>
@@ -1016,10 +1017,10 @@ const ME={id:'H',name:PROG.name||'麥麥1號',pos:V3(),vel:V3(),yaw:0,pitch:0,ro
 const REM=new Map(); // 其他玩家
 function playerById(id){ if(id===ME.id) return ME; return REM.get(id)||null; }
 function allPlayers(){ return [ME,...REM.values()]; }
-function makeMeModel(){ if(ME.model) scene.remove(ME.model); ME.model=ACT==='jet'?makeJet(ACS.jet.col):ACT==='scout'?makeScout(ACS.scout.col):makeApache(0x3d4543); shadowize(ME.model); scene.add(ME.model); }
+function makeMeModel(){ if(ME.model) scene.remove(ME.model); ME.model=ACT==='scout'?makeScout(ACS.scout.col):ACS[ACT].mk?ACS[ACT].mk():makeApache(0x3d4543); shadowize(ME.model); scene.add(ME.model); }
 function resetMe(sp,air){
  ME.pos.set(sp.x,0,sp.z); ME.pos.y=groundY(sp.x,sp.z)+(air?sp.alt||120:1.55); ME.vel.set(0,0,0); ME.yaw=sp.yaw||0; ME.pitch=ME.roll=0; ME.hp=100; ME.dead=false;
- ME.cap=acCap(); ME.ammo=Object.assign({},ME.cap); ME.spd=(air&&ACT==='jet')?95:0; ME.thr=.55; ME.rotor=(air||ACT==='jet')?1:0; ME.landed=!air; ME.lockT=0; ME.lockId=0; ME.flareT=-99; ME.model.visible=true; ME.dmgTaken=0;
+ ME.cap=acCap(); ME.ammo=Object.assign({},ME.cap); ME.spd=(air&&isJet())?ACS[ACT].vmin*2:0; ME.thr=.55; ME.rotor=(air||isJet())?1:0; ME.landed=!air; ME.lockT=0; ME.lockId=0; ME.flareT=-99; ME.model.visible=true; ME.dmgTaken=0;
 }
 function damageMe(v,src){ if(ME.dead||MS&&MS.over) return; v*=DIFF()*(DLY.take||1)*(ACS[ACT].dmg||1); ME.hp-=v; ME.dmgTaken+=v; const f=$('dmgFlash'); f.style.opacity=clamp(v/25,.25,.8); setTimeout(()=>f.style.opacity=0,120);
  sfx('hit',.8); if(ME.hp<=0) crashMe(src||'被擊落'); }
@@ -1148,7 +1149,7 @@ const now=()=>performance.now()/1000;
 function inBasePad(p){ for(const q of BASE_PADS) if(Math.hypot(p.x-q[0],p.z-q[1])<14) return true; return Math.hypot(p.x-PL.base.x,p.z-PL.base.z)<190; }
 
 /* ---------- 噴射機飛行 ---------- */
-function jetStep(dt,fwd,turn,lift){ const A=ACS.jet; const fx=-Math.sin(ME.yaw), fz=-Math.cos(ME.yaw);
+function jetStep(dt,fwd,turn,lift){ const A=ACS[ACT]; const fx=-Math.sin(ME.yaw), fz=-Math.cos(ME.yaw);
  if(ME.landed){ ME.spd=clamp(ME.spd+(fwd>0?30:fwd<0?-60:-14)*dt,0,A.vmax); ME.pitch=lerp(ME.pitch,0,clamp(dt*4,0,1)); ME.roll=lerp(ME.roll,0,clamp(dt*4,0,1));
   ME.yaw-=turn*.7*dt*clamp(ME.spd/18,0,1); ME.thr=.5;
   if(ME.spd>A.vlift&&lift>0){ ME.landed=false; ME.pos.y+=.4; ME.pitch=.16; sfx('good',.4); }
@@ -1156,14 +1157,14 @@ function jetStep(dt,fwd,turn,lift){ const A=ACS.jet; const fx=-Math.sin(ME.yaw),
  ME.thr=clamp(ME.thr+fwd*.5*dt,0,1);
  let tgt=A.vmin+ME.thr*(A.vmax-A.vmin)-ME.pitch*45; tgt=clamp(tgt,A.vmin,A.vmax+30);
  ME.spd+=(tgt-ME.spd)*clamp(dt*.9,0,1); ME.spd=Math.max(ME.spd,A.vmin);
- ME.pitch+=lift*.75*dt; if(!lift) ME.pitch*=1-clamp(dt*.7,0,1); ME.pitch=clamp(ME.pitch,-.9,.7);
- if(ME.pos.y>1250&&ME.pitch>0) ME.pitch*=1-clamp(dt*3,0,1);
+ ME.pitch+=lift*(A.pr||.75)*dt; if(!lift) ME.pitch*=1-clamp(dt*.7,0,1); ME.pitch=clamp(ME.pitch,-.9,.7);
+ if(ME.pos.y>(A.ceil||1250)&&ME.pitch>0) ME.pitch*=1-clamp(dt*3,0,1);
  let tn=turn; const ax=Math.abs(ME.pos.x), az=Math.abs(ME.pos.z);
  if(Math.max(ax,az)>AREA+80){ const want=Math.atan2(ME.pos.x,ME.pos.z), d=wrapA(want-ME.yaw); tn=clamp(-d*2,-1,1); }
  ME.yaw-=tn*A.turn*(.55+.45*ME.spd/A.vmax)*dt;
  ME.roll=lerp(ME.roll,-tn*.95,clamp(dt*3,0,1));
  const cp=Math.cos(ME.pitch); ME.vel.set(-Math.sin(ME.yaw)*cp*ME.spd,Math.sin(ME.pitch)*ME.spd,-Math.cos(ME.yaw)*cp*ME.spd); }
-function jetGround(dt,lift,fl2,gy2,bt2,water){ const A=ACS.jet; const low=ME.pos.y-1.55<fl2+.06;
+function jetGround(dt,lift,fl2,gy2,bt2,water){ const A=ACS[ACT]; const low=ME.pos.y-1.55<fl2+.06;
  if(ME.landed){ ME.pos.y=fl2+1.55; if(water){ crashMe('掉進海裡了'); return true; } if(!inBasePad(ME.pos)&&ME.spd>8&&bt2>gy2+2){ crashMe('撞到建築了'); return true; } return false; }
  if(!low) return false;
  const vs=-ME.vel.y, onPad=inBasePad(ME.pos);
@@ -1190,7 +1191,7 @@ function updMe(dt){
  ME.vel.x+=(fx*fwd*acc+rx*str*sacc)*dt; ME.vel.z+=(fz*fwd*acc+rz*str*sacc)*dt;
  const drag=(fwd===0&&str===0)?.9:.2; ME.vel.x-=ME.vel.x*drag*dt; ME.vel.z-=ME.vel.z*drag*dt;
  if(A.vmax){ const h=Math.hypot(ME.vel.x,ME.vel.z); if(h>A.vmax){ ME.vel.x*=A.vmax/h; ME.vel.z*=A.vmax/h; } }
- let vyT=lift*A.climb; if(ME.pos.y>1250&&vyT>0) vyT=0;
+ let vyT=lift*A.climb; if(ME.pos.y>(A.ceil||1250)&&vyT>0) vyT=0;
  if(ME.rotor<1) vyT=-2;
  ME.vel.y+=(vyT-ME.vel.y)*clamp(dt*2.2,0,1);
  ME.yaw-=turn*(A.turn-Math.min(.5*A.turn/1.35,Math.hypot(ME.vel.x,ME.vel.z)/160))*dt;
@@ -1499,14 +1500,14 @@ function updCam(dt){
  if(NL.intensity>0&&!ME.dead){ const fw=V3(-Math.sin(ME.yaw),0,-Math.cos(ME.yaw)); NL.position.set(ME.pos.x+fw.x*5,ME.pos.y-1,ME.pos.z+fw.z*5); NL.target.position.set(ME.pos.x+fw.x*140,ME.pos.y-50-ME.pitch*80,ME.pos.z+fw.z*140); NL.target.updateMatrixWorld(); }
  const p=ME.pos; const fwd=V3(-Math.sin(ME.yaw),0,-Math.cos(ME.yaw));
  let want, look;
- if(CAM.mode===1){ want=ME.model.localToWorld(V3(0,.55,-4.6)); look=want.clone().add(noseDir().multiplyScalar(100)); look.y-=8;
-  camera.position.copy(want); camera.lookAt(look); CAM.pos.copy(want); return; }
- const dist=(CAM.mode===2?55:24)*(ACT==='jet'?1.25:1), h=CAM.mode===2?18:7.5;
+ if(!ME.dead) ME.model.visible=CAM.mode!==1;
+ if(CAM.mode===1&&!ME.dead){ ME.model.updateMatrixWorld(true); const fp=FPPOS[ACT]||[0,.6,-2]; want=ME.model.localToWorld(V3(fp[0],fp[1],fp[2])); camera.position.copy(want); camera.quaternion.copy(ME.model.quaternion); CAM.pos.copy(want); CAM.init=false; return; }
+ const dist=(CAM.mode===2?55:24)*(isJet()?1.25:1), h=CAM.mode===2?18:7.5;
  want=p.clone().addScaledVector(fwd,-dist); want.y+=h;
  look=p.clone().addScaledVector(fwd,25); look.y+=1;
  if(ME.dead){ want=p.clone().add(V3(40,30,40)); look=p.clone(); }
  if(!CAM.init){ CAM.pos.copy(want); CAM.look.copy(look); CAM.init=true; }
- { const jk=ACT==='jet'?2.6:1; CAM.pos.lerp(want,clamp(dt*4*jk,0,1)); CAM.look.lerp(look,clamp(dt*6*jk,0,1)); }
+ { const jk=isJet()?2.6:1; CAM.pos.lerp(want,clamp(dt*4*jk,0,1)); CAM.look.lerp(look,clamp(dt*6*jk,0,1)); }
  const gy=Math.max(Hq(CAM.pos.x,CAM.pos.z),0,bldTop(CAM.pos.x,CAM.pos.z)); if(CAM.pos.y<gy+3) CAM.pos.y=gy+3;
  camera.position.copy(CAM.pos); camera.lookAt(CAM.look);
  if(CAM.shake>0){ CAM.shake-=dt; camera.position.x+=(Math.random()-.5)*CAM.shake; camera.position.y+=(Math.random()-.5)*CAM.shake; }
@@ -1924,7 +1925,7 @@ function buildCamp(){
  [0x3f6f9a,0x9a5a3f,0xa27a2a].forEach((c,i)=>{ const n={g:makePerson({suit:c,skin:[0xe3b48e,0xf0c8a8,0xd2a07a][i],hat:[0x2e3e55,0x5a2e20,0x6a4e18][i]}),r:0}; NPC.c.push(n); CAMP.add(n.g); });
  shadowize(CAMP);
 }
-const PW={pos:V3(),yaw:0,cam:0,model:null,ph:0,mv:0};
+const PW={pos:V3(),yaw:0,cam:0,model:null,ph:0,mv:0,pit:0,view:(()=>{ try{ return +(localStorage.getItem('mmheli-wview')||0)%3; }catch(e){ return 0; } })()};
 const IA=[];
 function groundAt(x,z){ return Hq(x,z); }
 function blockedAt(x,z){ for(const b of CAMPC){ if(x>b[0]-.5&&x<b[2]+.5&&z>b[1]-.5&&z<b[3]+.5) return true; }
@@ -2107,10 +2108,10 @@ let NEAR=null; const WJ={x:0,y:0}; let camDrag=null;
  joy.addEventListener('touchmove',e=>{ for(const t of e.changedTouches) if(t.identifier===jid) jm(t); e.preventDefault(); },{passive:false});
  const je=e=>{ for(const t of e.changedTouches) if(t.identifier===jid){ jid=null; knob.style.transform=''; WJ.x=WJ.y=0; } }; joy.addEventListener('touchend',je); joy.addEventListener('touchcancel',je);
  const act=$('wAct'); act.addEventListener('touchstart',e=>{ audioInit(); actNow(); e.preventDefault(); },{passive:false});
- canvas.addEventListener('touchstart',e=>{ if(mode!=='walk') return; const t=e.changedTouches[0]; if(t.clientX>innerWidth*.35) camDrag={id:t.identifier,x:t.clientX}; },{passive:true});
- canvas.addEventListener('touchmove',e=>{ if(mode!=='walk'||!camDrag) return; for(const t of e.changedTouches) if(t.identifier===camDrag.id){ PW.cam-=(t.clientX-camDrag.x)*.008; camDrag.x=t.clientX; } },{passive:true});
+ canvas.addEventListener('touchstart',e=>{ if(mode!=='walk') return; const t=e.changedTouches[0]; if(t.clientX>innerWidth*.35) camDrag={id:t.identifier,x:t.clientX,y:t.clientY}; },{passive:true});
+ canvas.addEventListener('touchmove',e=>{ if(mode!=='walk'||!camDrag) return; for(const t of e.changedTouches) if(t.identifier===camDrag.id){ PW.cam-=(t.clientX-camDrag.x)*.008; if(PW.view===2) PW.pit=clamp(PW.pit-(t.clientY-camDrag.y)*.005,-.9,.9); camDrag.x=t.clientX; camDrag.y=t.clientY; } },{passive:true});
  canvas.addEventListener('touchend',e=>{ for(const t of e.changedTouches) if(camDrag&&t.identifier===camDrag.id) camDrag=null; },{passive:true});
- canvas.addEventListener('mousedown',e=>{ if(mode==='walk'&&e.button===0) camDrag={id:'m',x:e.clientX}; }); addEventListener('mousemove',e=>{ if(mode==='walk'&&camDrag&&camDrag.id==='m'){ PW.cam-=(e.clientX-camDrag.x)*.006; camDrag.x=e.clientX; } }); addEventListener('mouseup',()=>{ if(camDrag&&camDrag.id==='m') camDrag=null; });
+ canvas.addEventListener('mousedown',e=>{ if(mode==='walk'&&e.button===0) camDrag={id:'m',x:e.clientX,y:e.clientY}; }); addEventListener('mousemove',e=>{ if(mode==='walk'&&camDrag&&camDrag.id==='m'){ PW.cam-=(e.clientX-camDrag.x)*.006; if(PW.view===2) PW.pit=clamp(PW.pit-(e.clientY-camDrag.y)*.004,-.9,.9); camDrag.x=e.clientX; camDrag.y=e.clientY; } }); addEventListener('mouseup',()=>{ if(camDrag&&camDrag.id==='m') camDrag=null; });
  addEventListener('keydown',e=>{ if(mode!=='walk'||e.target.tagName==='INPUT') return; if(e.code==='KeyE'||(e.code==='Space'&&!DLG_OPEN)){ actNow(); e.preventDefault(); } if(e.code==='Escape') $('wQuit').click(); }); })();
 function walkTick(dt){
  if(!CAMP) return;
@@ -2126,7 +2127,8 @@ function walkTick(dt){
   const dx=-s*iy+c*ix, dz=-c*iy-s*ix; const sp=(KEY.ShiftLeft||KEY.ShiftRight||L>1.25?7.2:4.6)*Math.min(1,L); const nx=PW.pos.x+dx*sp*dt, nz=PW.pos.z+dz*sp*dt;
   if(!blockedAt(nx,PW.pos.z)) PW.pos.x=nx; if(!blockedAt(PW.pos.x,nz)) PW.pos.z=nz;
   PW.pos.x=clamp(PW.pos.x,CX-210,CX+210); PW.pos.z=clamp(PW.pos.z,-760,-470);
-  const ty=Math.atan2(dx,dz); let d=ty-PW.yaw; while(d>Math.PI) d-=6.2832; while(d<-Math.PI) d+=6.2832; PW.yaw+=d*Math.min(1,dt*12); PW.ph+=dt*sp*1.8; moving=sp; }
+  const ty=Math.atan2(dx,dz); let d=ty-PW.yaw; while(d>Math.PI) d-=6.2832; while(d<-Math.PI) d+=6.2832; PW.yaw+=d*Math.min(1,dt*12); PW.ph+=dt*sp*1.8; moving=sp;
+  if(PW.view===1&&!camDrag&&iy>-.2){ let t=PW.yaw+Math.PI-PW.cam; while(t>Math.PI) t-=6.2832; while(t<-Math.PI) t+=6.2832; PW.cam+=t*Math.min(1,dt*2.4); } }
  PW.pos.y=Hq(PW.pos.x,PW.pos.z);
  { const m=PW.model, ud=m.userData, a=moving?Math.sin(PW.ph)*.7:0; m.position.copy(PW.pos); m.rotation.y=PW.yaw; ud.legs[0].rotation.x=a; ud.legs[1].rotation.x=-a; ud.arms[0].rotation.x=-a*.8; ud.arms[1].rotation.x=a*.8; ud.body.position.y=moving?Math.abs(Math.sin(PW.ph))*.05:0; }
  // NPC 面向玩家
@@ -2135,12 +2137,13 @@ function walkTick(dt){
  NEAR=null; let bd=1e9; for(const a of IA){ const d=Math.hypot(PW.pos.x-a.x,PW.pos.z-a.z); if(d<a.r&&d<bd){ bd=d; NEAR=a; } }
  const act=$('wAct'); if(NEAR&&!DLG_OPEN&&!DLY.lock){ act.classList.remove('hidden'); act.textContent=NEAR.label+(IS_TOUCH?'':'（E）'); } else act.classList.add('hidden');
  // 光柱與箭頭
- const goal=IA.find(a=>a.goal); if(goal){ BEACON.visible=true; BEACON.position.set(goal.x,Hq(goal.x,goal.z)+35,goal.z); BEACON.material.opacity=.2+Math.sin(performance.now()/300)*.07; const dx=goal.x-PW.pos.x, dz=goal.z-PW.pos.z, c=Math.cos(PW.cam), s=Math.sin(PW.cam); const fx=dx*(-s)+dz*(-c), rx=dx*c+dz*(-s); $('wArrow').style.display='block'; $('wArrow').style.transform='rotate('+Math.atan2(rx,fx)+'rad)'; $('wArrowD').textContent=Math.round(Math.hypot(dx,dz))+'m'; } else { BEACON.visible=false; $('wArrow').style.display='none'; }
+ const goal=IA.find(a=>a.goal); if(goal){ BEACON.visible=true; BEACON.position.set(goal.x,Hq(goal.x,goal.z)+35,goal.z); BEACON.material.opacity=.2+Math.sin(performance.now()/300)*.07; const dx=goal.x-PW.pos.x, dz=goal.z-PW.pos.z, c=Math.cos(PW.cam), s=Math.sin(PW.cam); const fx=dx*(-s)+dz*(-c), rx=dx*c+dz*(-s); $('wArrow').style.display='block'; $('wArrow').style.transform='rotate('+(Math.atan2(rx,fx)-Math.PI/2)+'rad)'; $('wArrowD').textContent=Math.round(Math.hypot(dx,dz))+'m'; } else { BEACON.visible=false; $('wArrow').style.display='none'; }
  // 機坪上的阿帕契
  poseModel(ME.model,ME.pos,ME.yaw,0,0,0,dt);
  // 相機
- { const D=6.8, ph=.34, cx=PW.pos.x+Math.sin(PW.cam)*Math.cos(ph)*D, cz=PW.pos.z+Math.cos(PW.cam)*Math.cos(ph)*D, cy=Math.max(Hq(cx,cz)+.8,PW.pos.y+1.7+Math.sin(ph)*D);
-  camera.position.set(cx,cy,cz); camera.lookAt(PW.pos.x,PW.pos.y+1.35,PW.pos.z); }
+ { const fp=PW.view===2; PW.model.visible=!fp; if(fp){ const ey=PW.pos.y+1.62, cp=Math.cos(PW.pit); camera.position.set(PW.pos.x,ey,PW.pos.z); camera.lookAt(PW.pos.x-Math.sin(PW.cam)*cp*10,ey+Math.sin(PW.pit)*10,PW.pos.z-Math.cos(PW.cam)*cp*10); } else {
+  const D=6.8, ph=.34, cx=PW.pos.x+Math.sin(PW.cam)*Math.cos(ph)*D, cz=PW.pos.z+Math.cos(PW.cam)*Math.cos(ph)*D, cy=Math.max(Hq(cx,cz)+.8,PW.pos.y+1.7+Math.sin(ph)*D);
+  camera.position.set(cx,cy,cz); camera.lookAt(PW.pos.x,PW.pos.y+1.35,PW.pos.z); } }
  updSun(PW.pos); skyDome.position.copy(camera.position); if(NL.intensity>0){ NL.position.set(PW.pos.x,PW.pos.y+3,PW.pos.z); NL.target.position.set(PW.pos.x-Math.sin(PW.cam)*20,PW.pos.y,PW.pos.z-Math.cos(PW.cam)*20); NL.target.updateMatrixWorld(); NL.intensity=Math.min(NL.intensity,.9); }
  updParts(dt); musState(dt); envTick(dt); updRain(dt); rotorAudio(0); }
 
@@ -2154,6 +2157,9 @@ $('bAch').onclick=()=>{ audioInit(); showAchWall(); };
 $('achBack').onclick=()=>{ $('achWall').classList.add('hidden'); $('title').classList.remove('hidden'); };
 $('saveOut').onclick=()=>{ const c=exportSave(); $('saveBox').value=c; try{ navigator.clipboard.writeText(c); $('saveMsg').textContent='✅ 存檔代碼已產生並複製，貼到另一台裝置的「讀取」即可'; }catch(e){ $('saveMsg').textContent='✅ 存檔代碼已產生，請手動複製文字框內容'; } };
 $('saveIn').onclick=()=>{ if(importSave($('saveBox').value)){ $('saveMsg').textContent='✅ 讀取成功！'; showAchWall(); $('saveMsg').textContent='✅ 讀取成功！'; } else $('saveMsg').textContent='❌ 代碼不正確，請重新貼上完整的代碼'; };
+
+const WVIEW=['🎥 自由視角（拖曳畫面轉）','🔒 鎖定視角（鏡頭自動跟在背後）','👁️ 第一人稱（拖曳畫面看）'];
+$('wView').onclick=()=>{ PW.view=(PW.view+1)%3; PW.pit=0; try{ localStorage.setItem('mmheli-wview',PW.view); }catch(e){} wmsg(WVIEW[PW.view]); };
 /* ================= 機型系統（阿帕契／小鳥／戰隼） ================= */
 const ACS={
  apache:{id:'apache',icon:'🚁',name:'AH-64E 阿帕契',kind:'重裝火力型',type:'rotor',
@@ -2167,7 +2173,20 @@ const ACS={
  jet:{id:'jet',icon:'✈️',name:'F-16V 戰隼',kind:'全能多用途型',type:'jet',
   desc:'噴射戰機：飛得又快又遠，不能懸停。W/S 調油門，A/D 轉彎，空白／Shift 拉升／俯衝。要回基地停機坪慢速降落（時速低於 250），起飛時一直按 W 加速再拉升。',
   cap:{gun:900,rkt:24,hf:6,fl:24},dmg:1.1,vmin:45,vmax:170,vlift:48,vland:72,turn:1.15,col:0x6b7480,
-  stat:{防護:3,火力:4,機動:4,速度:5}}};
+  stat:{防護:3,火力:4,機動:4,速度:5},mk:()=>makeJet(0x6b7480)},
+ dog:{id:'dog',icon:'✈️',name:'R-X 迅雷',kind:'高敏捷近戰型',type:'jet',
+  desc:'輕型戰機，轉彎和拉升最快，貼近纏鬥、低空穿梭的王者。機炮彈藥多，但裝甲薄（受傷 +35%），飛彈少。',
+  cap:{gun:1100,rkt:20,hf:4,fl:30},dmg:1.35,vmin:38,vmax:150,vlift:42,vland:62,turn:1.8,pr:1.05,col:0x4d6a86,
+  stat:{防護:2,火力:3,機動:5,速度:3},mk:()=>makeDog(0x4d6a86)},
+ intc:{id:'intc',icon:'✈️',name:'S-X 長空',kind:'高空高速攔截型',type:'jet',
+  desc:'三角翼攔截機，速度最快、飛得最高（升限 2400 公尺），空對地飛彈很多。轉彎慢、裝甲薄（受傷 +45%），降落要提早減速。',
+  cap:{gun:500,rkt:10,hf:12,fl:20},dmg:1.45,vmin:62,vmax:215,vlift:66,vland:84,turn:.8,pr:.6,ceil:2400,col:0xa8afb8,
+  stat:{防護:1,火力:4,機動:2,速度:5},mk:()=>makeInterceptor(0xa8afb8)},
+ recon:{id:'recon',icon:'🚁',name:'OH-X 夜梟',kind:'高速偵察型',type:'rotor',
+  desc:'流線型偵察直升機，旋翼機裡速度最快、加速最猛，熱焰彈特別多，擅長閃避。火力弱、裝甲薄（受傷 +50%）。',
+  cap:{gun:600,rkt:14,hf:6,fl:45},acc:34,sacc:24,vmax:150,climb:16,turn:1.7,dmg:1.5,col:0x30383f,
+  stat:{防護:1,火力:2,機動:4,速度:4},mk:()=>makeRecon(0x30383f)}};
+function isJet(){ return ACS[ACT].type==='jet'; }
 let ACSEL=(()=>{ try{ const v=localStorage.getItem('mmheli-ac'); return ACS[v]?v:'apache'; }catch(e){ return 'apache'; } })();
 let ACT='apache';
 const AC=()=>ACS[ACT];
@@ -2209,6 +2228,105 @@ function showAC(){ const L=$('acList'); L.innerHTML=''; Object.values(ACS).forEa
  $('title').classList.add('hidden'); $('acSel').classList.remove('hidden'); }
 $('bAC').onclick=()=>{ audioInit(); showAC(); };
 $('acBack').onclick=()=>{ $('acSel').classList.add('hidden'); $('title').classList.remove('hidden'); applyAC(ACSEL); };
+
+function makeDog(col){
+ const g=new T.Group(), P=mat(col,{metalness:.35,roughness:.4}), D=DARKM(0x23282c), G=mat(0xffc66a,{metalness:.6,roughness:.12,transparent:true,opacity:.7}), W=mat(0xcfd3d0,{metalness:.4,roughness:.4});
+ const body=new T.Group(); g.add(body);
+ ell(.75,.7,3.6,P,0,0,.5,body,20); ell(.42,.4,2.0,P,0,-.05,-3.2,body,14); ell(.44,.42,1.6,G,0,.52,-1.2,body,14); ell(.5,.4,1.0,D,0,-.55,-1.5,body,10);
+ cyl(.15,.15,.5,0x1a1a1a,0,0,-5.1,Math.PI/2,0,body,8);
+ for(const s of [-1,1]){ const w=box(3.6,.1,2.2,P,s*2.1,-.15,1.2,body); w.rotation.y=-s*.38; const t=box(2.0,.09,1.1,P,s*1.4,-.05,4.2,body); t.rotation.y=-s*.4;
+  const f=box(.1,1.6,1.6,P,s*.7,1.0,3.8,body); f.rotation.z=-s*.3; f.rotation.x=-.25; cyl(.08,.08,2.0,W,s*4.0,-.2,.7,Math.PI/2,0,body,8); }
+ cyl(.5,.4,.9,D,0,0,4.6,Math.PI/2,0,body,12);
+ const fl=new T.Mesh(new T.CylinderGeometry(.32,.08,1.4,10),new T.MeshBasicMaterial({color:0xff9a3a,transparent:true,opacity:.75})); fl.rotation.x=-Math.PI/2; fl.position.set(0,0,5.5); body.add(fl);
+ const gun=new T.Group(); gun.position.set(-.55,-.1,-2.2); body.add(gun); cyl(.05,.05,.9,0x1a1a1a,0,0,-.4,Math.PI/2,0,gun,8);
+ g.userData={body,gun,flame:fl}; g.scale.setScalar(.92); return g; }
+function makeInterceptor(col){
+ const g=new T.Group(), P=mat(col,{metalness:.4,roughness:.35}), D=DARKM(0x23282c), G=mat(0xffd27a,{metalness:.6,roughness:.12,transparent:true,opacity:.7}), W=mat(0xcfd3d0,{metalness:.4,roughness:.4}), R=mat(0xb23a2e,{metalness:.2,roughness:.5});
+ const body=new T.Group(); g.add(body);
+ ell(.8,.7,5.0,P,0,0,.8,body,22); ell(.4,.38,3.6,P,0,-.04,-4.6,body,16); cyl(.03,.03,2.0,W,0,-.04,-8.6,Math.PI/2,0,body,6); ell(.46,.42,1.9,G,0,.55,-1.7,body,14);
+ for(const s of [-1,1]){ ell(.4,.45,1.4,D,s*.95,-.15,-.6,body,12); const w=box(5.0,.1,5.2,P,s*2.9,-.2,2.4,body); w.rotation.y=-s*.62; box(.08,.5,2.0,R,s*5.6,-.15,3.4,body).rotation.y=-s*.05;
+  const f=box(.1,1.6,2.2,P,s*.8,1.0,4.6,body); f.rotation.z=-s*.28; f.rotation.x=-.3; cyl(.1,.1,2.4,W,s*3.7,-.5,1.3,Math.PI/2,0,body,8); cyl(.1,.1,2.4,W,s*2.4,-.5,1.6,Math.PI/2,0,body,8); }
+ cyl(.55,.45,1.1,D,-.0,0,6.4,Math.PI/2,0,body,12);
+ const fl=new T.Mesh(new T.CylinderGeometry(.4,.1,2.0,10),new T.MeshBasicMaterial({color:0xff8a3a,transparent:true,opacity:.75})); fl.rotation.x=-Math.PI/2; fl.position.set(0,0,7.5); body.add(fl);
+ const gun=new T.Group(); gun.position.set(0,-.55,-3.0); body.add(gun); cyl(.05,.05,.8,0x1a1a1a,0,0,-.4,Math.PI/2,0,gun,8);
+ g.userData={body,gun,flame:fl}; g.scale.setScalar(.9); return g; }
+function makeRecon(col){
+ const g=new T.Group(), P=mat(col,{metalness:.3,roughness:.45}), D=DARKM(0x14181b), G=mat(0xb8d2de,{metalness:.15,roughness:.1,transparent:true,opacity:.6});
+ const body=new T.Group(); g.add(body);
+ ell(.85,.75,2.3,P,0,0,-.2,body,22); ell(.7,.55,1.5,G,0,.15,-1.7,body,16); ell(.55,.5,1.8,P,0,-.05,1.8,body,14);
+ cyl(.2,.07,4.8,P,0,.15,4.4,Math.PI/2,0,body,10); box(.07,1.3,1.0,P,0,.85,6.3,body); box(1.8,.07,.6,P,0,.3,6.0,body);
+ ell(.18,.18,.5,D,0,-.9,-2.3,body,10); cyl(.05,.05,.5,D,0,-.9,-2.9,Math.PI/2,0,body,6);
+ for(const s of [-1,1]){ cyl(.04,.04,3.4,D,s*.95,-.95,-.1,Math.PI/2,0,body,6); cyl(.035,.035,.8,D,s*.93,-.58,-.95,0,s*.2,body,6); cyl(.035,.035,.8,D,s*.93,-.58,.85,0,s*.2,body,6); box(.5,.08,1.2,P,s*.85,-.05,.4,body); cyl(.1,.1,.9,D,s*1.3,-.1,.4,Math.PI/2,0,body,8); }
+ cyl(.1,.12,.7,D,0,.95,.2,0,0,body,8);
+ const rotor=new T.Group(); rotor.position.set(0,1.38,.2); body.add(rotor);
+ for(let i=0;i<3;i++){ const b=box(9.0,.04,.26,D,0,0,0,rotor); b.rotation.y=i*Math.PI/3; } cyl(.2,.2,.14,0x222222,0,0,0,0,0,rotor,10);
+ const tail=new T.Group(); tail.position.set(.2,.7,6.65); body.add(tail); box(.05,1.1,.12,D,0,0,0,tail); box(.05,.12,1.1,D,0,0,0,tail);
+ const gun=new T.Group(); gun.position.set(0,-.82,-2.0); body.add(gun); ell(.17,.15,.3,D,0,0,0,gun,10); cyl(.04,.04,.9,0x1a1a1a,0,0,-.55,Math.PI/2,0,gun,8);
+ const disc=new T.Mesh(new T.CircleGeometry(4.5,24),new T.MeshBasicMaterial({color:0x111111,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide})); disc.rotation.x=-Math.PI/2; disc.position.copy(rotor.position); body.add(disc);
+ g.userData={body,rotor,tail,gun,disc}; return g; }
+
+/* ================= 第一人稱座艙（疊在畫面上的 3D 座艙＋即時儀表） ================= */
+const FPPOS={apache:[0,.62,-2.7],scout:[0,.45,-1.0],jet:[0,.72,-1.9],dog:[0,.56,-1.3],intc:[0,.62,-2.2],recon:[0,.5,-1.2]};
+const COCK={scene:new T.Scene(),cam:new T.PerspectiveCamera(60,1,.03,40),root:null,id:'',m1:null,m2:null,tm:0,stick:null,lever:null,warn:null,t:0};
+COCK.amb=new T.AmbientLight(0xffffff,.7); COCK.sun=new T.DirectionalLight(0xffffff,.8); COCK.sun.position.set(.4,1,.6); COCK.scene.add(COCK.amb,COCK.sun,COCK.cam);
+function mfdMake(){ const c=document.createElement('canvas'); c.width=c.height=256; const t=new T.CanvasTexture(c); return {c,x:c.getContext('2d'),t}; }
+function cbox(w,h,d,col,x,y,z,rx,ry,rz,par){ const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshLambertMaterial({color:col})); m.position.set(x,y,z); m.rotation.set(rx||0,ry||0,rz||0); par.add(m); return m; }
+function buildCockpit(id){ const C=COCK; if(C.root) C.scene.remove(C.root); const A=ACS[id], jet=A.type==='jet', r=new T.Group(); C.root=r; C.id=id; C.scene.add(r);
+ const DK=0x181c1f, PN=0x2a3034, TR=0x0d0f10, fr=0x121416, accent=({apache:0x6a7a44,scout:0x8a6a2a,jet:0x3a6aa0,dog:0x2a7a9a,intc:0xa03a2a,recon:0x7a3a8a})[id]||0x6a7a44;
+ // 儀表板：遮光罩＋前面板
+ cbox(1.9,.03,.14,TR,0,-.125,-1.1,.1,0,0,r); cbox(1.9,.6,.04,PN,0,-.44,-.75,0,0,0,r); cbox(1.9,.012,.02,accent,0,-.14,-.745,0,0,0,r);
+ // 兩塊螢幕
+ C.m1=mfdMake(); C.m2=mfdMake();
+ [[C.m1,-.19],[C.m2,.19]].forEach(([m,x])=>{ cbox(.23,.23,.015,TR,x,-.222,-.735,-.1,0,0,r); const p=new T.Mesh(new T.PlaneGeometry(.2,.2),new T.MeshBasicMaterial({map:m.t})); p.position.set(x,-.221,-.726); p.rotation.x=-.12; r.add(p); });
+ // 小儀表與開關燈
+ for(const gx of [-.47,.47]){ const d=new T.Mesh(new T.CylinderGeometry(.052,.052,.012,18),new T.MeshLambertMaterial({color:0x0b0d0e})); d.rotation.x=Math.PI/2; d.position.set(gx,-.25,-.735); r.add(d); const n=new T.Mesh(new T.BoxGeometry(.004,.04,.002),new T.MeshBasicMaterial({color:0xffcc44})); n.position.set(gx,-.25,-.727); n.rotation.z=gx<0?.7:-.9; r.add(n); }
+ for(let i=0;i<8;i++){ cbox(.02,.01,.01,i%3?0x39d36a:0xffb02e,-.07+(i%4)*.045,-.37-(i>>2)*.03,-.728,0,0,0,r); }
+ // 操縱桿與油門／總距桿
+ const st=new T.Group(); st.position.set(0,-.62,-.58); r.add(st); C.stick=st; cbox(.022,.34,.022,0x0b0c0d,0,.17,0,0,0,0,st); cbox(.055,.07,.065,0x1c1c1c,0,.37,0,0,0,0,st); cbox(.012,.012,.02,0xd23a2a,.014,.4,-.02,0,0,0,st);
+ const lv=new T.Group(); lv.position.set(-.46,-.62,-.55); r.add(lv); C.lever=lv; cbox(.02,.02,.3,0x0b0c0d,0,.06,-.15,.0,0,0,lv); cbox(.035,.035,.09,0x1c1c1c,0,.07,-.31,0,0,0,lv);
+ // 警示燈
+ C.warn=new T.Mesh(new T.BoxGeometry(.06,.022,.008),new T.MeshBasicMaterial({color:0xff2a1a})); C.warn.position.set(0,-.13,-.74); C.warn.visible=false; r.add(C.warn);
+ // 座艙罩骨架（細、貼邊）
+ cbox(2.4,.05,.08,fr,0,.4,-.7,0,0,0,r);
+ for(const s of [-1,1]){ cbox(.03,.78,.03,fr,s*.78,.12,-.7,0,0,s*.05,r); cbox(.022,.022,.6,fr,s*.74,.3,-.78,0,0,0,r); }
+ if(jet){ // 抬頭顯示器
+  const gl=new T.Mesh(new T.PlaneGeometry(.2,.15),new T.MeshBasicMaterial({color:0x5dffc0,transparent:true,opacity:.035,depthWrite:false,side:T.DoubleSide})); gl.position.set(0,.05,-.74); r.add(gl);
+  for(const s of [-1,1]){ cbox(.006,.17,.006,0x0c0d0e,s*.1,-.06,-.73,0,0,0,r); cbox(.006,.15,.006,0x0c0d0e,s*.1,.05,-.74,0,0,0,r); }
+  cbox(.2,.006,.006,0x0c0d0e,0,.125,-.74,0,0,0,r); cbox(.22,.02,.05,DK,0,-.145,-.74,0,0,0,r);
+ } else { // 直升機擋風玻璃立柱
+  for(const s of [-1,1]) cbox(.02,.6,.02,fr,s*.38,.1,-.86,0,0,s*.04,r);
+  cbox(1.4,.02,.02,fr,0,.3,-.88,0,0,0,r); }
+ C.scene.updateMatrixWorld(true); }
+function mfdDraw(){ const C=COCK, A=ACS[ACT], x=C.m1.x, kmh=Math.round(Math.hypot(ME.vel.x,ME.vel.y,ME.vel.z)*3.6), agl=Math.round(ME.pos.y-Math.max(groundY(ME.pos.x,ME.pos.z),0));
+ // 姿態儀
+ x.fillStyle='#050805'; x.fillRect(0,0,256,256); x.save(); x.beginPath(); x.arc(128,132,96,0,6.2832); x.clip(); x.translate(128,132); x.rotate(ME.roll); x.translate(0,ME.pitch*210);
+ x.fillStyle='#2f78b8'; x.fillRect(-300,-600,600,600); x.fillStyle='#7a5530'; x.fillRect(-300,0,600,600); x.strokeStyle='#fff'; x.lineWidth=2; x.beginPath(); x.moveTo(-300,0); x.lineTo(300,0); x.stroke();
+ x.font='bold 12px sans-serif'; x.fillStyle='#fff'; x.textAlign='center'; for(let i=-4;i<=4;i++){ if(!i) continue; const y=-i*36.5, w=i%2?18:32; x.beginPath(); x.moveTo(-w,y); x.lineTo(w,y); x.stroke(); if(!(i%2)) x.fillText(String(Math.abs(i)*10),w+16,y+4); }
+ x.restore(); x.strokeStyle='#ffd75e'; x.lineWidth=3; x.beginPath(); x.moveTo(78,132); x.lineTo(112,132); x.lineTo(124,144); x.lineTo(128,132); x.lineTo(132,144); x.lineTo(144,132); x.lineTo(178,132); x.stroke();
+ x.strokeStyle='#9dff9d'; x.lineWidth=2; x.beginPath(); x.arc(128,132,96,0,6.2832); x.stroke();
+ x.fillStyle='#9dff9d'; x.font='bold 16px monospace'; x.textAlign='left'; x.fillText(String(kmh),6,24); x.fillText('km/h',6,42); x.textAlign='right'; x.fillText(String(agl)+'m',250,24); x.fillText('高度',250,42);
+ const hd=Math.round(((-ME.yaw*180/Math.PI)%360+360)%360); x.textAlign='center'; x.fillText(String(hd).padStart(3,'0')+'°',128,20);
+ const vy=ME.vel.y; x.fillStyle=vy<-6?'#ff7a6a':'#9dff9d'; x.textAlign='left'; x.fillText((vy>=0?'↑':'↓')+Math.abs(vy).toFixed(1),6,246); C.m1.t.needsUpdate=true;
+ // 武器與機況
+ const y=C.m2.x; y.fillStyle='#050805'; y.fillRect(0,0,256,256); y.fillStyle='#9dff9d'; y.font='bold 15px sans-serif'; y.textAlign='left'; y.fillText(A.name,8,22);
+ const wn=[['機砲',ME.ammo.gun],['火箭',ME.ammo.rkt],['飛彈',ME.ammo.hf],['熱焰',ME.ammo.fl]];
+ wn.forEach((w,i)=>{ const sel=i===ME.w||(i===3&&false); y.fillStyle=sel?'#ffd75e':'#9dff9d'; y.font=(sel?'bold ':'')+'17px sans-serif'; y.fillText((sel?'▶ ':'  ')+w[0],10,56+i*28); y.textAlign='right'; y.fillText(String(Math.floor(w[1])),246,56+i*28); y.textAlign='left'; });
+ y.fillStyle='#9dff9d'; y.font='13px sans-serif'; y.fillText('機體',8,176); y.strokeStyle='#9dff9d'; y.strokeRect(50,164,190,14); const hp=clamp(ME.hp/100,0,1); y.fillStyle=hp<.35?'#ff5a4a':hp<.65?'#ffd75e':'#6cdf6c'; y.fillRect(52,166,186*hp,10);
+ if(A.type==='jet'){ y.fillStyle='#9dff9d'; y.fillText('油門',8,202); y.strokeRect(50,190,190,14); y.fillStyle='#4fb0ff'; y.fillRect(52,192,186*(ME.thr||0),10); y.fillStyle=ME.landed?'#ffd75e':'#9dff9d'; y.fillText(ME.landed?'地面':'飛行中',8,230); }
+ else { y.fillStyle='#9dff9d'; y.fillText('旋翼',8,202); y.strokeRect(50,190,190,14); y.fillStyle='#4fb0ff'; y.fillRect(52,192,186*ME.rotor,10); y.fillStyle=ME.landed?'#ffd75e':'#9dff9d'; y.fillText(ME.landed?'地面':'飛行中',8,230); }
+ if(MWARN>0){ y.fillStyle=Math.floor(performance.now()/200)%2?'#ff3a2a':'#400'; y.font='bold 18px sans-serif'; y.textAlign='right'; y.fillText('飛彈來襲！',248,230); y.textAlign='left'; }
+ C.m2.t.needsUpdate=true; }
+function drawCockpit(dt){ const C=COCK; if(C.id!==ACT||!C.root) buildCockpit(ACT);
+ C.cam.aspect=camera.aspect; C.cam.fov=camera.fov; C.cam.updateProjectionMatrix();
+ const nt=CURENV.t==='night'; C.amb.intensity=nt?.3:CURENV.t==='dusk'?.5:.8; C.sun.intensity=nt?.12:CURENV.t==='dusk'?.45:.85;
+ C.t+=dt; C.tm-=dt; if(C.tm<=0){ C.tm=.1; mfdDraw(); }
+ const fwd=clamp((KEY.KeyW?1:0)-(KEY.KeyS?1:0)+TIN.fwd,-1,1), turn=clamp((KEY.KeyD||KEY.ArrowRight?1:0)-(KEY.KeyA||KEY.ArrowLeft?1:0)+TIN.turn,-1,1);
+ C.stick.rotation.x=lerp(C.stick.rotation.x,-fwd*.28,clamp(dt*8,0,1)); C.stick.rotation.z=lerp(C.stick.rotation.z,-turn*.28,clamp(dt*8,0,1));
+ C.lever.rotation.x=isJet()?lerp(C.lever.rotation.x,(ME.thr-.5)*.7,clamp(dt*6,0,1)):lerp(C.lever.rotation.x,((KEY.Space||TIN.up?1:0)-(KEY.ShiftLeft||TIN.dn?1:0))*.3,clamp(dt*6,0,1));
+ const sp=ME.vel?ME.vel.length():0, sh=(ME.landed?0:1)*(.0015+Math.min(sp,200)*.00002)*(1+(ME.rotor>.5&&!isJet()?.8:0));
+ C.root.position.set(Math.sin(C.t*13.1)*sh+(CAM.shake>0?(Math.random()-.5)*.01:0),Math.sin(C.t*17.3)*sh+(CAM.shake>0?(Math.random()-.5)*.01:0),0);
+ C.warn.visible=(MWARN>0||ME.hp<40)&&Math.floor(performance.now()/250)%2===0;
+ renderer.autoClear=false; renderer.clearDepth(); renderer.render(C.scene,C.cam); renderer.autoClear=true; }
 
 /* ---------------- 連線（房間代碼） ---------------- */
 const NET={on:false,host:false,code:'',myId:'H',conns:new Map(),hc:null,peer:null,bc:null,n:0,ver:1,tS:0,tP:0};
@@ -2379,6 +2497,7 @@ function loop(){
  updCam(dt); if(mode==='game') updHud(dt);
  rotorAudio(mode==='game'?1:.3); musState(dt); envTick(dt); updRain(dt);
  renderer.render(scene,camera);
+ if(mode==='game'&&CAM.mode===1&&!ME.dead) drawCockpit(dt);
 }
 let warnBeep=0;
 function stepGame(dt){
