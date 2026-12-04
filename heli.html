@@ -19,6 +19,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1410;font-family:"M
 #c{position:fixed;inset:0;display:block}
 .hidden{display:none!important}
 button{font-family:inherit;cursor:pointer}
+#walkUI{position:fixed;inset:0;z-index:6;pointer-events:none;color:#fff;font-weight:bold}
+#wTop{position:absolute;left:10px;top:10px;background:rgba(14,28,22,.72);border:1px solid #5d7f4c;border-radius:12px;padding:8px 12px;max-width:min(46vw,380px);text-shadow:0 1px 2px #000}
+#wClock{font-size:22px}#wStam{height:10px;background:rgba(0,0,0,.5);border-radius:6px;overflow:hidden;margin:4px 0}#wStamF{height:100%;width:80%}#wStamT{font-size:12px;opacity:.92}#wObj{font-size:14px;margin-top:4px;line-height:1.35}
+#wArrow{position:absolute;left:50%;top:70px;margin-left:-24px;width:48px;height:48px;font-size:34px;text-align:center;line-height:48px;color:#ffd75e;text-shadow:0 0 6px #000;display:none}
+#wArrowD{position:absolute;left:50%;top:118px;transform:translateX(-50%);font-size:13px;text-shadow:0 1px 3px #000}
+#wAct{pointer-events:auto;position:absolute;right:4vw;bottom:9vh;padding:16px 22px;font-size:20px;border-radius:14px;border:2px solid #ffd75e;background:rgba(40,60,30,.88);color:#fff;font-weight:bold;max-width:60vw}
+#wToast{position:absolute;left:50%;top:14%;transform:translateX(-50%);text-align:center;width:min(90vw,520px)}
+.wt{background:rgba(10,20,16,.84);border:1px solid #5d7f4c;border-radius:10px;padding:7px 14px;margin:5px auto;display:table;font-size:15px}.wt.good{border-color:#6ccf5a}.wt.gold{border-color:#ffd75e}
+#wQuit{pointer-events:auto;position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:10px;border:1px solid #5d7f4c;background:rgba(14,28,22,.7);color:#fff;font-size:20px}
+#dlg{position:fixed;left:0;right:0;bottom:0;z-index:32;display:flex;justify-content:center;padding:10px}
+#dlgBox{display:flex;gap:14px;background:rgba(10,22,16,.95);border:2px solid #5d7f4c;border-radius:16px;padding:14px 18px;width:min(820px,98vw);box-shadow:0 8px 30px rgba(0,0,0,.6);max-height:78vh;overflow:auto}
+#dlgFace{font-size:54px;line-height:1}#dlgMain{flex:1;min-width:0}#dlgWho{color:#ffd75e;font-weight:bold;font-size:17px;margin-bottom:4px}#dlgTxt{font-size:17px;line-height:1.55;margin-bottom:8px}#dlgCh .btn{margin:5px 0;padding:9px 14px;font-size:16px;text-align:left}
+#fade{position:fixed;inset:0;z-index:30;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .6s;color:#fff;font-size:26px;font-weight:bold;text-align:center;padding:20px}
+@media (max-height:500px){#dlgFace{font-size:36px}#dlgTxt{font-size:14px;margin-bottom:4px}#dlgWho{font-size:14px}#dlgCh .btn{padding:6px 10px;font-size:14px;margin:3px 0}#dlgBox{padding:8px 12px}#wTop{padding:5px 9px}#wClock{font-size:17px}#wObj{font-size:12px}#wAct{font-size:16px;padding:12px 16px}#fade{font-size:20px}#wArrow{top:56px}#wArrowD{top:104px}}
+
 .scr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:radial-gradient(ellipse at center,rgba(8,20,14,.55),rgba(4,10,8,.88))}
 .box{background:rgba(14,28,22,.94);border:2px solid #5d7f4c;border-radius:16px;padding:22px 26px;max-width:min(760px,94vw);max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .box h2{margin:0 0 10px;color:#ffd75e;font-size:26px}
@@ -90,8 +105,8 @@ button{font-family:inherit;cursor:pointer}
 #touch{position:fixed;inset:0;z-index:6;pointer-events:none}
 #touch .tb{pointer-events:auto;position:absolute;border-radius:50%;background:rgba(20,40,28,.45);border:2px solid rgba(160,230,160,.5);color:#fff;font-size:15px;font-weight:bold;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1}
 #touch .tb.on{background:rgba(255,215,94,.45)}
-#joy{pointer-events:auto;position:absolute;left:3vw;bottom:5vh;width:150px;height:150px;border-radius:50%;background:rgba(20,40,28,.35);border:2px solid rgba(160,230,160,.45)}
-#joyK{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(200,255,200,.45)}
+#joy,#wJoy{pointer-events:auto;position:absolute;left:3vw;bottom:5vh;width:150px;height:150px;border-radius:50%;background:rgba(20,40,28,.35);border:2px solid rgba(160,230,160,.45)}
+#joyK,#wJoyK{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(200,255,200,.45)}
 #tUp{right:31vw;bottom:calc(5vh + 84px);width:70px;height:70px}
 #tDn{right:31vw;bottom:5vh;width:70px;height:70px}
 #tFire{right:4vw;bottom:5vh;width:104px;height:104px;font-size:18px;background:rgba(170,40,30,.5)!important}
@@ -183,6 +198,7 @@ body.touch .toast{font-size:13px}
   <button class="btn gold" id="bMissions">🎯 任務模式</button>
   <button class="btn" id="bEndless">♾️ 無盡防衛戰</button>
   <button class="btn" id="bFree">🕊️ 自由模式</button>
+  <button class="btn" id="bDaily">🏠 日常生活（從宿舍開始過一天）</button>
   <button class="btn" id="bJoin">🔗 加入朋友的房間</button>
   <div class="row"><button class="btn gray" id="bHelp">🎮 操作說明</button><button class="btn gray" id="bSet">⚙️ 設定</button></div>
   <div class="copy">© 2026 麥麥的遊戲工廠 版權所有・<a href="#" id="bTerms">使用條款</a><br>地圖為桃園一帶的示意地形，非真實比例</div>
@@ -204,6 +220,17 @@ body.touch .toast{font-size:13px}
  <div class="set"><span>敵軍強度</span><select id="fLvl"><option value="0">輕鬆（只有卡車、裝甲車、戰車）</option><option value="1">普通（加防空砲車、敵機）</option><option value="2">困難（加防空飛彈、更多敵機）</option></select></div>
  <button class="btn gold" id="fGo">🚁 出發</button><button class="btn gray" id="fBack">← 返回</button>
 </div></div>
+<div id="walkUI" class="hidden"><div id="wTop"><div id="wClock">06:30</div><div id="wStam"><div id="wStamF"></div></div><div id="wStamT"></div><div id="wObj"></div></div>
+ <div id="wArrow">➤</div><div id="wArrowD"></div><button id="wAct" class="hidden">互動</button><button id="wQuit">⏸</button><div id="wToast"></div>
+ <div id="wJoy" style="display:none;left:3vw;bottom:5vh"><div id="wJoyK"></div></div></div>
+<div id="dlg" class="hidden"><div id="dlgBox"><div id="dlgFace">🙂</div><div id="dlgMain"><div id="dlgWho"></div><div id="dlgTxt"></div><div id="dlgCh"></div></div></div></div>
+<div id="fade" class="hidden"><div id="fadeTxt"></div></div>
+<div class="scr hidden" id="dailySet"><div class="box" style="width:min(520px,94vw)">
+ <h2>🏠 日常生活</h2>
+ <p class="tip" style="margin:0 0 6px">從宿舍起床、集合點名、吃早餐、上飛機、吃午餐、下午飛行、傍晚集合吃飯，再享受一小時自由時間，最後就寢。同袍的名字可以改成你的家人或朋友。</p>
+ <div id="dsNames"></div><div id="dsBond" class="tip" style="margin:8px 0"></div>
+ <button class="btn gold" id="dsGo">☀️ 開始新的一天</button><button class="btn gray" id="dsBack">← 返回</button></div></div>
+<div class="scr hidden" id="dayEnd" style="z-index:40"><div class="box" style="width:min(520px,94vw);text-align:center"><h2 id="deTitle"></h2><div id="deRank" style="font-size:64px;font-weight:bold;color:#ffd75e;line-height:1.1"></div><div id="deBody" style="text-align:left;line-height:1.7;margin:8px 0"></div><button class="btn gold" id="deAgain">☀️ 再過一天</button><button class="btn gray" id="deTitle2">🏠 回到標題</button></div></div>
 <div class="scr hidden" id="brief"><div class="box" style="width:min(620px,94vw)">
  <h2 id="bTitle"></h2><div id="bPlace" class="tip"></div>
  <p id="bText"></p>
@@ -987,7 +1014,7 @@ function resetMe(sp,air){
  ME.pos.set(sp.x,0,sp.z); ME.pos.y=groundY(sp.x,sp.z)+(air?sp.alt||120:1.55); ME.vel.set(0,0,0); ME.yaw=sp.yaw||0; ME.pitch=ME.roll=0; ME.hp=100; ME.dead=false;
  ME.ammo={gun:1200,rkt:38,hf:8,fl:30}; ME.rotor=air?1:0; ME.landed=!air; ME.lockT=0; ME.lockId=0; ME.flareT=-99; ME.model.visible=true; ME.dmgTaken=0;
 }
-function damageMe(v,src){ if(ME.dead||MS&&MS.over) return; v*=DIFF(); ME.hp-=v; ME.dmgTaken+=v; const f=$('dmgFlash'); f.style.opacity=clamp(v/25,.25,.8); setTimeout(()=>f.style.opacity=0,120);
+function damageMe(v,src){ if(ME.dead||MS&&MS.over) return; v*=DIFF()*(DLY.take||1); ME.hp-=v; ME.dmgTaken+=v; const f=$('dmgFlash'); f.style.opacity=clamp(v/25,.25,.8); setTimeout(()=>f.style.opacity=0,120);
  sfx('hit',.8); if(ME.hp<=0) crashMe(src||'被擊落'); }
 function crashMe(why){ if(ME.dead) return; ME.hp=0; ME.dead=true; ME.deaths++; ME.respawn=6; boom(ME.pos,2.5); ME.model.visible=false; ME.score=Math.max(0,ME.score-300);
  centerMsg('💥 '+why+'<br><span style="font-size:16px">6 秒後在龍潭基地重新出發</span>'); say('塔台',ME.name+' 墜毀！救援小組出動，備用機準備中。',true);
@@ -1679,7 +1706,7 @@ const FREE={ id:'free', name:'自由模式', place:'桃園', free:true, start:ST
   if(M.ecnt>0&&M.lvl>=1){ M.hs-=dt; if(M.hs<=0){ M.hs=M.lvl>=2?70:130; if(enemiesLeft(u=>u.type==='heli')<M.lvl){ spawnUnit('heli','e',-3100,(Math.random()-.5)*3000,{alt:220,goal:[ME.pos.x,ME.pos.z]}); say('指揮所','雷達發現敵軍直升機！'); } } }
   M.marks=[[PL.base.x,PL.base.z,'基地']];
   M.obj=[[M.ecnt?'擊毀敵軍：'+ME.kills+'（敵人會陸續出現）':'自由飛行',false],['按 Esc 可暫停、回標題',false],[envName(),false]]; } };
-function findMission(id){ return id==='endless'?ENDLESS:id==='free'?FREE:MISSIONS.find(m=>m.id===id); }
+function findMission(id){ return id==='endless'?ENDLESS:id==='free'?FREE:DLYMS[id]||MISSIONS.find(m=>m.id===id); }
 function setEnv(t,w){ if(CURENV.t===t&&CURENV.w===w) return; applyEnv(t,w); }
 
 /* ---------------- 任務流程 ---------------- */
@@ -1692,7 +1719,7 @@ function syncRings(rings,ri){ if(!rings){ if(RINGS.length) clearRings(); return;
  if(RINGS.length!==rings.length){ clearRings(); rings.forEach(r=>{ const m=new T.Mesh(new T.TorusGeometry(18,1.4,8,32),BMAT(0xffd75e,{transparent:true,opacity:.85})); m.position.set(r[0],groundY(r[0],r[1])+r[2],r[1]); scene.add(m); RINGS.push(m); }); }
  RINGS.forEach((m,i)=>{ m.visible=i>=ri; m.material=i===ri?(m._a||(m._a=BMAT(0xffd75e,{transparent:true,opacity:.9}))):(m._b||(m._b=BMAT(0x9fd3ff,{transparent:true,opacity:.35}))); m.lookAt(i<rings.length-1?V3(rings[i+1][0],m.position.y,rings[i+1][1]):camera.position); m.rotation.z+=.01; }); }
 function startMission(id){ WING.mode="free"; WING.tgt=0; { const b=$("tWing"); if(b) b.innerHTML="僚機<br>自由"; }
- const def=findMission(id); if(def.free) def.prep(); clearWorld(); setEnv(def.free?FREEC.time:'day',def.free?FREEC.weather:'clear'); COMBO.n=0; COMBO.t=0; centerMsg(null);
+ const def=findMission(id); if(def.free) def.prep(); clearWorld(); setEnv(...(def.env||(def.free?[FREEC.time,FREEC.weather]:['day','clear']))); COMBO.n=0; COMBO.t=0; centerMsg(null);
  MS={def,id,t:0,over:false,obj:[],marks:[],leaks:0,landed:0};
  ME.score=0; ME.kills=0; ME.deaths=0; for(const p of REM.values()){ p.score=0; p.kills=0; p.deaths=0; }
  resetMe(def.start,!def.ground); CAM.init=false;
@@ -1716,7 +1743,7 @@ function endMission(r){ MS.over=true; const win=r==='win', over=r==='over'; cons
  let stars=0; if(win){ stars=MS.def.stars?MS.def.stars(MS):(ME.deaths===0&&ME.dmgTaken<120?3:ME.deaths<=1?2:1); ME.score+=500+stars*300; }
  const res={win,over,why,stars,id:MS.def.id,t:Math.round(MS.t),wave:MS.wave||0,pl:allPlayers().map(p=>[p.name,p.score,p.kills,p.deaths])};
  if(isHostNet()) NET.bcast({t:'end',r:res});
- setTimeout(()=>showResult(res),win?2200:1500);
+ setTimeout(()=>{ if(MS&&MS.def.daily) dailyFlightEnd(res); else showResult(res); },win?2200:1500);
  musSting(win);
  if(win){ say('指揮所','任務完成！幹得好，阿帕契！'); sfx('good'); } else if(!over) { say('指揮所','任務失敗…'+why); sfx('bad'); }
 }
@@ -1740,8 +1767,8 @@ $('rNext').onclick=()=>{ const idx=MISSIONS.findIndex(x=>x.id===MS.def.id); show
 $('rRetry').onclick=()=>startMission(MS.def.id);
 $('rMenu').onclick=()=>showMissions();
 $('rTitleB').onclick=()=>{ if(isClient()){ netLeave(); location.reload(); } else showTitle(); };
-function showTitle(){ clearWorld(); setEnv('day','clear'); MS=null; mode='title'; ['missions','brief','pause','result','joinDlg','help','settings','freeSet'].forEach(i=>$(i).classList.add('hidden')); $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); $('title').classList.remove('hidden'); ME.model.visible=true; resetMe({x:BASE_PADS[1][0],z:BASE_PADS[1][1],yaw:Math.PI/2},false); ME.rotor=1; }
-function backToBase(){ if(MS){ clearWorld(); MS=null; } setEnv(CURENV.t,CURENV.w); ME.model.visible=true; resetMe({x:BASE_PADS[1][0],z:BASE_PADS[1][1],yaw:Math.PI/2},false); ME.rotor=1; $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); }
+function showTitle(){ dailyExit(); clearWorld(); setEnv('day','clear'); MS=null; mode='title'; ['missions','brief','pause','result','joinDlg','help','settings','freeSet'].forEach(i=>$(i).classList.add('hidden')); $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); $('title').classList.remove('hidden'); ME.model.visible=true; resetMe({x:BASE_PADS[1][0],z:BASE_PADS[1][1],yaw:Math.PI/2},false); ME.rotor=1; }
+function backToBase(){ dailyExit(); if(MS){ clearWorld(); MS=null; } setEnv(CURENV.t,CURENV.w); ME.model.visible=true; resetMe({x:BASE_PADS[1][0],z:BASE_PADS[1][1],yaw:Math.PI/2},false); ME.rotor=1; $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); }
 function showMissions(){ backToBase(); setEnv('day','clear'); ['title','brief','result'].forEach(i=>$(i).classList.add('hidden')); const L=$('mList'); L.innerHTML='';
  MISSIONS.forEach((m,i)=>{ const unlocked=i===0||PROG.stars[MISSIONS[i-1].id]||PROG.unlockAll; const st=PROG.stars[m.id]||0; const d=document.createElement('div'); d.className='mcard'+(unlocked?'':' lock');
   d.innerHTML=`<b>${unlocked?'':'🔒 '}${m.name}</b><div style="color:#9fd3ff">📍 ${m.place}</div><div class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>`; d.onclick=()=>{ if(unlocked) showBrief(m.id); else toast('先完成上一個任務才能玩這關喔'); }; L.appendChild(d); });
@@ -1757,10 +1784,10 @@ $('bEndless').onclick=()=>{ audioInit(); showBrief('endless'); };
 $('mBack').onclick=()=>{ $('missions').classList.add('hidden'); showTitle(); };
 function openPause(){ if(mode!=='game') return; paused=!isClient()&&!NET.on; $('pause').classList.remove('hidden'); refreshPause(); MOUSE.l=MOUSE.r=false; }
 function refreshPause(){ $('pRoom').innerHTML=NET.on?(isClient()?'🌐 你在朋友的房間 <b>'+NET.code+'</b> 裡':'🌐 房間代碼：<b style="font-size:30px;letter-spacing:5px;color:#ffd75e">'+NET.code+'</b><br><span class="tip">朋友在標題畫面按「加入朋友的房間」輸入這個代碼</span>'):'';
- $('pHost').classList.toggle('hidden',NET.on||!!(MS&&MS.def.free)); $('pRestart').classList.toggle('hidden',isClient()); $('pQuit').textContent=isClient()?'🚪 離開房間':'🏠 回到標題'; }
+ $('pHost').classList.toggle('hidden',NET.on||!!(MS&&MS.def.free)); $('pRestart').classList.toggle('hidden',isClient()); $('pQuit').textContent=isClient()?'🚪 離開房間':'🏠 回到標題'; if(MS&&MS.def.daily){ $('pQuit').textContent='🏠 回營區'; $('pRestart').classList.add('hidden'); $('pHost').classList.add('hidden'); } }
 $('pResume').onclick=()=>{ $('pause').classList.add('hidden'); paused=false; };
 $('pRestart').onclick=()=>{ $('pause').classList.add('hidden'); startMission(MS.def.id); };
-$('pQuit').onclick=()=>askConfirm(isClient()?'離開房間？':'回到標題？',isClient()?'會回到標題畫面，朋友會繼續玩。':'這次任務的進度不會保留。'+(NET.on?'房間也會關閉。':''),()=>{ if(NET.on){ netLeave(); location.reload(); return; } showTitle(); });
+$('pQuit').onclick=()=>MS&&MS.def.daily?dailyQuit():askConfirm(isClient()?'離開房間？':'回到標題？',isClient()?'會回到標題畫面，朋友會繼續玩。':'這次任務的進度不會保留。'+(NET.on?'房間也會關閉。':''),()=>{ if(NET.on){ netLeave(); location.reload(); return; } showTitle(); });
 $('pHost').onclick=()=>{ $('pRoom').textContent='開房間中…'; netHost((code,err)=>{ if(!code){ $('pRoom').textContent='開房間失敗：'+err+'（請確認有連上網路）'; return; } paused=false; refreshPause(); toast('🌐 房間開好了！代碼 '+code,'gold'); }); };
 function askConfirm(t,b,ok){ $('msgT').textContent=t; $('msgB').textContent=b; $('msgOk').textContent='確定'; $('msgDlg').classList.remove('hidden'); const c=document.createElement('button'); c.className='btn gray'; c.textContent='取消'; c.id='msgCancel'; const old=$('msgCancel'); if(old) old.remove(); $('msgOk').after(c);
  c.onclick=()=>{ $('msgDlg').classList.add('hidden'); c.remove(); }; $('msgOk').onclick=()=>{ $('msgDlg').classList.add('hidden'); c.remove(); ok(); }; }
@@ -1780,6 +1807,248 @@ $('bFree').onclick=()=>{ audioInit(); showFree(); };
 $('fTime').onchange=$('fWea').onchange=()=>setEnv($('fTime').value,$('fWea').value);
 $('fGo').onclick=()=>{ FREEC.start=$('fStart').value; FREEC.time=$('fTime').value; FREEC.weather=$('fWea').value; FREEC.cnt=+$('fCnt').value; FREEC.lvl=+$('fLvl').value; saveJ('mmheli-free',FREEC); $('freeSet').classList.add('hidden'); audioInit(); startMission('free'); };
 $('fBack').onclick=()=>{ $('freeSet').classList.add('hidden'); showTitle(); };
+/* ================= 日常生活模式（營區走路＋三餐＋兩段飛行＋自由時間） ================= */
+const DKEY='mmheli-daily';
+const DSAVE=Object.assign({names:['阿凱','小雅','大熊'],boss:'陳中校',bond:[0,0,0],days:0,best:0},loadJ(DKEY)||{});
+function saveDaily(){ saveJ(DKEY,DSAVE); }
+const DLY={on:false,phase:'',min:390,stam:80,rep:0,buff:null,take:1,regen:false,fl:[null,null,null],talk:[0,0,0],bond0:[0,0,0],kills:0,lock:0,flights:0,meals:[],chats:0,restN:0};
+const FACES=['😄','🙂','😎'];
+const pad2=n=>(n<10?'0':'')+n;
+const fmtT=m=>pad2((m/60|0)%24)+':'+pad2(m%60|0);
+const CX=1140, YARD_Z=-640, PADX=BASE_PADS[1][0], PADZ=BASE_PADS[1][1];
+const DOOR={dorm:[1050,-582],mess:[1250,-582]}, REC={court:[1135,-548],gaz:[1195,-548],bench:[1100,-560]};
+/* ---------- 營區場景 ---------- */
+let CAMP=null, BEACON=null; const CAMPC=[]; const NPC={boss:null,c:[]};
+function makePerson(o){ const g=new T.Group(), body=new T.Group(); g.add(body); const suit=o.suit, skin=o.skin||0xe0b48c, legs=[], arms=[];
+ for(const s of [-1,1]){ const p=new T.Group(); p.position.set(s*.16,.9,0); ell(.12,.46,.12,o.pants||0x363d30,0,-.44,0,p,10); ell(.13,.07,.2,0x1c1c1c,0,-.88,.06,p,10); body.add(p); legs.push(p); }
+ ell(.3,.4,.2,suit,0,1.3,0,body,14); ell(.27,.2,.19,suit,0,1.02,0,body,12);
+ for(const s of [-1,1]){ const p=new T.Group(); p.position.set(s*.37,1.55,0); ell(.09,.34,.09,suit,0,-.3,0,p,10); ell(.08,.08,.08,skin,0,-.68,0,p,8); body.add(p); arms.push(p); }
+ ell(.17,.2,.17,skin,0,1.9,0,body,14);
+ if(o.officer){ ell(.19,.09,.2,0x24402a,0,2.02,0,body,12); box(.3,.025,.16,0x1a2e1e,0,1.98,.14,body); box(.1,.03,.06,0xd8b54a,.25,1.62,0,body); box(.1,.03,.06,0xd8b54a,-.25,1.62,0,body); box(.06,.05,.02,0xd8b54a,0,2.04,.19,body); }
+ else ell(.2,.15,.2,o.hat||0x3c4a36,0,2.0,0,body,12);
+ g.userData={legs,arms,body}; g.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } }); return g; }
+function npcLabel(n,txt,col){ if(n.lab) n.g.remove(n.lab); const l=labelSprite(txt,col||'#ffd75e'); l.position.y=2.55; n.g.add(l); n.lab=l; }
+function buildCamp(){
+ if(CAMP){ CAMP.visible=true; return; }
+ CAMP=new T.Group(); scene.add(CAMP);
+ const B=(w,h,d,col,x,z,y0)=>box(w,h,d,col,x,Hq(x,z)+(y0||0)+h/2,z,CAMP);
+ // 宿舍
+ B(44,9,12,0xd9cfb6,1050,-590); B(46,1,14,0x7a3b2e,1050,-590,9); B(3,4.5,.4,0x4a3322,1050,-583.9);
+ for(let i=0;i<8;i++){ B(2.2,2,.3,0x4a6a85,1033+i*5,-583.9,3); B(2.2,2,.3,0x4a6a85,1033+i*5,-583.9,6.2); }
+ B(8,.4,3,0x6a6e70,1050,-582.5,4.6);
+ CAMPC.push([1028,-596,1072,-584]);
+ // 食堂
+ B(34,8,16,0xe6d9b2,1250,-590); B(36,1,18,0x5a6b7a,1250,-590,8); B(5,4.6,.4,0x4a3322,1250,-581.9);
+ for(let i=0;i<6;i++) B(2.4,2.4,.3,0x4a6a85,1238+i*4.8,-581.9,2.4);
+ B(9,.4,3.2,0xb04030,1250,-580.5,4.8);
+ CAMPC.push([1233,-598,1267,-582]);
+ // 集合場（水泥地、白線、旗桿）
+ B(64,.18,34,0x75787a,CX,YARD_Z,0);
+ for(let r=0;r<3;r++) for(let c=0;c<6;c++) B(1.4,.2,.12,0xf2f2f2,CX-22+c*8.8,YARD_Z+8+r*5.5,.12);
+ B(64,.2,.2,0xf2f2f2,CX,YARD_Z-16,.12); B(.2,.2,34,0xf2f2f2,CX-32,YARD_Z,.12); B(.2,.2,34,0xf2f2f2,CX+32,YARD_Z,.12); B(64,.2,.2,0xf2f2f2,CX,YARD_Z+17,.12);
+ { const g0=Hq(CX,-657); cyl(.12,.14,12,0xd0d0d0,CX,g0+6,-657,0,0,CAMP,8); B(3.2,2,.1,0xc8202a,CX+1.7,-657,10); B(1.4,1,.12,0x1f3f9a,CX+.9,-657,10.5); CAMPC.push([CX-.8,-658,CX+.8,-656]); }
+ // 休閒區：籃球場、涼亭、長椅
+ B(28,.18,15,0x3f7a5a,1135,-548,0); B(.2,.2,15,0xf2f2f2,1135,-548,.12); B(28,.2,.2,0xf2f2f2,1135,-548,.12);
+ for(const s of [-1,1]){ cyl(.1,.1,3.2,0x555555,1135+s*13,Hq(1135,-548)+1.6,-548,0,0,CAMP,8); B(.1,1.1,1.6,0xf4f4f4,1135+s*12.7,-548,2.6); }
+ for(const [sx,sz] of [[-3,-3],[3,-3],[-3,3],[3,3]]) B(.4,3,.4,0xa86a3a,1195+sx,-548+sz,0);
+ B(8.4,.4,8.4,0x8a4a2a,1195,-548,3); B(5,.5,2,0xa87a4a,1195,-548.5,.2);
+ B(5,.5,1.2,0xa87a4a,1100,-560,.3);
+ // 樹
+ const treeAt=(x,z)=>{ const g0=Hq(x,z); cyl(.3,.4,3,0x6b4a2a,x,g0+1.5,z,0,0,CAMP,6); ell(2.6,2.4,2.6,0x3f7a3a,x,g0+4.6,z,CAMP,10); };
+ [[1000,-570],[1002,-605],[1285,-600],[1285,-560],[1090,-520],[1230,-530],[1075,-640],[1215,-660]].forEach(p=>treeAt(p[0],p[1]));
+ // 光柱
+ BEACON=new T.Mesh(new T.CylinderGeometry(1.1,1.1,70,14,1,true),new T.MeshBasicMaterial({color:0xffd75e,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide,fog:false})); BEACON.visible=false; CAMP.add(BEACON);
+ // 人物
+ PW.model=makePerson({suit:0x5a6a3e,hat:0x434f33}); CAMP.add(PW.model);
+ NPC.boss={g:makePerson({suit:0x2f4a33,officer:true,pants:0x24352a}),r:0}; CAMP.add(NPC.boss.g);
+ [0x3f6f9a,0x9a5a3f,0xa27a2a].forEach((c,i)=>{ const n={g:makePerson({suit:c,skin:[0xe3b48e,0xf0c8a8,0xd2a07a][i],hat:[0x2e3e55,0x5a2e20,0x6a4e18][i]}),r:0}; NPC.c.push(n); CAMP.add(n.g); });
+ shadowize(CAMP);
+}
+const PW={pos:V3(),yaw:0,cam:0,model:null,ph:0,mv:0};
+const IA=[];
+function groundAt(x,z){ return Hq(x,z); }
+function blockedAt(x,z){ for(const b of CAMPC){ if(x>b[0]-.5&&x<b[2]+.5&&z>b[1]-.5&&z<b[3]+.5) return true; }
+ if(Math.hypot(x-PADX,z-PADZ)<7.5) return true; if(bldTop(x,z,.5)>-1e8) return true; return false; }
+function placeNPC(n,x,z,face){ n.g.visible=true; n.g.position.set(x,Hq(x,z),z); n.x=x; n.z=z; n.g.rotation.y=face==null?0:face; n.base=face||0; }
+function hideNPCs(){ NPC.boss.g.visible=false; NPC.c.forEach(n=>n.g.visible=false); }
+function layoutNPC(){ const ph=DLY.phase; hideNPCs();
+ NPC.boss.name=DSAVE.boss; npcLabel(NPC.boss,DSAVE.boss,'#9fe0a0'); NPC.c.forEach((n,i)=>npcLabel(n,DSAVE.names[i]));
+ if(ph==='wake'||ph==='assemble2'){ placeNPC(NPC.boss,CX,-651,0); NPC.c.forEach((n,i)=>placeNPC(n,CX-9+i*9,-641,Math.PI)); }
+ else if(ph==='free'||ph==='bed'){ placeNPC(NPC.c[0],REC.court[0]-6,REC.court[1]+2,.6); placeNPC(NPC.c[1],REC.gaz[0]-5,REC.gaz[1]+3,-.6); placeNPC(NPC.c[2],REC.bench[0]+1,REC.bench[1]+3,.3); } }
+/* ---------- 對話引擎 ---------- */
+let DLG_OPEN=false, DLG_NEXT=null;
+function runDlg(steps,done){ const q=steps.slice(); DLG_OPEN=true; $('dlg').classList.remove('hidden');
+ const ins=a=>q.unshift(...a);
+ const nextStep=()=>{ if(!q.length){ $('dlg').classList.add('hidden'); DLG_OPEN=false; DLG_NEXT=null; done&&done(); return; }
+  let s=q.shift(); if(typeof s==='function') s=s(); if(!s){ nextStep(); return; }
+  $('dlgFace').textContent=s.f||'💬'; $('dlgWho').textContent=s.w||''; $('dlgTxt').innerHTML=s.t; const ch=$('dlgCh'); ch.innerHTML='';
+  if(s.ch&&s.ch.length){ DLG_NEXT=null; s.ch.forEach((c,i)=>{ const b=document.createElement('button'); b.className='btn'+(i===0?'':' gray'); b.textContent=(i+1)+'. '+c[0]; b.onclick=()=>{ sfx('lock',.6); if(c[1]) c[1](ins); nextStep(); }; ch.appendChild(b); }); DLG_NEXT=i=>{ const b=ch.children[i]; if(b) b.click(); }; }
+  else { const b=document.createElement('button'); b.className='btn gold'; b.textContent='繼續 ▶'; b.onclick=()=>{ sfx('lock',.4); nextStep(); }; ch.appendChild(b); DLG_NEXT=i=>{ if(i===0) b.click(); }; } };
+ nextStep(); }
+addEventListener('keydown',e=>{ if(!DLG_OPEN||!DLG_NEXT) return; if(e.code==='Space'||e.code==='Enter'){ DLG_NEXT(0); e.preventDefault(); } else if(/^Digit[1-4]$/.test(e.code)) DLG_NEXT(+e.code.slice(5)-1); });
+/* ---------- 轉場、提示 ---------- */
+function fadeScene(txt,cb,hold){ DLY.lock++; const f=$('fade'); $('fadeTxt').textContent=txt||''; f.classList.remove('hidden'); f.style.opacity=0; requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.opacity=1));
+ setTimeout(()=>{ try{ cb&&cb(); }catch(e){ console.error(e); } setTimeout(()=>{ f.style.opacity=0; setTimeout(()=>{ f.classList.add('hidden'); DLY.lock--; },650); },hold||1300); },650); }
+function wmsg(t,k){ const d=document.createElement('div'); d.className='wt '+(k||''); d.textContent=t; const b=$('wToast'); b.appendChild(d); while(b.children.length>3) b.firstChild.remove(); setTimeout(()=>d.remove(),4200); }
+/* ---------- 狀態與時間 ---------- */
+const addStam=n=>{ DLY.stam=clamp(DLY.stam+n,0,100); };
+function addBond(i,n){ DSAVE.bond[i]=clamp(DSAVE.bond[i]+n,0,100); saveDaily(); }
+function hearts(v){ const n=Math.floor(v/20); return '♥'.repeat(n)+'♡'.repeat(5-n); }
+function timeEnv(){ const m=DLY.min; return m<450?'dusk':m<1005?'day':m<1135?'dusk':'night'; }
+function advance(min){ DLY.min+=min; }
+const PHOBJ={wake:'走到集合場，向長官報到（跟著黃色光柱）',brief:'',bfast:'集合吃飯：走到食堂門口',fly1:'到機坪，上你的阿帕契',lunch:'走到食堂吃午餐',fly2:'下午演訓：回機坪上飛機',assemble2:'傍晚集合：向長官報到',dinner:'集合吃飯：走到食堂吃晚餐',free:'自由時間：想聊天、休息、夜航都可以',bed:'熄燈時間到了，回宿舍就寢'};
+const GOAL={wake:'boss',bfast:'mess',fly1:'apache',lunch:'mess',fly2:'apache',assemble2:'boss',dinner:'mess',bed:'dorm'};
+function setPhase(p,minAt){ DLY.phase=p; if(minAt!=null) DLY.min=Math.max(DLY.min,minAt); setEnv(timeEnv(),'clear'); layoutNPC(); rebuildIA(); wHud(true); }
+function rebuildIA(){ IA.length=0; const ph=DLY.phase, g=GOAL[ph];
+ const add=(id,x,z,r,label,fn)=>IA.push({id,x,z,r,label,fn,goal:g===id});
+ if(ph==='wake') add('boss',CX,-648,4.5,'向長官報到',doBrief);
+ if(ph==='assemble2') add('boss',CX,-648,4.5,'向長官報到',doDebrief);
+ if(ph==='bfast') add('mess',DOOR.mess[0],DOOR.mess[1]+1,5,'進食堂吃早餐',()=>doMeal('b'));
+ if(ph==='lunch') add('mess',DOOR.mess[0],DOOR.mess[1]+1,5,'進食堂吃午餐',()=>doMeal('l'));
+ if(ph==='dinner') add('mess',DOOR.mess[0],DOOR.mess[1]+1,5,'進食堂吃晚餐',()=>doMeal('d'));
+ if(ph==='fly1') add('apache',PADX,PADZ+7,5.5,'上飛機（上午巡邏）',()=>doPreflight(0));
+ if(ph==='fly2') add('apache',PADX,PADZ+7,5.5,'上飛機（下午演訓）',()=>doPreflight(1));
+ if(ph==='free'){ NPC.c.forEach((n,i)=>add('c'+i,n.x+(i===2?0:0),n.z+1.2,3.6,'和 '+DSAVE.names[i]+' 聊天',()=>doChat(i)));
+  add('gaz',REC.gaz[0],REC.gaz[1]+5,4.5,'在涼亭休息一下',doRest); add('apache',PADX,PADZ+7,5.5,'夜航（自由飛行）',()=>doPreflight(2)); add('dorm',DOOR.dorm[0],DOOR.dorm[1]+1,4.5,'回宿舍就寢（結束一天）',doBed); }
+ if(ph==='bed') add('dorm',DOOR.dorm[0],DOOR.dorm[1]+1,4.5,'回宿舍就寢',doBed); }
+function wHud(force){ $('wClock').textContent=(DLY.min<450||DLY.min>=1005&&DLY.min<1135?'🌅 ':DLY.min>=1135?'🌙 ':'☀️ ')+fmtT(DLY.min); $('wStamF').style.width=DLY.stam+'%'; $('wStamF').style.background=DLY.stam<30?'#e0603a':DLY.stam<60?'#e0c040':'#6ccf5a';
+ $('wStamT').textContent='體力 '+Math.round(DLY.stam)+(DLY.buff?'　✨'+({tough:'飽足',ammo:'彈藥充足',regen:'清爽'})[DLY.buff]:'');
+ let o=PHOBJ[DLY.phase]||''; if(DLY.phase==='free') o+='（剩 '+Math.max(0,1170-DLY.min|0)+' 分）'; if(force||wHud.o!==o){ wHud.o=o; $('wObj').textContent='🎯 '+o; } }
+/* ---------- 事件：點名、用餐、上飛機、聊天、休息、就寢 ---------- */
+const BOSS=()=>DSAVE.boss, ME_N=()=>ME.name||'麥麥1號';
+function doBrief(){ const b=BOSS();
+ runDlg([{w:b,f:'🎖️',t:'各位早安！全體立正，點名開始。'},
+  {w:b,f:'🎖️',t:'今天的行程：上午巡邏飛行，下午射擊演訓，傍晚集合用餐，之後有一小時自由時間。'},
+  {w:b,f:'🎖️',t:ME_N()+'，你今天的精神狀況如何？',ch:[['報告長官，準備好了！',ins=>{ DLY.rep+=2; ins([{w:b,f:'🎖️',t:'很好，就是要有這種精神！'}]); }],['長官，可以先吃早餐嗎……',ins=>{ ins([{w:b,f:'🎖️',t:'先完成點名，馬上就讓你吃。'}]); }],['（打了一個大哈欠）',ins=>{ DLY.rep-=1; ins([{w:b,f:'🎖️',t:'昨晚沒睡好？飛行時要打起精神，注意安全。'}]); }]]},
+  {w:b,f:'🎖️',t:'解散！先去食堂吃早餐，八點機坪集合。'}],()=>{ advance(0); setPhase('bfast',430); wmsg('點名完成，去食堂吧'); }); }
+function doDebrief(){ const b=BOSS(), f=DLY.fl;
+ const line=(n,x)=>x?(n+(x.abort?'中途返航。':x.win?'完成！用時 '+Math.floor(x.t/60)+' 分，擊毀 '+x.kills+'。':'沒有完成，墜機 '+x.deaths+' 次。')):n+'沒有出任務。';
+ runDlg([{w:b,f:'🎖️',t:'全員集合！今天的飛行講評。'},{w:b,f:'🎖️',t:line('上午巡邏：',f[0])+'<br>'+line('下午演訓：',f[1])},
+  {w:b,f:'🎖️',t:ME_N()+'，對今天的表現你有什麼想說的？',ch:[['謝謝長官指導，明天會更好。',ins=>{ DLY.rep+=2; ins([{w:b,f:'🎖️',t:'態度很好，繼續保持。'}]); }],['有點累，但學到很多。',ins=>{ DLY.rep+=1; ins([{w:b,f:'🎖️',t:'累是正常的，晚上好好吃飯休息。'}]); }]]},
+  {w:b,f:'🎖️',t:'解散！去吃晚餐，之後有一小時自由時間。'}],()=>{ setPhase('dinner',1060); wmsg('講評結束，去食堂吃飯'); }); }
+const MENU={
+ b:[['燒餅油條＋豆漿',22,'tough','吃得飽，上午飛行更耐打（受傷 −10%）'],['蛋餅＋奶茶',18,'ammo','多領一點彈藥（彈藥 +25%）'],['燕麥＋水果',15,'regen','清爽不油膩，飛行時機體會慢慢自動修復']],
+ l:[['滷肉飯＋燙青菜',30,'tough','吃得飽，下午演訓更耐打（受傷 −10%）'],['雞腿便當',28,'ammo','多領一點彈藥（彈藥 +25%）'],['海鮮湯麵',22,'regen','暖胃清爽，飛行時機體會慢慢自動修復']],
+ d:[['排骨飯',26,null,'扎實的一餐'],['咖哩飯',26,null,'香濃下飯'],['雞胸沙拉',18,null,'清爽少負擔']]};
+function doMeal(k){ const when={b:'早餐',l:'午餐',d:'晚餐'}[k];
+ fadeScene('🍚 食堂',()=>{
+  runDlg([{w:'食堂',f:'🍱',t:'食堂裡人聲鼎沸，飯菜香撲鼻而來。今天的'+when+'要吃什麼？',ch:MENU[k].map(m=>[m[0]+'（體力 +'+m[1]+'｜'+m[3]+'）',ins=>{ addStam(m[1]); DLY.buff=m[2]||DLY.buff; DLY.meals.push(m[0]); ins([{w:'食堂',f:'🍱',t:'端著「'+m[0]+'」找位子坐下。'},
+     {w:'食堂',f:'🍱',t:'要跟誰一起坐？',ch:[...DSAVE.names.map((n,i)=>[n+'（'+hearts(DSAVE.bond[i])+'）',ins2=>ins2(chatSteps(i))]),['自己安靜吃',ins2=>{ addStam(4); ins2([{w:'食堂',f:'🍱',t:'一個人慢慢吃完，心情也平靜下來。（體力 +4）'}]); }]]}]); }])}],
+   ()=>{ const ph=DLY.phase; if(ph==='bfast') setPhase('fly1',470); else if(ph==='lunch') setPhase('fly2',770); else { setPhase('free',1110); wmsg('吃飽了！一小時自由時間開始','good'); } });
+ },900); }
+function chatSteps(i){ const tp=TOPICS[i][DLY.talk[i]%3]; DLY.talk[i]++; DLY.chats++; const nm=DSAVE.names[i], fc=FACES[i];
+ return [{w:nm,f:fc,t:tp[0],ch:tp[1].map(c=>[c[0],ins=>{ addBond(i,c[1]); ins([{w:nm,f:fc,t:c[2]+(c[1]>0?'<br><span style="color:#ff9ab0">好感 +'+c[1]+' '+hearts(DSAVE.bond[i])+'</span>':'')}]); }])}]; }
+const TOPICS=[
+ [['今天早上我跑了五公里，你要不要一起來？',[['好啊，明天一起跑！',12,'太棒了，明天早上五點半操場見！'],['我體力沒你好……',6,'沒關係，我陪你慢慢跑。'],['我只想睡覺。',0,'哈哈，那你繼續當懶蟲吧。']]],
+  ['聽說飛行員的反應力要靠練習，你平常怎麼練？',[['玩遊戲練手感。',6,'這招我也聽過，下次比一場！'],['多飛、多看地圖。',12,'好認真！你一定會是王牌飛行員。'],['靠運氣。',0,'運氣也是實力的一部分啦……大概。']]],
+  ['假日放假你最想做什麼？',[['睡到自然醒。',6,'哈，我就知道。'],['約你們去爬山。',12,'讚！我來規劃路線！'],['留在營區加強訓練。',3,'你也太拚了吧。']]]],
+ [['今天食堂的菜好像比平常好吃，你覺得呢？',[['對啊，特別是湯。',12,'我也喜歡那個湯，下次多盛一碗！'],['還好，普通。',3,'是嗎，我覺得很用心呢。'],['我吃什麼都一樣。',0,'吃飯要用心享受啦。']]],
+  ['你有想家的時候嗎？',[['有，很想家人。',12,'我也是，我們互相打氣好嗎？'],['偶爾，不過習慣了。',6,'你很堅強呢。'],['沒有，我很自在。',3,'真羨慕你的心態。']]],
+  ['等放假我想烤餅乾帶來給大家，你喜歡什麼口味？',[['巧克力！',12,'好，就做巧克力，我記住了！'],['原味就好。',6,'簡單最耐吃，沒問題。'],['我不吃甜的。',0,'那我再想想鹹口味的好了。']]]],
+ [['我想到一個新笑話：為什麼阿帕契從不迷路？',[['因為有導航。',3,'錯！因為它「旋」轉一下就找到方向了！'],['我猜不到，快說。',9,'因為它永遠「直」升，不「直」走！哈哈哈'],['冷死了。',0,'哎唷，你的笑點要升級一下啦。']]],
+  ['你覺得我們誰飛得最好？',[['當然是你！',9,'嘿嘿，眼光不錯！'],['我啦，開玩笑的。',12,'哈哈哈，你有自信的樣子很帥。'],['要看實際比賽。',6,'那週末來個模擬賽，輸的請喝飲料！']]],
+  ['我在想，如果阿帕契會說話，它會說什麼？',[['「別再亂撞了！」',12,'哈哈哈，一定超有梗！'],['「今天也要加油！」',9,'好暖，我要把它寫在筆記本。'],['它不會說話。',0,'你好認真喔……']]]]];
+function doChat(i){ runDlg(chatSteps(i),()=>{ advance(10); addStam(-1); wHud(); }); }
+function doRest(){ fadeScene('🌿 在涼亭坐著休息…',()=>{ addStam(12); advance(15); DLY.restN++; wmsg('休息了一會兒，體力 +12','good'); },1000); }
+function doPreflight(k){ const names=['上午巡邏飛行','下午射擊演訓','夜航自由飛行'], tired=DLY.stam<30;
+ const go=()=>dailyFly(k);
+ const steps=[{w:'地勤班長',f:'🧑‍🔧',t:'機長，油量、彈藥、旋翼都檢查好了。'+(DLY.buff?'<br>你吃得很飽，'+({tough:'機身更耐打',ammo:'多帶了一些彈藥',regen:'機體會慢慢自動修復'})[DLY.buff]+'。':'')+(tired?'<br><span style="color:#ff9a8a">你看起來很累，被打到會更痛（受傷 +20%）。</span>':'')},
+  {w:'地勤班長',f:'🧑‍🔧',t:'準備好要出發「'+names[k]+'」了嗎？',ch:[['出發！',ins=>{ ins([()=>{ go(); return null; }]); }],tired?['先去休息一下',null]:['再等一下',null]]}];
+ runDlg(steps); }
+/* ---------- 飛行時段 ---------- */
+const DM1=MISSIONS[0], DM2=MISSIONS[1];
+const regenTick=(M,dt)=>{ if(DLY.regen&&!ME.dead) ME.hp=Math.min(100,ME.hp+dt*.5); };
+const DLYMS={
+ dailyAM:Object.assign({},DM1,{id:'dailyAM',name:'上午：巡邏飛行',daily:true,env:['day','clear'],init(M){ DM1.init(M); },tick(M,dt){ regenTick(M,dt); return DM1.tick(M,dt); }}),
+ dailyPM:Object.assign({},DM2,{id:'dailyPM',name:'下午：射擊演訓',daily:true,env:['day','cloudy'],start:DM1.start,ground:true,init(M){ DM2.init(M); },tick(M,dt){ regenTick(M,dt); return DM2.tick(M,dt); }}),
+ dailyFree:{id:'dailyFree',name:'傍晚：自由夜航',place:'龍潭基地',daily:true,env:['dusk','clear'],start:DM1.start,ground:true,brief:'',objs:[],tip:'',stars:null,init(M){},
+  tick(M,dt){ regenTick(M,dt); M.marks=[[PL.base.x,PL.base.z,'停機坪']]; M.obj=[['想飛多久都可以，要回營區就降落在停機坪',false],['按 Esc 可以直接回營區',false]]; if(M.t>25&&ME.landed&&inBasePad(ME.pos)) return 'win'; } }};
+function dailyFly(k){ const id=['dailyAM','dailyPM','dailyFree'][k];
+ DLY.take=(DLY.buff==='tough'?.9:1)*(DLY.stam<30?1.2:1); DLY.regen=DLY.buff==='regen'; const ammoB=DLY.buff==='ammo';
+ $('walkUI').classList.add('hidden'); $('dlg').classList.add('hidden'); DLG_OPEN=false; if(CAMP) CAMP.visible=false; $('fade').classList.add('hidden');
+ startMission(id); if(ammoB){ ME.ammo.gun=Math.round(ME.ammo.gun*1.25); ME.ammo.rkt=Math.round(ME.ammo.rkt*1.25); ME.ammo.hf=Math.round(ME.ammo.hf*1.25); }
+ DLY.flights++; DLY.cur=k; }
+function dailyQuit(){ $('pause').classList.add('hidden'); paused=false; askConfirm('回營區？','這段飛行不算完成。',()=>dailyFlightEnd({win:false,abort:true,id:MS.def.id,t:Math.round(MS.t)})); }
+function dailyFlightEnd(res){ const k=DLY.cur||0; const x={win:!!res.win,t:res.t||0,kills:ME.kills||0,deaths:ME.deaths||0,stars:res.stars||0,abort:!!res.abort}; DLY.fl[k]=x; DLY.kills+=x.kills;
+ DLY.take=1; DLY.regen=false; DLY.buff=null; addStam(k<2?-22:-10);
+ clearWorld(); MS=null; paused=false; mode='walk'; $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); $('pause').classList.add('hidden'); $('result').classList.add('hidden');
+ fadeScene(x.abort?'返航…':x.win?'✈️ 平安降落':'返回營區…',()=>{
+  resetMe({x:PADX,z:PADZ,yaw:Math.PI/2},false); ME.rotor=0; ME.model.visible=true; CAMP.visible=true; $('walkUI').classList.remove('hidden');
+  PW.pos.set(PADX-3,Hq(PADX,PADZ+9),PADZ+9); PW.cam=0.2;
+  if(k===0){ advance(0); DLY.min=Math.max(DLY.min,700); setPhase('lunch'); wmsg('上午飛行結束，去吃午餐吧'); }
+  else if(k===1){ DLY.min=Math.max(DLY.min,1010); setPhase('assemble2',1030); wmsg('下午演訓結束，傍晚集合'); }
+  else { advance(25); setPhase(DLY.min>=1170?'bed':'free'); wmsg('夜航結束，回到營區'); } },1100); }
+/* ---------- 就寢與結算 ---------- */
+function doBed(){ runDlg([{w:ME_N(),f:'🧑‍✈️',t:'回到宿舍，洗了個澡。熄燈號響起……'}],()=>{ fadeScene('🌙 晚安',()=>showDayEnd(),1200); }); }
+function showDayEnd(){ const f=DLY.fl, gain=DSAVE.bond.map((b,i)=>b-DLY.bond0[i]);
+ let pts=(f[0]?(f[0].win?30:10):0)+(f[1]?(f[1].win?30:10):0)+Math.min(20,DLY.kills*3)+Math.round(gain.reduce((a,b)=>a+b,0)/2)+DLY.rep*2+(DLY.stam>=50?5:0);
+ pts=clamp(pts,0,100); const rank=pts>=80?'S':pts>=60?'A':pts>=40?'B':'C'; DSAVE.days++; DSAVE.best=Math.max(DSAVE.best,pts); saveDaily();
+ const fl=(n,x)=>n+'：'+(x?(x.abort?'中途返航':x.win?'完成 ✅（'+Math.floor(x.t/60)+' 分，擊毀 '+x.kills+'）':'未完成 ❌'):'未出任務');
+ $('deRank').textContent=rank; $('deTitle').textContent='第 '+DSAVE.days+' 天結束';
+ $('deBody').innerHTML=[fl('上午巡邏',f[0]),fl('下午演訓',f[1]),'夜航：'+(f[2]?'飛了一趟 🌆':'沒有'),'擊毀敵標：'+DLY.kills,'長官評價：'+(DLY.rep>=3?'很好 👍':DLY.rep>=0?'普通':'要加油'),'體力：'+Math.round(DLY.stam)+'　用餐：'+(DLY.meals.join('、')||'沒吃')].join('<br>')+'<hr style="border-color:#3a5a46">'+DSAVE.names.map((n,i)=>n+'　'+hearts(DSAVE.bond[i])+(gain[i]>0?'　<span style="color:#ff9ab0">+'+gain[i]+'</span>':'')).join('<br>')+'<br><span class="tip">今日分數 '+pts+'（最佳 '+DSAVE.best+'）</span>';
+ $('walkUI').classList.add('hidden'); $('dayEnd').classList.remove('hidden'); musSting(true); }
+/* ---------- 進出日常模式 ---------- */
+function showDailySet(){ backToBase(); ['title','missions','brief','result'].forEach(i=>$(i).classList.add('hidden')); const n=$('dsNames'); n.innerHTML='';
+ [['同袍 1',DSAVE.names[0]],['同袍 2',DSAVE.names[1]],['同袍 3',DSAVE.names[2]],['長官',DSAVE.boss]].forEach((r,i)=>{ const d=document.createElement('div'); d.className='set'; d.innerHTML='<span>'+r[0]+'</span><input id="dsN'+i+'" maxlength="6" value="'+r[1]+'" style="width:9em;padding:7px;border-radius:8px;border:1px solid #5d7f4c;background:#10201a;color:#fff;font-size:16px">'; n.appendChild(d); });
+ $('dsBond').innerHTML=DSAVE.names.map((x,i)=>x+' '+hearts(DSAVE.bond[i])).join('　')+(DSAVE.days?'<br>已經過了 '+DSAVE.days+' 天':''); $('dailySet').classList.remove('hidden'); mode='menu'; }
+function startDay(){ ['dailySet','dayEnd','title','missions','brief','result','pause'].forEach(i=>$(i).classList.add('hidden')); const g=i=>$('dsN'+i);
+ DLY.on=true; Object.assign(DLY,{min:390,stam:Math.min(100,Math.max(70,DLY.stam+25)),rep:0,buff:null,take:1,regen:false,fl:[null,null,null],talk:[0,0,0],kills:0,lock:0,flights:0,meals:[],chats:0,restN:0,bond0:DSAVE.bond.slice()});
+ clearWorld(); MS=null; buildCamp(); CAMP.visible=true; resetMe({x:PADX,z:PADZ,yaw:Math.PI/2},false); ME.rotor=0; ME.model.visible=true;
+ PW.pos.set(DOOR.dorm[0]+4,Hq(DOOR.dorm[0],DOOR.dorm[1]+6),DOOR.dorm[1]+6); PW.yaw=0; PW.cam=Math.PI*.1; PW.cam=0;
+ mode='walk'; $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); $('walkUI').classList.remove('hidden'); $('wJoy').style.display=IS_TOUCH?'block':'none'; audioInit();
+ setPhase('wake',390); fadeScene('☀️ 06:30　起床號響了，新的一天開始！',()=>{ wmsg(IS_TOUCH?'左邊搖桿走路，拖曳畫面轉視角，靠近黃色光柱按「互動」':'WASD 走路，按住滑鼠拖曳（或 Q/R）轉視角，靠近黃色光柱按 E 互動'); },1500); }
+function dailyExit(){ if(!DLY.on) return; DLY.on=false; DLY.take=1; DLY.regen=false; DLG_OPEN=false; ['walkUI','dlg','fade','dayEnd','dailySet'].forEach(i=>$(i).classList.add('hidden')); if(CAMP) CAMP.visible=false; ME.model.visible=true; }
+$('bDaily').onclick=()=>{ audioInit(); showDailySet(); };
+$('dsGo').onclick=()=>{ for(let i=0;i<3;i++) DSAVE.names[i]=($('dsN'+i).value.trim()||['阿凱','小雅','大熊'][i]).slice(0,6); DSAVE.boss=($('dsN3').value.trim()||'陳中校').slice(0,6); saveDaily(); startDay(); };
+$('dsBack').onclick=()=>{ $('dailySet').classList.add('hidden'); showTitle(); };
+$('deAgain').onclick=()=>{ $('dayEnd').classList.add('hidden'); showDailySet(); };
+$('deTitle2').onclick=()=>{ $('dayEnd').classList.add('hidden'); showTitle(); };
+$('wQuit').onclick=()=>{ if(DLG_OPEN) return; askConfirm('回到標題？','今天的進度不會保留（好感度會保留）。',()=>showTitle()); };
+$('wAct').onclick=()=>actNow();
+function actNow(){ if(mode!=='walk'||DLG_OPEN||DLY.lock) return; const a=NEAR; if(a){ sfx('ping',.5); a.fn(); } }
+/* ---------- 走路控制與主迴圈 ---------- */
+let NEAR=null; const WJ={x:0,y:0}; let camDrag=null;
+(function(){ const joy=$('wJoy'), knob=$('wJoyK'); let jid=null;
+ const jm=t=>{ const r=joy.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2; let dx=t.clientX-cx, dy=t.clientY-cy; const L=Math.hypot(dx,dy), R=r.width/2; if(L>R){ dx*=R/L; dy*=R/L; } knob.style.transform=`translate(${dx}px,${dy}px)`; WJ.x=Math.abs(dx/R)<.12?0:dx/R; WJ.y=Math.abs(dy/R)<.12?0:-dy/R; };
+ joy.addEventListener('touchstart',e=>{ audioInit(); const t=e.changedTouches[0]; jid=t.identifier; jm(t); e.preventDefault(); },{passive:false});
+ joy.addEventListener('touchmove',e=>{ for(const t of e.changedTouches) if(t.identifier===jid) jm(t); e.preventDefault(); },{passive:false});
+ const je=e=>{ for(const t of e.changedTouches) if(t.identifier===jid){ jid=null; knob.style.transform=''; WJ.x=WJ.y=0; } }; joy.addEventListener('touchend',je); joy.addEventListener('touchcancel',je);
+ const act=$('wAct'); act.addEventListener('touchstart',e=>{ audioInit(); actNow(); e.preventDefault(); },{passive:false});
+ canvas.addEventListener('touchstart',e=>{ if(mode!=='walk') return; const t=e.changedTouches[0]; if(t.clientX>innerWidth*.35) camDrag={id:t.identifier,x:t.clientX}; },{passive:true});
+ canvas.addEventListener('touchmove',e=>{ if(mode!=='walk'||!camDrag) return; for(const t of e.changedTouches) if(t.identifier===camDrag.id){ PW.cam-=(t.clientX-camDrag.x)*.008; camDrag.x=t.clientX; } },{passive:true});
+ canvas.addEventListener('touchend',e=>{ for(const t of e.changedTouches) if(camDrag&&t.identifier===camDrag.id) camDrag=null; },{passive:true});
+ canvas.addEventListener('mousedown',e=>{ if(mode==='walk'&&e.button===0) camDrag={id:'m',x:e.clientX}; }); addEventListener('mousemove',e=>{ if(mode==='walk'&&camDrag&&camDrag.id==='m'){ PW.cam-=(e.clientX-camDrag.x)*.006; camDrag.x=e.clientX; } }); addEventListener('mouseup',()=>{ if(camDrag&&camDrag.id==='m') camDrag=null; });
+ addEventListener('keydown',e=>{ if(mode!=='walk'||e.target.tagName==='INPUT') return; if(e.code==='KeyE'||(e.code==='Space'&&!DLG_OPEN)){ actNow(); e.preventDefault(); } if(e.code==='Escape') $('wQuit').click(); }); })();
+function walkTick(dt){
+ if(!CAMP) return;
+ // 時間
+ if(!DLY.lock&&!DLG_OPEN&&$('dayEnd').classList.contains('hidden')){ DLY.min+=dt/(DLY.phase==='free'?4:2.5); if(DLY.phase==='free'&&DLY.min>=1170){ setPhase('bed'); wmsg('熄燈時間到了，回宿舍就寢','gold'); } }
+ walkTick.e=(walkTick.e||0)+dt; if(walkTick.e>1){ walkTick.e=0; setEnv(timeEnv(),'clear'); wHud(); }
+ // 移動
+ let ix=(KEY.KeyD||KEY.ArrowRight?1:0)-(KEY.KeyA||KEY.ArrowLeft?1:0)+WJ.x, iy=(KEY.KeyW||KEY.ArrowUp?1:0)-(KEY.KeyS||KEY.ArrowDown?1:0)+WJ.y;
+ if(KEY.KeyQ) PW.cam-=dt*1.8; if(KEY.KeyR) PW.cam+=dt*1.8;
+ const L=Math.hypot(ix,iy); let moving=false;
+ if(L>.1&&!DLG_OPEN&&!DLY.lock&&$('dayEnd').classList.contains('hidden')){ ix/=Math.max(1,L); iy/=Math.max(1,L); const c=Math.cos(PW.cam), s=Math.sin(PW.cam);
+  const dx=-s*iy+c*ix, dz=-c*iy-s*ix; const sp=(KEY.ShiftLeft||KEY.ShiftRight||L>1.25?7.2:4.6)*Math.min(1,L); const nx=PW.pos.x+dx*sp*dt, nz=PW.pos.z+dz*sp*dt;
+  if(!blockedAt(nx,PW.pos.z)) PW.pos.x=nx; if(!blockedAt(PW.pos.x,nz)) PW.pos.z=nz;
+  PW.pos.x=clamp(PW.pos.x,CX-210,CX+210); PW.pos.z=clamp(PW.pos.z,-760,-470);
+  const ty=Math.atan2(dx,dz); let d=ty-PW.yaw; while(d>Math.PI) d-=6.2832; while(d<-Math.PI) d+=6.2832; PW.yaw+=d*Math.min(1,dt*12); PW.ph+=dt*sp*1.8; moving=sp; }
+ PW.pos.y=Hq(PW.pos.x,PW.pos.z);
+ { const m=PW.model, ud=m.userData, a=moving?Math.sin(PW.ph)*.7:0; m.position.copy(PW.pos); m.rotation.y=PW.yaw; ud.legs[0].rotation.x=a; ud.legs[1].rotation.x=-a; ud.arms[0].rotation.x=-a*.8; ud.arms[1].rotation.x=a*.8; ud.body.position.y=moving?Math.abs(Math.sin(PW.ph))*.05:0; }
+ // NPC 面向玩家
+ for(const n of [NPC.boss,...NPC.c]){ if(!n.g.visible) continue; const dx=PW.pos.x-n.g.position.x, dz=PW.pos.z-n.g.position.z, d=Math.hypot(dx,dz); if(d<9){ let t=Math.atan2(dx,dz)-n.g.rotation.y; while(t>Math.PI) t-=6.2832; while(t<-Math.PI) t+=6.2832; n.g.rotation.y+=t*Math.min(1,dt*5); } n.g.userData.body.position.y=Math.sin(performance.now()/700+n.x)*.015; }
+ // 互動
+ NEAR=null; let bd=1e9; for(const a of IA){ const d=Math.hypot(PW.pos.x-a.x,PW.pos.z-a.z); if(d<a.r&&d<bd){ bd=d; NEAR=a; } }
+ const act=$('wAct'); if(NEAR&&!DLG_OPEN&&!DLY.lock){ act.classList.remove('hidden'); act.textContent=NEAR.label+(IS_TOUCH?'':'（E）'); } else act.classList.add('hidden');
+ // 光柱與箭頭
+ const goal=IA.find(a=>a.goal); if(goal){ BEACON.visible=true; BEACON.position.set(goal.x,Hq(goal.x,goal.z)+35,goal.z); BEACON.material.opacity=.2+Math.sin(performance.now()/300)*.07; const dx=goal.x-PW.pos.x, dz=goal.z-PW.pos.z, c=Math.cos(PW.cam), s=Math.sin(PW.cam); const fx=dx*(-s)+dz*(-c), rx=dx*c+dz*(-s); $('wArrow').style.display='block'; $('wArrow').style.transform='rotate('+Math.atan2(rx,fx)+'rad)'; $('wArrowD').textContent=Math.round(Math.hypot(dx,dz))+'m'; } else { BEACON.visible=false; $('wArrow').style.display='none'; }
+ // 機坪上的阿帕契
+ poseModel(ME.model,ME.pos,ME.yaw,0,0,0,dt);
+ // 相機
+ { const D=6.8, ph=.34, cx=PW.pos.x+Math.sin(PW.cam)*Math.cos(ph)*D, cz=PW.pos.z+Math.cos(PW.cam)*Math.cos(ph)*D, cy=Math.max(Hq(cx,cz)+.8,PW.pos.y+1.7+Math.sin(ph)*D);
+  camera.position.set(cx,cy,cz); camera.lookAt(PW.pos.x,PW.pos.y+1.35,PW.pos.z); }
+ updSun(PW.pos); skyDome.position.copy(camera.position); if(NL.intensity>0){ NL.position.set(PW.pos.x,PW.pos.y+3,PW.pos.z); NL.target.position.set(PW.pos.x-Math.sin(PW.cam)*20,PW.pos.y,PW.pos.z-Math.cos(PW.cam)*20); NL.target.updateMatrixWorld(); NL.intensity=Math.min(NL.intensity,.9); }
+ updParts(dt); musState(dt); envTick(dt); updRain(dt); rotorAudio(0); }
 
 /* ---------------- 連線（房間代碼） ---------------- */
 const NET={on:false,host:false,code:'',myId:'H',conns:new Map(),hc:null,peer:null,bc:null,n:0,ver:1,tS:0,tP:0};
@@ -1944,6 +2213,7 @@ function loop(){
   const hp=ME.pos.clone(); if(mode==='title'){ hp.y+=40+Math.sin(titleA*3)*1.5; ME.model.position.copy(hp); ME.model.rotation.z=Math.sin(titleA*2)*.05; }
   camera.position.set(hp.x+Math.cos(titleA)*30,hp.y+6+Math.sin(titleA*.7)*3,hp.z+Math.sin(titleA)*30); camera.lookAt(hp.x,hp.y+1.5,hp.z); if(mode==='title'&&innerWidth>700) camera.rotateY(.3);
   updParts(dt); rotorAudio(.25); musState(dt); envTick(dt); updRain(dt); renderer.render(scene,camera); return; }
+ if(mode==='walk'){ walkTick(dt); renderer.render(scene,camera); return; }
  const run=!paused&&MS;
  if(run) stepGame(dt); else if(NET.on){ netTick(dt); }
  updCam(dt); if(mode==='game') updHud(dt);
