@@ -369,7 +369,7 @@ function Hraw(x,z){
  return h;
 }
 const PL={
- base:{x:1150,z:-700,r:260,name:'龍潭基地'},
+ base:{x:1150,z:-700,r:380,name:'龍潭基地'},
  zhongli:{x:250,z:-250,r:520,name:'中壢市區',city:2},
  dayuan:{x:-950,z:-1700,r:300,name:'大園',city:1},
  guanyin:{x:-1250,z:900,r:300,name:'觀音',city:1},
@@ -546,6 +546,7 @@ function buildTerrain(){
 }
 const BASE_PADS=[[1050,-710],[1110,-710],[1170,-710],[1230,-710]];
 PL.base.pad=BASE_PADS;
+const RW={x0:900,x1:1400,z:-880,w:46};
 
 /* 建築（含碰撞） */
 const BLD=[]; const BGRID=new Map();
@@ -582,6 +583,7 @@ function buildCity(){
  // 基地建築：機庫、塔台
  const b=PL.base; addBld(b.x-110,b.z-60,50,36,14,0x7c8478); addBld(b.x-40,b.z-60,50,36,14,0x7c8478); addBld(b.x+30,b.z-60,50,36,14,0x7c8478);
  addBld(b.x+120,b.z-55,14,14,26,0xd8d8d0); addBld(b.x+150,b.z-50,30,20,8,0xc8c8c0);
+ for(let i=0;i<5;i++) addBld(940+i*85,-952,18,24,7,0x7c8478);
  // 風機（觀音沿海）
  for(let z=-1800;z<=2400;z+=360){ const x=coastX(z)+150; if(Math.abs(z-900)<120) continue; TURBINES.push({x,z,y:Hq(x,z)}); addBld(x,z,6,6,82,0xeeeeee); }
  // 建立實體
@@ -601,6 +603,30 @@ function buildCity(){
   x.fillStyle='#f4f4f4'; x.font='bold 70px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('H',64,68); const tx=new T.CanvasTexture(c);
   const pm=new T.MeshLambertMaterial({map:tx}); BASE_PADS.forEach(p=>{ const m=new T.Mesh(new T.CircleGeometry(13,32),pm); m.rotation.x=-Math.PI/2; m.position.set(p[0],Hq(p[0],p[1])+.12,p[1]); scene.add(m);
    const lt=new T.Mesh(new T.SphereGeometry(.35,6,4),BMAT(0xffc040)); for(let i=0;i<8;i++){ const l=lt.clone(); l.position.set(p[0]+Math.cos(i*Math.PI/4)*13.5,Hq(p[0],p[1])+.3,p[1]+Math.sin(i*Math.PI/4)*13.5); scene.add(l); } }); }
+ // 跑道、滑行道、機堡（噴射機用）
+ { const mk=(w,h,draw)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); draw(x,w,h); const t=new T.CanvasTexture(c); t.anisotropy=4; return t; };
+  const plane=(w,d,cx,cz,tx,dy)=>{ const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshLambertMaterial({map:tx})); m.rotation.x=-Math.PI/2; m.position.set(cx,Hq(cx,cz)+(dy||.1),cz); scene.add(m); return m; };
+  const RL=RW.x1-RW.x0;
+  const rt=mk(1024,96,(x,w,h)=>{ x.fillStyle='#46494b'; x.fillRect(0,0,w,h); x.fillStyle='#f4f4f4'; x.fillRect(0,3,w,3); x.fillRect(0,h-6,w,3);
+   x.fillStyle='#f4f4f4'; for(let i=0;i<14;i++){ x.fillRect(34,10+i*5.6,38,3); x.fillRect(w-72,10+i*5.6,38,3); } for(let i=0;i<10;i++) x.fillRect(110+i*80,h/2-2,44,4);
+   x.save(); x.translate(100,h/2); x.rotate(Math.PI/2); x.font='bold 30px sans-serif'; x.textAlign='center'; x.fillStyle='#f4f4f4'; x.fillText('09',0,0); x.restore(); x.save(); x.translate(w-100,h/2); x.rotate(-Math.PI/2); x.font='bold 30px sans-serif'; x.textAlign='center'; x.fillStyle='#f4f4f4'; x.fillText('27',0,0); x.restore(); });
+  plane(RL,RW.w,(RW.x0+RW.x1)/2,RW.z,rt,.14);
+  const tt=mk(64,64,(x,w,h)=>{ x.fillStyle='#4b4e50'; x.fillRect(0,0,w,h); x.fillStyle='#e6c84a'; x.fillRect(w/2-1,0,2,h); });
+  plane(26,180,975,-790,tt,.12); plane(300,26,1115,-717,tt,.11);
+  for(let i=0;i<5;i++){ const sx=940+i*85; plane(18,52,sx,-925,tt,.12); }
+  // 跑道邊燈
+  { const lm=new T.Mesh(new T.SphereGeometry(.45,6,4),BMAT(0xffffff)); for(let x=RW.x0;x<=RW.x1;x+=40) for(const dz of [-1,1]){ const l=lm.clone(); l.position.set(x,Hq(x,RW.z)+.4,RW.z+dz*(RW.w/2+1.5)); scene.add(l); }
+   const gm=new T.Mesh(new T.SphereGeometry(.5,6,4),BMAT(0x40ff70)), rm=new T.Mesh(new T.SphereGeometry(.5,6,4),BMAT(0xff4040)); for(let k=-2;k<=2;k++){ const a=gm.clone(); a.position.set(RW.x0-3,Hq(RW.x0,RW.z)+.4,RW.z+k*8); scene.add(a); const b2=rm.clone(); b2.position.set(RW.x1+3,Hq(RW.x1,RW.z)+.4,RW.z+k*8); scene.add(b2); } }
+  // 機堡：半圓拱形加固機庫
+  const SM=new T.MeshLambertMaterial({color:0x8a9186,side:T.DoubleSide}), DM=new T.MeshBasicMaterial({color:0x08090a}), RM=new T.MeshLambertMaterial({color:0x6e756a});
+  for(let i=0;i<5;i++){ const sx=940+i*85, sz=-952, g=new T.Group(); g.position.set(sx,Hq(sx,sz)-.2,sz);
+   const arch=new T.Mesh(new T.CylinderGeometry(12,12,28,24,1,true,Math.PI/2,Math.PI),SM); arch.rotation.x=Math.PI/2; g.add(arch);
+   const back=new T.Mesh(new T.CircleGeometry(12,24,0,Math.PI),RM); back.position.z=-14; back.rotation.y=Math.PI; g.add(back);
+   const door=new T.Mesh(new T.CircleGeometry(9.5,24,0,Math.PI),DM); door.position.z=14.05; g.add(door);
+   const rib=new T.Mesh(new T.TorusGeometry(12,.35,6,24,Math.PI),RM); rib.position.z=14; g.add(rib);
+   const rib2=rib.clone(); rib2.position.z=0; g.add(rib2); const rib3=rib.clone(); rib3.position.z=-13; g.add(rib3);
+   const pad=new T.Mesh(new T.PlaneGeometry(20,6),new T.MeshLambertMaterial({color:0x55595a})); pad.rotation.x=-Math.PI/2; pad.position.set(0,.25,17); g.add(pad);
+   if(USE_SH){ g.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } }); } scene.add(g); } }
  // 風機
  TURBINES.forEach(t=>{ const g=new T.Group(); g.position.set(t.x,t.y,t.z);
   const tw=new T.Mesh(new T.CylinderGeometry(1.2,2.2,80,8),mat(0xf2f2f2)); tw.position.y=40; g.add(tw);
@@ -1022,6 +1048,7 @@ function playerById(id){ if(id===ME.id) return ME; return REM.get(id)||null; }
 function allPlayers(){ return [ME,...REM.values()]; }
 function makeMeModel(){ if(ME.model) scene.remove(ME.model); ME.model=ACT==='scout'?makeScout(ACS.scout.col):ACS[ACT].mk?ACS[ACT].mk():makeApache(0x3d4543); shadowize(ME.model); scene.add(ME.model); }
 function resetMe(sp,air){
+ if(!air&&isJet()&&inBasePad({x:sp.x,z:sp.z})&&Math.hypot(sp.x-PL.base.x,sp.z-PL.base.z)<350) sp={x:RW.x0+30,z:RW.z,yaw:-Math.PI/2};
  ME.pos.set(sp.x,0,sp.z); ME.pos.y=groundY(sp.x,sp.z)+(air?sp.alt||120:1.55); ME.vel.set(0,0,0); ME.yaw=sp.yaw||0; ME.pitch=ME.roll=0; ME.hp=100; ME.dead=false;
  ME.gear=(air&&isJet())?0:1; ME.gearT=ME.gear; ME.cap=acCap(); ME.ammo=Object.assign({},ME.cap); ME.spd=(air&&isJet())?ACS[ACT].vmin*2:0; ME.thr=.55; ME.rotor=(air||isJet())?1:0; ME.landed=!air; ME.lockT=0; ME.lockId=0; ME.flareT=-99; ME.model.visible=true; ME.dmgTaken=0;
 }
@@ -1149,14 +1176,14 @@ function setupTouch(){
 
 /* ---------------- 飛行 ---------------- */
 const now=()=>performance.now()/1000;
-function inBasePad(p){ for(const q of BASE_PADS) if(Math.hypot(p.x-q[0],p.z-q[1])<14) return true; return Math.hypot(p.x-PL.base.x,p.z-PL.base.z)<190; }
+function inBasePad(p){ for(const q of BASE_PADS) if(Math.hypot(p.x-q[0],p.z-q[1])<14) return true; return Math.hypot(p.x-PL.base.x,p.z-PL.base.z)<340||(p.x>RW.x0-80&&p.x<RW.x1+80&&Math.abs(p.z-RW.z)<60); }
 
 /* ---------- 噴射機飛行 ---------- */
 function toggleGear(){ if(mode!=='game'||paused||ME.dead||!isJet()) return; if(ME.landed){ toast('停在地面上，起落架要放著','bad'); return; }
  ME.gear=ME.gear?0:1; sfx('clank',.5); toast(ME.gear?'⬇️ 起落架放下':'⬆️ 起落架收起','good'); }
 function jetStep(dt,fwd,turn,lift){ const A=ACS[ACT]; const fx=-Math.sin(ME.yaw), fz=-Math.cos(ME.yaw);
  if(ME.landed) ME.gear=1; ME.gearT+=((ME.gear?1:0)-ME.gearT)*clamp(dt*2.2,0,1);
- if(ME.landed){ ME.spd=clamp(ME.spd+(fwd>0?30:fwd<0?-60:-14)*dt,0,A.vmax); ME.pitch=lerp(ME.pitch,0,clamp(dt*4,0,1)); ME.roll=lerp(ME.roll,0,clamp(dt*4,0,1));
+ if(ME.landed){ ME.spd=clamp(ME.spd+(fwd>0?30:fwd<0?-60:-26)*dt,0,A.vmax); ME.pitch=lerp(ME.pitch,0,clamp(dt*4,0,1)); ME.roll=lerp(ME.roll,0,clamp(dt*4,0,1));
   ME.yaw-=turn*.7*dt*clamp(ME.spd/18,0,1); ME.thr=.5;
   if(ME.spd>A.vlift&&lift>0){ ME.landed=false; ME.pos.y+=.4; ME.pitch=.16; sfx('good',.4); }
   ME.vel.set(-Math.sin(ME.yaw)*ME.spd,0,-Math.cos(ME.yaw)*ME.spd); return; }
@@ -1175,8 +1202,8 @@ function jetGround(dt,lift,fl2,gy2,bt2,water){ const A=ACS[ACT]; const low=ME.po
  if(!low) return false;
  const vs=-ME.vel.y, onPad=inBasePad(ME.pos);
  if(water&&ME.pos.y<2){ crashMe('掉進海裡了'); return true; }
- if(onPad&&ME.spd<=A.vland&&vs<9&&Math.abs(ME.pitch)<.35&&bt2<=gy2+2&&ME.gear&&ME.gearT>.7){ ME.landed=true; ME.pos.y=fl2+1.55; ME.vel.y=0; ME.pitch=0; ME.roll=0; sfx('clank',.6); say('塔台','降落成功！可以滑行到停機坪補給。'); if(typeof unlockAch==='function') unlockAch('jet'); return false; }
- if(onPad&&ME.spd<=A.vland&&vs<9&&Math.abs(ME.pitch)<.35&&!(ME.gear&&ME.gearT>.7)){ crashMe('沒放起落架！機腹著地摔機了'); return true; }
+ if(onPad&&ME.spd<=A.vland*1.12&&vs<12&&Math.abs(ME.pitch)<.5&&bt2<=gy2+2&&ME.gear&&ME.gearT>.7){ ME.landed=true; ME.pos.y=fl2+1.55; ME.vel.y=0; ME.pitch=0; ME.roll=0; sfx('clank',.6); say('塔台','降落成功！可以滑行到停機坪補給。'); if(typeof unlockAch==='function') unlockAch('jet'); return false; }
+ if(onPad&&ME.spd<=A.vland*1.12&&vs<12&&Math.abs(ME.pitch)<.5&&!(ME.gear&&ME.gearT>.7)){ crashMe('沒放起落架！機腹著地摔機了'); return true; }
  crashMe(onPad?'降落太快，衝出跑道了':(bt2>gy2+2?'撞到大樓了':'戰機撞地了')); return true; }
 function updMe(dt){
  if(ME.dead){ ME.respawn-=dt; if(ME.respawn<=0){ centerMsg(null); respawnMe(); } return; }
