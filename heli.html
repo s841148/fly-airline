@@ -390,7 +390,9 @@ function H0(x,z){
 const WS=9000, WH=WS/2, GN=256, GS=WS/GN, AREA=3600;
 const HG=new Float32Array((GN+1)*(GN+1));
 function buildHeights(){ for(let j=0;j<=GN;j++) for(let i=0;i<=GN;i++) HG[j*(GN+1)+i]=H0(-WH+i*GS,-WH+j*GS); }
-function Hq(x,z){
+var TWH=null;
+function Hq(x,z){ if(TWH!==null&&(x<-WH||x>WH||z<-WH||z>WH)) return TWH(x,z); return HqIn(x,z); }
+function HqIn(x,z){
  let fx=(x+WH)/GS, fz=(z+WH)/GS; fx=clamp(fx,0,GN-.001); fz=clamp(fz,0,GN-.001);
  const i=fx|0, j=fz|0, u=fx-i, v=fz-j, k=j*(GN+1)+i;
  // 與三角形網格一致（PlaneGeometry 的對角線）
@@ -538,9 +540,9 @@ function buildTerrain(){
  const tex=new T.CanvasTexture(cv); tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy()); tex.minFilter=T.LinearMipmapLinearFilter;
  const terr=new T.Mesh(geo,new T.MeshLambertMaterial({map:tex})); terr.receiveShadow=USE_SH; scene.add(terr);
  // 海
- const wgeo=new T.PlaneGeometry(40000,40000); wgeo.rotateX(-Math.PI/2);
+ const wgeo=new T.PlaneGeometry(160000,160000); wgeo.rotateX(-Math.PI/2);
  const water=new T.Mesh(wgeo,USE_PBR?new T.MeshStandardMaterial({color:0x1f5f80,roughness:.32,metalness:0,transparent:true,opacity:.88,envMapIntensity:.4}):new T.MeshPhongMaterial({color:0x2d6f8f,transparent:true,opacity:.82,shininess:90,specular:0x9fc8dd}));
- water.position.set(-6000,0,0); water.renderOrder=1; scene.add(water);
+ water.position.set(-2000,0,30000); water.renderOrder=1; scene.add(water);
  // 地圖小圖
  MAPC=document.createElement('canvas'); MAPC.width=MAPC.height=900; MAPC.getContext('2d').drawImage(cv,(WH-AREA-200)/WS*TS,(WH-AREA-200)/WS*TS,(AREA*2+400)/WS*TS,(AREA*2+400)/WS*TS,0,0,900,900);
 }
@@ -1192,8 +1194,7 @@ function jetStep(dt,fwd,turn,lift){ const A=ACS[ACT]; const fx=-Math.sin(ME.yaw)
  ME.spd+=(tgt-ME.spd)*clamp(dt*.9,0,1); ME.spd=Math.max(ME.spd,A.vmin);
  ME.pitch+=lift*(A.pr||.75)*dt; if(!lift) ME.pitch*=1-clamp(dt*.7,0,1); ME.pitch=clamp(ME.pitch,-.9,.7);
  if(ME.pos.y>(A.ceil||1250)&&ME.pitch>0) ME.pitch*=1-clamp(dt*3,0,1);
- let tn=turn; const ax=Math.abs(ME.pos.x), az=Math.abs(ME.pos.z);
- if(Math.max(ax,az)>AREA+80){ const want=Math.atan2(ME.pos.x,ME.pos.z), d=wrapA(want-ME.yaw); tn=clamp(-d*2,-1,1); }
+ let tn=turn; if(twOut(ME.pos.x,ME.pos.z)>80){ const cc=twCenter(), want=Math.atan2(ME.pos.x-cc[0],ME.pos.z-cc[1]), d=wrapA(want-ME.yaw); tn=clamp(-d*2,-1,1); }
  ME.yaw-=tn*A.turn*(.55+.45*ME.spd/A.vmax)*dt;
  ME.roll=lerp(ME.roll,-tn*.95,clamp(dt*3,0,1));
  const cp=Math.cos(ME.pitch); ME.vel.set(-Math.sin(ME.yaw)*cp*ME.spd,Math.sin(ME.pitch)*ME.spd,-Math.cos(ME.yaw)*cp*ME.spd); }
@@ -1231,8 +1232,7 @@ function updMe(dt){
  ME.yaw-=turn*(A.turn-Math.min(.5*A.turn/1.35,Math.hypot(ME.vel.x,ME.vel.z)/160))*dt;
  }
  // 邊界
- const ax=Math.abs(ME.pos.x), az=Math.abs(ME.pos.z); ME.outT=Math.max(ax,az)>AREA?1:0;
- if(ax>AREA+300) ME.vel.x-=Math.sign(ME.pos.x)*40*dt; if(az>AREA+300) ME.vel.z-=Math.sign(ME.pos.z)*40*dt;
+ { const ov=twOut(ME.pos.x,ME.pos.z); ME.outT=ov>0?1:0; if(ov>300){ const cc=twCenter(); const dx=ME.pos.x-cc[0], dz=ME.pos.z-cc[1], l=Math.hypot(dx,dz)||1; ME.vel.x-=dx/l*40*dt; ME.vel.z-=dz/l*40*dt; } }
  ME.pos.addScaledVector(ME.vel,dt);
  // 姿態
  const sp=Math.hypot(ME.vel.x,ME.vel.z);
@@ -1554,7 +1554,7 @@ function cycleRadar(){ RADAR_R=RADAR_R<5000?11000:3000; toast('📡 雷達範圍
 $('radarWrap').addEventListener('pointerdown',e=>{ e.preventDefault(); cycleRadar(); });
 const radar=$('radar').getContext('2d'), compass=$('compassC').getContext('2d');
 let hudT=0;
-function nearestPlace(p){ let best='',bd=1e9; for(const k in PL){ const q=PL[k]; const d=Math.hypot(p.x-q.x,p.z-q.z)-(q.r||100); if(d<bd){ bd=d; best=q.name; } } return bd<600?best+'附近':(p.x<coastX(p.z)?'台灣海峽上空':'桃園上空'); }
+function nearestPlace(p){ if(typeof twPlace==='function'){ const t=twPlace(p); if(t) return t; } let best='',bd=1e9; for(const k in PL){ const q=PL[k]; const d=Math.hypot(p.x-q.x,p.z-q.z)-(q.r||100); if(d<bd){ bd=d; best=q.name; } } return bd<600?best+'附近':(p.x<coastX(p.z)?'台灣海峽上空':'桃園上空'); }
 function updHud(dt){
  // 準星
  const r=$('reticle'); r.style.left=AIM.sx+'px'; r.style.top=AIM.sy+'px'; r.classList.toggle('bad',!AIM.ok);
@@ -1603,7 +1603,7 @@ function drawRadar(){ const c=radar, R=82, cx=85, cy=85, rng=RADAR_R, s=R/rng; c
  c.fillStyle='rgba(200,255,200,.7)'; c.font='10px sans-serif'; c.fillText((rng/1000)+'km',cx,cy-R+12); }
 function toggleMap(on){ const o=$('mapOv'); if(on===undefined) on=o.classList.contains('hidden'); o.classList.toggle('hidden',!on); if(on) drawMap(); }
 $('mapX').onclick=()=>toggleMap(false);
-function drawMap(){ const c=$('mapC').getContext('2d'), N=900, A=AREA+200, s=N/(A*2), P=(x,z)=>[(x+A)*s,(z+A)*s];
+function drawMap(){ if(typeof drawMapTW==='function'&&TWMAPC){ drawMapTW(); return; } const c=$('mapC').getContext('2d'), N=900, A=AREA+200, s=N/(A*2), P=(x,z)=>[(x+A)*s,(z+A)*s];
  c.drawImage(MAPC,0,0); c.fillStyle='rgba(0,0,0,.15)'; c.fillRect(0,0,N,N);
  c.font='bold 25px sans-serif'; c.textAlign='center'; c.lineWidth=5; c.strokeStyle='#000';
  for(const k in PL){ const q=PL[k]; const [a,b]=P(q.x,q.z); c.fillStyle=k==='base'?'#9fd3ff':'#fff'; c.strokeText(q.name,a,b); c.fillText(q.name,a,b); }
@@ -1769,8 +1769,8 @@ const FSTARTS={
  yangmei:{n:'楊梅上空',x:PL.yangmei.x,z:PL.yangmei.z,yaw:Math.PI,alt:220},
  range:{n:'射擊訓練場上空',x:PL.range.x,z:PL.range.z,yaw:0,alt:200},
  sea:{n:'台灣海峽上空',x:Math.max(-3200,coastX(900)-1700),z:900,yaw:-Math.PI/2,alt:160}};
-function freeSpot(minD,maxD){ for(let k=0;k<50;k++){ const x=(Math.random()*2-1)*(AREA-300), z=(Math.random()*2-1)*(AREA-300); const d=Math.hypot(x-ME.pos.x,z-ME.pos.z);
-  if(d<minD||d>maxD||x<coastX(z)+120||Hq(x,z)<6||bldTop(x,z)>-1e8||Math.hypot(x-PL.base.x,z-PL.base.z)<600) continue; return [x,z]; } return null; }
+function freeSpot(minD,maxD){ for(let k=0;k<80;k++){ const an=Math.random()*6.283, dd=minD+Math.random()*(maxD-minD), x=ME.pos.x+Math.cos(an)*dd, z=ME.pos.z+Math.sin(an)*dd;
+  if(Hq(x,z)<6||bldTop(x,z)>-1e8||Math.hypot(x-PL.base.x,z-PL.base.z)<600||twOut(x,z)>-200) continue; if(Math.abs(x)<WH&&Math.abs(z)<WH&&x<coastX(z)+120) continue; return [x,z]; } return null; }
 function freeCluster(M){ const p=freeSpot(M.lvl>=2?3000:1800,4600); if(!p) return; const pool=[['truck','apc','apc','tank'],['tank','apc','truck','aa','apc'],['tank','tank','aa','sam','apc','aa']][M.lvl]; const n=3+(M.lvl>=2?1:0)+(Math.random()<.4?1:0);
  for(let i=0;i<n;i++){ const t=pool[(Math.random()*pool.length)|0]; const u=spawnUnit(t,'e',p[0]+(Math.random()-.5)*70,p[1]+(Math.random()-.5)*70,{yaw:Math.random()*6.28}); u.parked=true; } }
 const FREE={ id:'free', name:'自由模式', place:'桃園', free:true, start:START_BASE, brief:'', objs:[], tip:'',
@@ -2365,6 +2365,321 @@ function drawCockpit(dt){ const C=COCK; if(C.id!==ACT||!C.root) buildCockpit(ACT
  C.root.position.set(Math.sin(C.t*13.1)*sh+(CAM.shake>0?(Math.random()-.5)*.01:0),Math.sin(C.t*17.3)*sh+(CAM.shake>0?(Math.random()-.5)*.01:0),0);
  C.warn.visible=(MWARN>0||ME.hp<40)&&Math.floor(performance.now()/250)%2===0;
  renderer.autoClear=false; renderer.clearDepth(); renderer.render(C.scene,C.cam); renderer.autoClear=true; }
+/* ================= 全台灣地圖（比例約 1:5） =================
+   舊的桃園地圖保留在中央（座標不變），外面接上全島地形。 */
+const LX=lon=>(lon-121)*20380-2200, LZ=lat=>-(lat-24.95)*22180-250;
+const twSm=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };
+const TWQ=SET.q?1:0;
+const TWC=SET.q?150:225;
+const TWX0=-4500-TWC*Math.ceil(19500/TWC), TWX1=4500+TWC*Math.ceil(14500/TWC);
+const TWZ0=-4500-TWC*Math.ceil(4500/TWC), TWZ1=4500+TWC*Math.ceil(66500/TWC);
+const TWNX=Math.round((TWX1-TWX0)/TWC), TWNZ=Math.round((TWZ1-TWZ0)/TWC);
+const TWBOX=[-23000,18500,-8500,68500]; // 自由模式飛行範圍 x0,x1,z0,z1
+
+/* 海岸線（由北邊舊地圖邊界順時針繞一圈，最後回到舊地圖的海岸） */
+const OLDC=[]; for(let z=-4500;z<=4500;z+=500) OLDC.push([coastX(z),z]);
+const TWP=[OLDC[0],[3000,-4900],[5950,-5351],[8398,-7569],[8800,-8010],[11047,-7569],[11860,-6015],[12880,-4240],[16960,-1800],[16200,1750],[15500,7500],[10400,21265],[5500,40800],[1450,48500],[-4240,57400],[-5260,67400],[-8300,65200],[-10300,57400],[-16400,51900],[-19450,43400],[-19450,34800],[-19050,25700],[-12300,14600],[-7900,7070]].concat(OLDC.slice(1).reverse());
+function twCoastD(x,z){ let ins=false, md=1e18; const n=TWP.length;
+ for(let i=0,j=n-1;i<n;j=i++){ const xi=TWP[i][0],zi=TWP[i][1],xj=TWP[j][0],zj=TWP[j][1];
+  if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi)) ins=!ins;
+  const vx=xj-xi, vz=zj-zi, l=vx*vx+vz*vz; let t=l?((x-xi)*vx+(z-zi)*vz)/l:0; t=t<0?0:t>1?1:t; const dx=x-xi-vx*t, dz=z-zi-vz*t, d=dx*dx+dz*dz; if(d<md) md=d; }
+ md=Math.sqrt(md); return ins?md:-md; }
+
+/* 山脈（經度、緯度、真實海拔）→ 垂直縮放 0.4 */
+const TWVS=.28;
+const TWR=[
+ [2800,[[121.62,24.95,600],[121.52,24.82,1500],[121.42,24.70,2400],[121.30,24.55,2900],[121.25,24.40,3500],[121.28,24.20,3300],[121.26,24.10,3200],[121.12,23.95,3200],[121.00,23.70,3500],[120.96,23.47,3900],[120.93,23.25,3000],[120.86,22.98,2500],[120.80,22.70,2800],[120.78,22.45,2400],[120.82,22.20,1200],[120.85,22.00,600]]],
+ [1800,[[120.88,23.65,2600],[120.80,23.45,2300],[120.78,23.20,1800],[120.72,22.95,1200]]],
+ [1500,[[121.60,23.95,900],[121.45,23.55,1200],[121.30,23.20,1100],[121.20,22.90,900]]],
+ [1500,[[121.05,24.80,700],[121.10,24.58,1100],[121.05,24.35,1500],[120.88,24.12,900]]],
+ [1300,[[121.55,25.17,1100],[121.47,25.13,700]]],
+ [1600,[[121.35,25.08,250],[121.30,25.00,250]]],
+];
+TWR.forEach(r=>{ r[1]=r[1].map(p=>[LX(p[0]),LZ(p[1]),p[2]*TWVS]); });
+function twRidge(x,z){ let best=0;
+ for(const [s,P] of TWR){ for(let i=0;i<P.length-1;i++){ const a=P[i], b=P[i+1], vx=b[0]-a[0], vz=b[1]-a[1], l=vx*vx+vz*vz; let t=l?((x-a[0])*vx+(z-a[1])*vz)/l:0; t=t<0?0:t>1?1:t;
+  const dx=x-a[0]-vx*t, dz=z-a[1]-vz*t, d2=dx*dx+dz*dz; if(d2>9*s*s) continue; const h=(a[2]+(b[2]-a[2])*t)*Math.exp(-d2/(s*s)); if(h>best) best=h; } }
+ return best*(1+.2*Math.sin(x/510+Math.sin(z/830)*2)*Math.cos(z/440)); }
+function twRaw(x,z,dc){
+ if(dc<=0) return -Math.min(-dc*.05+4,160);
+ const ramp=twSm(0,1400,dc);
+ let h=1.5+Math.min(dc,7000)*.011;
+ h+=twRidge(x,z)*ramp;
+ if(dc>3500) h+=ramp*26*(.5+.5*Math.sin(x/700)*Math.cos(z/530));
+ return h; }
+
+/* 城市（x,z,半徑,名稱,規模） */
+const TWCITY=[
+ {n:'台北',x:LX(121.52),z:LZ(25.04),r:2300,t:3,H:7},{n:'基隆',x:LX(121.74)-250,z:LZ(25.13)+120,r:650,t:1},
+ {n:'新竹',x:-3300,z:5400,r:1000,t:2},{n:'苗栗',x:LX(120.82),z:LZ(24.57),r:500,t:1},
+ {n:'台中',x:LX(120.67),z:LZ(24.15),r:2000,t:3},{n:'彰化',x:LX(120.54),z:LZ(24.08),r:800,t:1},
+ {n:'南投',x:LX(120.68),z:LZ(23.91),r:500,t:1},{n:'斗六',x:LX(120.54),z:LZ(23.71),r:600,t:1},
+ {n:'嘉義',x:LX(120.45),z:LZ(23.48),r:900,t:2},{n:'台南',x:-17500,z:43000,r:1700,t:2},
+ {n:'高雄',x:-14800,z:51000,r:2200,t:3},{n:'屏東',x:LX(120.49),z:LZ(22.67),r:800,t:1},
+ {n:'宜蘭',x:LX(121.75),z:LZ(24.75),r:800,t:1},{n:'花蓮',x:9500,z:20900,r:700,t:1},
+ {n:'台東',x:100,z:47800,r:650,t:1},{n:'恆春',x:-6250,z:65200,r:400,t:0},
+];
+const TWAIR=[{n:'松山機場',x:LX(121.55),z:LZ(25.07),ang:0,len:600},{n:'清泉崗機場',x:LX(120.62),z:LZ(24.26),ang:0,len:700},{n:'高雄機場',x:LX(120.35)+300,z:LZ(22.57)-200,ang:0,len:700},{n:'花蓮機場',x:LX(121.62)-900,z:LZ(24.02),ang:0,len:700}];
+const TWLAKE={x:LX(120.91),z:LZ(23.86),r:600,y:135};
+const TWFL=[]; // 壓平區 x,z,r,R,目標高
+{ const cache=(x,z)=>twRaw(x,z,twCoastD(x,z));
+  TWCITY.forEach(c=>{ c.hc=c.H||Math.max(3,cache(c.x,c.z)); TWFL.push([c.x,c.z,c.r*1.0,c.r*1.7,c.hc]); });
+  TWAIR.forEach(a=>{ a.hc=Math.max(3,cache(a.x,a.z)); TWFL.push([a.x,a.z,a.len*.7,a.len*1.4,a.hc]); }); }
+
+/* 全島高度格 */
+const TWN=(TWNX+1)*(TWNZ+1);
+const TWF=new Float32Array(TWN), TWDC=new Float32Array(TWN), TWRAWH=new Float32Array(TWN);
+const twIdx=(i,j)=>j*(TWNX+1)+i;
+function twBuildHeights(){
+ for(let j=0;j<=TWNZ;j++){ const z=TWZ0+j*TWC;
+  for(let i=0;i<=TWNX;i++){ const x=TWX0+i*TWC, k=twIdx(i,j);
+   if(Math.abs(x)<=WH&&Math.abs(z)<=WH){ TWF[k]=HqIn(x,z); TWDC[k]=TWF[k]>0?1500:-100; TWRAWH[k]=TWF[k]; continue; }
+   const dc=twCoastD(x,z); let h=twRaw(x,z,dc);
+   if(dc>0){
+    for(const f of TWFL){ const dd=Math.hypot(x-f[0],z-f[1]); if(dd<f[3]){ const w=1-twSm(f[2],f[3],dd); h+=(f[4]-h)*w; } }
+    const dl=Math.hypot(x-TWLAKE.x,z-TWLAKE.z);
+    if(dl<1500){ h+=(Math.max(h,170)-h)*(1-twSm(700,1500,dl)); if(dl<650) h+=(112-h)*(1-twSm(450,650,dl)); } }
+   TWRAWH[k]=h; TWDC[k]=dc;
+   const dx=Math.max(Math.abs(x)-WH,0), dz=Math.max(Math.abs(z)-WH,0), d=Math.sqrt(dx*dx+dz*dz), t=twSm(0,3500,d);
+   TWF[k]=t>=1?h:HqIn(x,z)*(1-t)+h*t; } } }
+function twH(x,z){
+ let fx=(x-TWX0)/TWC, fz=(z-TWZ0)/TWC; fx=clamp(fx,0,TWNX-.001); fz=clamp(fz,0,TWNZ-.001);
+ const i=fx|0, j=fz|0, u=fx-i, v=fz-j, k=j*(TWNX+1)+i, a=TWF[k], b=TWF[k+1], c=TWF[k+TWNX+1], d=TWF[k+TWNX+2];
+ if(u+v<1) return a+(b-a)*u+(c-a)*v; return d+(c-d)*(1-u)+(b-d)*(1-v); }
+
+/* 地表顏色 */
+const TWCOL={sand:[.85,.79,.63],sea:[.2,.42,.5],pad1:[.52,.66,.35],pad2:[.43,.6,.31],pad3:[.72,.71,.4],hill:[.36,.55,.28],forest:[.22,.4,.22],dark:[.2,.35,.2],rock:[.55,.52,.45],peak:[.72,.7,.66],city:[.7,.68,.63]};
+function twColor(h,dc,x,z,out){
+ const n=.5+.5*Math.sin(x/260+Math.sin(z/410))*Math.sin(z/310), n2=.5+.5*Math.sin(x/90)*Math.sin(z/110);
+ let c;
+ if(h<=0) c=TWCOL.sea;
+ else if(dc<80&&h<40) c=TWCOL.sand;
+ else if(h<130){ c=n<.35?TWCOL.pad1:n<.7?TWCOL.pad2:TWCOL.pad3; if(n2>.85) c=TWCOL.pad1; }
+ else if(h<420){ const t=twSm(130,420,h); c=[TWCOL.hill[0]+(TWCOL.forest[0]-TWCOL.hill[0])*t,TWCOL.hill[1]+(TWCOL.forest[1]-TWCOL.hill[1])*t,TWCOL.hill[2]+(TWCOL.forest[2]-TWCOL.hill[2])*t]; }
+ else if(h<800){ const t=twSm(420,800,h); c=[TWCOL.forest[0]+(TWCOL.dark[0]-TWCOL.forest[0])*t,TWCOL.forest[1]+(TWCOL.dark[1]-TWCOL.forest[1])*t,TWCOL.forest[2]+(TWCOL.dark[2]-TWCOL.forest[2])*t]; }
+ else if(h<980){ const t=twSm(800,980,h); c=[TWCOL.dark[0]+(TWCOL.rock[0]-TWCOL.dark[0])*t,TWCOL.dark[1]+(TWCOL.rock[1]-TWCOL.dark[1])*t,TWCOL.dark[2]+(TWCOL.rock[2]-TWCOL.dark[2])*t]; }
+ else { const t=twSm(980,1100,h); c=[TWCOL.rock[0]+(TWCOL.peak[0]-TWCOL.rock[0])*t,TWCOL.rock[1]+(TWCOL.peak[1]-TWCOL.rock[1])*t,TWCOL.rock[2]+(TWCOL.peak[2]-TWCOL.rock[2])*t]; }
+ let k=.9+.2*n2*(h>130?1:.4); out[0]=c[0]*k; out[1]=c[1]*k; out[2]=c[2]*k;
+ if(h>0){ for(const cc of TWCITY){ const dd=Math.hypot(x-cc.x,z-cc.z); if(dd<cc.r*.98){ const t=(1-twSm(cc.r*.8,cc.r*.98,dd))*.85; out[0]+=(TWCOL.city[0]-out[0])*t; out[1]+=(TWCOL.city[1]-out[1])*t; out[2]+=(TWCOL.city[2]-out[2])*t; break; } } } }
+
+let TWMAPC=null;
+function twBuildTerrain(){
+ twBuildHeights();
+ TWH=twH;
+ const nv=TWN, pos=new Float32Array(nv*3), col=new Float32Array(nv*3), tmp=[0,0,0];
+ const mc=document.createElement('canvas'); mc.width=TWNX+1; mc.height=TWNZ+1; const mx=mc.getContext('2d'), mimg=mx.createImageData(TWNX+1,TWNZ+1);
+ for(let j=0;j<=TWNZ;j++){ const z=TWZ0+j*TWC;
+  for(let i=0;i<=TWNX;i++){ const x=TWX0+i*TWC, k=twIdx(i,j), inside=Math.abs(x)<WH&&Math.abs(z)<WH;
+   pos[k*3]=x; pos[k*3+1]=inside?TWF[k]-6:TWF[k]; pos[k*3+2]=z;
+   twColor(TWF[k],TWDC[k],x,z,tmp); col[k*3]=tmp[0]; col[k*3+1]=tmp[1]; col[k*3+2]=tmp[2];
+   const hl=TWF[twIdx(Math.max(i-1,0),j)], hr=TWF[twIdx(Math.min(i+1,TWNX),j)], sh=1+clamp((hl-hr)*.0022,-.45,.45);
+   const o=k*4; mimg.data[o]=clamp(tmp[0]*sh,0,1)*255; mimg.data[o+1]=clamp(tmp[1]*sh,0,1)*255; mimg.data[o+2]=clamp(tmp[2]*sh,0,1)*255; mimg.data[o+3]=255;
+   if(TWF[k]<=0){ mimg.data[o]=24; mimg.data[o+1]=70; mimg.data[o+2]=100; } } }
+ mx.putImageData(mimg,0,0); TWMAPC=mc;
+ const idx=[]; const lim=WH-TWC;
+ for(let j=0;j<TWNZ;j++){ const z0=TWZ0+j*TWC, z1=z0+TWC; for(let i=0;i<TWNX;i++){ const x0=TWX0+i*TWC, x1=x0+TWC;
+  if(x0>=-lim&&x1<=lim&&z0>=-lim&&z1<=lim) continue;
+  const a=twIdx(i,j), b=twIdx(i+1,j), c=twIdx(i,j+1), d=twIdx(i+1,j+1); idx.push(a,c,b, b,c,d); } }
+ const geo=new T.BufferGeometry(); geo.setAttribute('position',new T.BufferAttribute(pos,3)); geo.setAttribute('color',new T.BufferAttribute(col,3)); geo.setIndex(idx); geo.computeVertexNormals();
+ const m=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true})); m.frustumCulled=false; scene.add(m);
+ // 日月潭
+ const lk=new T.Mesh(new T.CircleGeometry(TWLAKE.r,28),USE_PBR?new T.MeshStandardMaterial({color:0x2a7da0,roughness:.2,metalness:0,transparent:true,opacity:.9}):new T.MeshPhongMaterial({color:0x2d7ea0,transparent:true,opacity:.9}));
+ lk.rotation.x=-Math.PI/2; lk.position.set(TWLAKE.x,TWLAKE.y,TWLAKE.z); scene.add(lk);
+}
+
+/* ---------- 道路 ---------- */
+const TWNET=[]; // {pts,w,spd,cum,len}
+const TWRIB={hw:{p:[],i:[]},st:{p:[],i:[]}};
+function twAddRoad(pts,w,spd,draw){
+ const r={pts,w,spd,cum:[0],len:0}; for(let i=1;i<pts.length;i++){ r.len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); r.cum.push(r.len); }
+ if(r.len<20) return; TWNET.push(r);
+ if(!draw) return; const B=w>=12?TWRIB.hw:TWRIB.st, step=w>=12?60:140;
+ const inSq=(p)=>Math.abs(p[0])<WH&&Math.abs(p[1])<WH;
+ const sam=[]; for(let i=0;i<pts.length-1;i++){ if(inSq(pts[i])&&inSq(pts[i+1])) { sam.push(null); continue; } const l=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]), n=Math.max(1,Math.ceil(l/step)); for(let k=0;k<n;k++){ const t=k/n; sam.push([pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t]); } if(i===pts.length-2) sam.push(pts[i+1]); }
+ // 切段畫
+ let run=[]; const flush=()=>{ if(run.length>1){ const base=B.p.length/3;
+   for(let i=0;i<run.length;i++){ const a=run[Math.max(i-1,0)], b=run[Math.min(i+1,run.length-1)]; let dx=b[0]-a[0], dz=b[1]-a[1]; const l=Math.hypot(dx,dz)||1; dx/=l; dz/=l;
+    const px=run[i][0], pz=run[i][1], y=Math.max(Hq(px,pz),0.6)+1.4; B.p.push(px-dz*w/2,y,pz+dx*w/2, px+dz*w/2,y,pz-dx*w/2); if(i>0){ const q=base+(i-1)*2; B.i.push(q,q+1,q+2, q+1,q+3,q+2); } } } run=[]; };
+ for(const s of sam){ if(!s){ flush(); continue; } run.push(s); } flush(); }
+function twBuildRoads(){
+ // 舊地圖道路（只給車子用，不重畫）
+ for(const k in ROADS){ const R=ROADS[k]; twAddRoad(R.pts,R.w,R.w>=16?22:14,false); }
+ const P=(lon,lat)=>[LX(lon),LZ(lat)];
+ const n1n=ROADS.n1.pts[0], n1s=ROADS.n1.pts[ROADS.n1.pts.length-1];
+ const cz=n=>TWCITY.find(c=>c.n===n);
+ const cp=n=>{ const c=cz(n); return [c.x,c.z]; };
+ twAddRoad([n1n,[2800,-4650],[5200,-4300],[6900,-3200],cp('台北'),[10400,-2300],[12000,-3300],cp('基隆')],20,24,true);
+ twAddRoad([n1s,[-2000,5100],cp('新竹'),[-5000,7000],cp('苗栗'),[-7400,11500],[-8300,15500],cp('台中'),cp('彰化'),cp('斗六'),cp('嘉義'),[-16000,38000],cp('台南'),cp('高雄'),cp('屏東')],20,24,true);
+ twAddRoad([cp('台北'),[10800,200],[13500,1900],cp('宜蘭'),[14500,7500],[13500,12000],[11500,17000],cp('花蓮'),[6800,29000],[4000,38000],cp('台東'),[-2500,52500],[-5500,57500],[-6500,62000],cp('恆春')],16,20,true);
+ twAddRoad([cp('台中'),[-5500,16500],[-2000,15000],[1000,16000],[6000,19500],cp('花蓮')],12,14,true);
+ twAddRoad([cp('南投'),[TWLAKE.x,TWLAKE.z+500],[-1500,22000]],12,14,true);
+ twAddRoad([cp('嘉義'),[-8500,33500],[-6240,33600]],10,12,true);
+ twAddRoad([cp('高雄'),[-12000,55000],[-10000,60000],cp('恆春')],14,18,true);
+ // 台61 西部濱海
+ { const w=[[-7900+900,7070],[-12300+900,14600],[-19050+900,25700],[-19450+900,34800],[-19450+900,43400],[-16400+900,51900]]; twAddRoad(w,16,22,true); }
+ // 城市街道
+ for(const c of TWCITY){ const S=140, ox=Math.round(c.x/S)*S, oz=Math.round(c.z/S)*S, sp=c.t>=2?10:8;
+  for(let k=-20;k<=20;k++){ const xs=ox+S/2+k*S, dx=xs-c.x; if(Math.abs(dx)>=c.r) continue; const h=Math.sqrt(c.r*c.r-dx*dx); twAddRoad([[xs,c.z-h],[xs,c.z+h]],sp,c.t>=2?11:9,true);
+   const zs=oz+S/2+k*S, dz=zs-c.z; if(Math.abs(dz)>=c.r) continue; const h2=Math.sqrt(c.r*c.r-dz*dz); twAddRoad([[c.x-h2,zs],[c.x+h2,zs]],sp,c.t>=2?11:9,true); } }
+ // 畫面
+ const mk=(B,color)=>{ if(!B.p.length) return; const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(new Float32Array(B.p),3)); g.setIndex(B.i); g.computeVertexNormals();
+  const m=new T.Mesh(g,new T.MeshLambertMaterial({color,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:T.DoubleSide})); m.frustumCulled=false; scene.add(m); };
+ mk(TWRIB.hw,0x46484c); mk(TWRIB.st,0x55575b);
+ // 路網格索引
+ TWGRID.clear();
+ TWNET.forEach((r,ri)=>{ for(let i=0;i<r.pts.length-1;i++){ const a=r.pts[i], b=r.pts[i+1], l=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(1,Math.ceil(l/120));
+   for(let k=0;k<=n;k++){ const x=a[0]+(b[0]-a[0])*k/n, z=a[1]+(b[1]-a[1])*k/n, key=Math.floor(x/400)*100003+Math.floor(z/400); let L=TWGRID.get(key); if(!L){ L=[]; TWGRID.set(key,L); } if(!L.some(e=>e[0]===ri&&e[1]===i)) L.push([ri,i]); } } });
+}
+const TWGRID=new Map();
+
+/* ---------- 城市建築 ---------- */
+function twBuildCities(){
+ const r=rng(555), cols=[0xd8d4cc,0xc8c4bc,0xb9b6b0,0xafb4b8,0xd2c6b0,0xc0b4a0,0x98a0a4,0xdedad2,0xc9b8a8,0xa9a294,0xb7c3cc];
+ const list=[]; const S=140;
+ for(const c of TWCITY){ const ox=Math.round(c.x/S)*S, oz=Math.round(c.z/S)*S, hmax=[14,30,52,98][c.t];
+  for(let bx=ox-Math.ceil(c.r/S)*S;bx<=ox+c.r;bx+=S) for(let bz=oz-Math.ceil(c.r/S)*S;bz<=oz+c.r;bz+=S){
+   const dd=Math.hypot(bx-c.x,bz-c.z); if(dd>c.r*.93) continue; const f=1-dd/c.r;
+   const nb=TWQ?4:2;
+   for(let q=0;q<nb;q++){ if(r()<.2) continue; const ox2=(q&1?1:-1)*(TWQ?31:0), oz2=(q&2?1:-1)*(TWQ?31:(r()<.5?-1:1)*20);
+    const w=TWQ?44+r()*14:80+r()*20, d=TWQ?44+r()*14:50+r()*14, h=8+r()*hmax*(.25+1.1*f*f)+(f>.6&&c.t>=3&&r()<.12?hmax*.7:0);
+    const x=bx+ox2, z=bz+oz2; if(Hq(x,z)<2) continue; list.push([x,z,w,d,h,cols[(r()*cols.length)|0]]); } } }
+ list.forEach(b=>addBld(b[0],b[1],b[2],b[3],b[4],b[5],0));
+ const geo=new T.BoxGeometry(1,1,1); geo.translate(0,.5,0);
+ const im=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color:0xffffff}),list.length), m4=new T.Matrix4(), col=new T.Color();
+ list.forEach((b,i)=>{ const y=Hq(b[0],b[1])-1; m4.makeScale(b[2],b[4]+1,b[3]); m4.setPosition(b[0],y,b[1]); im.setMatrixAt(i,m4); im.setColorAt(i,col.setHex(b[5])); });
+ im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; im.frustumCulled=false; scene.add(im);
+ // 機場跑道
+ for(const a of TWAIR){ const g=new T.Mesh(new T.PlaneGeometry(40,a.len),new T.MeshLambertMaterial({color:0x3c3d40,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})); g.rotation.x=-Math.PI/2; g.position.set(a.x,Hq(a.x,a.z)+.9,a.z); scene.add(g);
+  const l=new T.Mesh(new T.PlaneGeometry(2,a.len*.9),new T.MeshBasicMaterial({color:0xf2f2f2,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})); l.rotation.x=-Math.PI/2; l.position.set(a.x,Hq(a.x,a.z)+1,a.z); scene.add(l); }
+}
+
+/* ---------- 地標 ---------- */
+const TWLM=[]; // 名稱、位置（地圖與地名用）
+function twBuildLandmarks(){
+ const lm=(n,x,z,k)=>TWLM.push({n,x,z,k:k||'pin'});
+ // 台北101
+ { const c=TWCITY[0], x=LX(121.565)-0, z=LZ(25.034); const g=new T.Group(); const gm=mat(0x6fb7a8,{metalness:.5,roughness:.3}), y0=Hq(x,z)-1;
+  const pod=new T.Mesh(new T.BoxGeometry(46,18,46),mat(0xb8b4aa)); pod.position.y=9; g.add(pod);
+  for(let i=0;i<8;i++){ const t=new T.Mesh(new T.BoxGeometry(27-(i%2?1:0)+ (i%2)*3,26,27-(i%2?1:0)+(i%2)*3),gm); t.position.y=18+13+i*26; g.add(t); }
+  const sp=new T.Mesh(new T.CylinderGeometry(1.2,4,52,8),mat(0xc9d2d6)); sp.position.y=226+26; g.add(sp);
+  g.position.set(x,y0,z); scene.add(g); addBld(x,z,28,28,226,0x6fb7a8,0); addBld(x,z,46,46,18,0xb8b4aa,0); lm('台北101',x,z,'tower'); }
+ // 高雄85大樓
+ { const x=LX(120.30)+1800, z=LZ(22.61)+300, y0=Hq(x,z)-1, g=new T.Group(), gm=mat(0x9fb4c4,{metalness:.5,roughness:.3});
+  [-14,14].forEach(o=>{ const b=new T.Mesh(new T.BoxGeometry(18,160,28),gm); b.position.set(o,80,0); g.add(b); });
+  const top=new T.Mesh(new T.BoxGeometry(46,40,28),gm); top.position.y=170; g.add(top); const sp=new T.Mesh(new T.CylinderGeometry(1,3,30,6),mat(0xdadada)); sp.position.y=205; g.add(sp);
+  g.position.set(x,y0,z); scene.add(g); addBld(x,z,46,28,190,0x9fb4c4,0); lm('高雄85大樓',x,z,'tower'); }
+ // 鵝鑾鼻燈塔
+ { const x=LX(120.85)-700, z=LZ(21.90)-300, y0=Hq(x,z)-1; const g=new T.Group(); const b=new T.Mesh(new T.CylinderGeometry(3,5,34,12),mat(0xf2f0ea)); b.position.y=17; g.add(b); const t=new T.Mesh(new T.CylinderGeometry(4,4,5,12),mat(0x2a2a2a)); t.position.y=37; g.add(t);
+  g.position.set(x,y0,z); scene.add(g); addBld(x,z,9,9,40,0xf2f0ea,0); lm('鵝鑾鼻燈塔',x,z,'tower'); }
+ lm('日月潭',TWLAKE.x,TWLAKE.z,'lake');
+ [['玉山',120.96,23.47],['雪山',121.23,24.38],['合歡山',121.28,24.14],['阿里山',120.80,23.51],['太魯閣',121.49,24.16],['墾丁',120.80,21.98]].forEach(a=>lm(a[0],LX(a[1]),LZ(a[2]),'peak'));
+ TWAIR.forEach(a=>lm(a.n,a.x,a.z,'air'));
+}
+
+/* ---------- 車子與路人 ---------- */
+const TWCAR={n:SET.q?90:44,list:[],body:null,cab:null};
+const TWPED={n:SET.q?60:26,list:[],body:null,head:null};
+function twBuildActors(){
+ const bg=new T.BoxGeometry(2,.9,4.5); bg.translate(0,.75,0); const cg=new T.BoxGeometry(1.7,.7,2.3); cg.translate(0,1.4,-.2);
+ const bm=new T.InstancedMesh(bg,new T.MeshLambertMaterial({color:0xffffff}),TWCAR.n), cm=new T.InstancedMesh(cg,new T.MeshLambertMaterial({color:0x2a3138}),TWCAR.n);
+ const pal=[0xe8e8e8,0xc0392b,0x2c3e50,0x1f77b4,0xf1c40f,0x7f8c8d,0xe67e22,0x27ae60,0x111111];
+ const col=new T.Color();
+ for(let i=0;i<TWCAR.n;i++){ TWCAR.list.push({on:0,r:0,s:0,dir:1,off:0,spd:10,x:0,z:0,a:0}); bm.setColorAt(i,col.setHex(pal[(Math.random()*pal.length)|0])); }
+ bm.frustumCulled=false; cm.frustumCulled=false; scene.add(bm); scene.add(cm); TWCAR.body=bm; TWCAR.cab=cm;
+ const pg=new T.CylinderGeometry(.3,.3,1.35,6); pg.translate(0,.68,0); const hg=new T.SphereGeometry(.26,6,5); hg.translate(0,1.55,0);
+ const pb=new T.InstancedMesh(pg,new T.MeshLambertMaterial({color:0xffffff}),TWPED.n), ph=new T.InstancedMesh(hg,new T.MeshLambertMaterial({color:0xe2b999}),TWPED.n);
+ const pp=[0xc0392b,0x2980b9,0xf1c40f,0x27ae60,0x8e44ad,0xecf0f1,0x2c3e50,0xe67e22];
+ for(let i=0;i<TWPED.n;i++){ TWPED.list.push({on:0,x:0,z:0,a:0,t:0,v:1.4}); pb.setColorAt(i,col.setHex(pp[(Math.random()*pp.length)|0])); }
+ pb.frustumCulled=false; ph.frustumCulled=false; scene.add(pb); scene.add(ph); TWPED.body=pb; TWPED.head=ph;
+ const z=new T.Matrix4().makeScale(0,0,0); for(let i=0;i<TWCAR.n;i++){ bm.setMatrixAt(i,z); cm.setMatrixAt(i,z); } for(let i=0;i<TWPED.n;i++){ pb.setMatrixAt(i,z); ph.setMatrixAt(i,z); }
+}
+const _tq=new T.Quaternion(), _tv=new T.Vector3(), _ts=new T.Vector3(1.35,1.35,1.35), _tp=new T.Vector3(1.8,1.8,1.8), _tm=new T.Matrix4(), _ty=new T.Vector3(0,1,0), _t0=new T.Matrix4().makeScale(0,0,0);
+function twCarPos(c){ const R=TWNET[c.r], i=c.seg, a=R.pts[i], b=R.pts[i+1], l=Math.hypot(b[0]-a[0],b[1]-a[1])||1, t=c.s/l, dx=(b[0]-a[0])/l, dz=(b[1]-a[1])/l; const side=c.dir>0?1:-1;
+ c.x=a[0]+(b[0]-a[0])*t-dz*c.off*side*c.dir; c.z=a[1]+(b[1]-a[1])*t+dx*c.off*side*c.dir; c.a=Math.atan2(dx*c.dir,dz*c.dir); c.l=l; }
+function twSpawnCar(c,cam){
+ for(let k=0;k<14;k++){ const ang=Math.random()*6.283, d=150+Math.random()*2200, x=cam.x+Math.cos(ang)*d, z=cam.z+Math.sin(ang)*d, L=TWGRID.get(Math.floor(x/400)*100003+Math.floor(z/400)); if(!L) continue;
+  const e=L[(Math.random()*L.length)|0], R=TWNET[e[0]]; c.r=e[0]; c.seg=e[1]; const a=R.pts[c.seg], b=R.pts[c.seg+1]; c.s=Math.random()*(Math.hypot(b[0]-a[0],b[1]-a[1])); c.dir=Math.random()<.5?1:-1; c.spd=R.spd*(.8+Math.random()*.4); c.off=R.w*.25; c.on=1; twCarPos(c); return; }
+ c.on=0; }
+function twTick(dt){
+ if(!TWCAR.body||mode==='menu') return; const cam=camera.position;
+ if(dt>.1) dt=.1;
+ let sp=0;
+ for(let i=0;i<TWCAR.n;i++){ const c=TWCAR.list[i];
+  if(c.on){ if(Math.hypot(c.x-cam.x,c.z-cam.z)>2600) c.on=0; }
+  if(!c.on){ if(sp<10){ sp++; twSpawnCar(c,cam); } }
+  if(c.on){ const R=TWNET[c.r]; c.s+=c.dir*c.spd*dt; let g=0;
+   while(c.s>c.l&&g++<4){ c.s-=c.l; if(c.seg<R.pts.length-2) c.seg++; else { c.dir=-1; c.s=c.l; break; } twCarPos(c); }
+   while(c.s<0&&g++<4){ if(c.seg>0){ c.seg--; twCarPos(c); c.s+=c.l; } else { c.dir=1; c.s=0; break; } }
+   twCarPos(c); const y=Math.max(Hq(c.x,c.z),0)+.1;
+   _tq.setFromAxisAngle(_ty,c.a); _tv.set(c.x,y,c.z); _tm.compose(_tv,_tq,_ts); TWCAR.body.setMatrixAt(i,_tm); TWCAR.cab.setMatrixAt(i,_tm);
+  } else { TWCAR.body.setMatrixAt(i,_t0); TWCAR.cab.setMatrixAt(i,_t0); } }
+ TWCAR.body.instanceMatrix.needsUpdate=true; TWCAR.cab.instanceMatrix.needsUpdate=true; if(TWCAR.body.instanceColor) TWCAR.body.instanceColor.needsUpdate=true;
+ // 路人：只在低空、城市附近
+ const gy=Math.max(Hq(cam.x,cam.z),0), low=cam.y-gy<260; let sp2=0;
+ for(let i=0;i<TWPED.n;i++){ const p=TWPED.list[i];
+  if(p.on&&(!low||Math.hypot(p.x-cam.x,p.z-cam.z)>340)) p.on=0;
+  if(!p.on&&low&&sp2<3){ sp2++; const ang=Math.random()*6.283, d=20+Math.random()*280, x=cam.x+Math.cos(ang)*d, z=cam.z+Math.sin(ang)*d;
+   if(twInCity(x,z)&&Hq(x,z)>2&&bldTop(x,z,3)<-1e8){ p.on=1; p.x=x; p.z=z; p.a=Math.floor(Math.random()*4)*Math.PI/2; p.t=2+Math.random()*6; p.v=1.1+Math.random()*.8; } }
+  if(p.on){ p.t-=dt; if(p.t<=0){ p.t=3+Math.random()*7; p.a+=(Math.random()<.5?1:-1)*Math.PI/2; }
+   const nx=p.x+Math.cos(p.a)*p.v*dt, nz=p.z+Math.sin(p.a)*p.v*dt;
+   if(bldTop(nx,nz,2)>-1e8||!twInCity(nx,nz)){ p.a+=Math.PI; p.t=3; } else { p.x=nx; p.z=nz; }
+   const y=Math.max(Hq(p.x,p.z),0)+.05+Math.abs(Math.sin(performance.now()/180+i))*.05;
+   _tq.setFromAxisAngle(_ty,-p.a+Math.PI/2); _tv.set(p.x,y,p.z); _tm.compose(_tv,_tq,_tp); TWPED.body.setMatrixAt(i,_tm); TWPED.head.setMatrixAt(i,_tm);
+  } else { TWPED.body.setMatrixAt(i,_t0); TWPED.head.setMatrixAt(i,_t0); } }
+ TWPED.body.instanceMatrix.needsUpdate=true; TWPED.head.instanceMatrix.needsUpdate=true; if(TWPED.body.instanceColor) TWPED.body.instanceColor.needsUpdate=true;
+}
+const TWOLDC=['zhongli','dayuan','guanyin','harbor','yangmei'];
+function twInCity(x,z){
+ for(const c of TWCITY) if(Math.hypot(x-c.x,z-c.z)<c.r*.9) return true;
+ for(const k of TWOLDC){ const p=PL[k]; if(p&&Math.hypot(x-p.x,z-p.z)<p.r*.85) return true; }
+ return false; }
+
+/* ---------- 地名／邊界／地圖 ---------- */
+function twPlace(p){
+ if(Math.abs(p.x)<WH&&Math.abs(p.z)<WH) return null;
+ let best=null,bd=1e9;
+ for(const c of TWCITY){ const d=Math.hypot(p.x-c.x,p.z-c.z)-c.r; if(d<bd){ bd=d; best=c.n+(d<0?'市區上空':'附近'); } }
+ for(const l of TWLM){ const d=Math.hypot(p.x-l.x,p.z-l.z)-(l.k==='peak'?900:l.k==='lake'?700:300); if(d<bd){ bd=d; best=l.n+(l.k==='peak'?'上空':'附近'); } }
+ if(bd<600) return best;
+ const h=Hq(p.x,p.z); return h<=0?'海上':h>780?'中央山脈上空':h>250?'山區上空':'台灣上空'; }
+function twOut(x,z){ const f=MS&&MS.def&&MS.def.free; if(!f) return Math.max(Math.abs(x),Math.abs(z))-AREA; return Math.max(TWBOX[0]-x,x-TWBOX[1],TWBOX[2]-z,z-TWBOX[3]); }
+function twCenter(){ return (MS&&MS.def&&MS.def.free)?[-2000,30000]:[0,0]; }
+
+function drawMapTW(){
+ const cv=$('mapC'), W=520, H=Math.round(W*(TWZ1-TWZ0)/(TWX1-TWX0)); if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
+ const c=cv.getContext('2d'), sx=W/(TWX1-TWX0), sz=H/(TWZ1-TWZ0), P=(x,z)=>[(x-TWX0)*sx,(z-TWZ0)*sz];
+ c.imageSmoothingEnabled=true; c.drawImage(TWMAPC,0,0,W,H);
+ c.lineCap='round'; c.lineJoin='round';
+ for(const R of TWNET){ if(R.w<12) continue; c.strokeStyle=R.w>=16?'rgba(255,214,120,.95)':'rgba(255,255,255,.7)'; c.lineWidth=R.w>=16?2:1.4; c.beginPath(); R.pts.forEach((p,i)=>{ const q=P(p[0],p[1]); i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]); }); c.stroke(); }
+ c.strokeStyle='rgba(255,80,60,.8)'; c.setLineDash([4,3]); c.lineWidth=1; { const a=P(-AREA,-AREA); c.strokeRect(a[0],a[1],AREA*2*sx,AREA*2*sz); } c.setLineDash([]);
+ c.textAlign='center'; c.lineWidth=3; c.strokeStyle='#000'; c.font='bold 13px sans-serif';
+ for(const ct of TWCITY){ const q=P(ct.x,ct.z); c.fillStyle='#fff'; c.strokeText(ct.n,q[0],q[1]-3); c.fillText(ct.n,q[0],q[1]-3); }
+ c.font='bold 12px sans-serif';
+ for(const l of TWLM){ const q=P(l.x,l.z); c.fillStyle=l.k==='peak'?'#ffe9a8':l.k==='air'?'#b7e3ff':'#fff'; c.strokeText((l.k==='peak'?'▲':l.k==='air'?'✈':'★')+l.n,q[0],q[1]-3); c.fillText((l.k==='peak'?'▲':l.k==='air'?'✈':'★')+l.n,q[0],q[1]-3); }
+ { const q=P(PL.base.x,PL.base.z); c.font='bold 13px sans-serif'; c.fillStyle='#9fd3ff'; c.strokeText('龍潭基地',q[0],q[1]); c.fillText('龍潭基地',q[0],q[1]); const t=P(-3000,-1500); c.strokeText('桃園',t[0]+30,t[1]); c.fillStyle='#fff'; c.fillText('桃園',t[0]+30,t[1]); }
+ c.fillStyle='#bfe6ff'; c.font='bold 16px sans-serif'; { const q=P(-18000,5000); c.strokeText('台灣海峽',q[0],q[1]); c.fillText('台灣海峽',q[0],q[1]); const e=P(15500,35000); c.strokeText('太平洋',e[0],e[1]); c.fillText('太平洋',e[0],e[1]); }
+ if(MS&&MS.marks) for(const m of MS.marks){ const [a,b]=P(m[0],m[1]); c.fillStyle='#ffd75e'; c.beginPath(); c.arc(a,b,5,0,7); c.fill(); c.strokeStyle='#000'; c.lineWidth=1.5; c.stroke(); }
+ for(const u of UNITS.values()){ if(!u.alive) continue; const [a,b]=P(u.pos.x,u.pos.z); c.fillStyle=u.side==='e'?'#ff4a3a':u.side==='t'?'#ffd75e':'#4fb4ff'; c.fillRect(a-1.5,b-1.5,3,3); }
+ for(const p of [...REM.values()]){ const [a,b]=P(p.pos.x,p.pos.z); c.fillStyle='#7dff7d'; c.beginPath(); c.arc(a,b,3,0,7); c.fill(); }
+ { const [a,b]=P(ME.pos.x,ME.pos.z); c.save(); c.translate(a,b); c.rotate(-ME.yaw); c.fillStyle='#fff'; c.strokeStyle='#000'; c.lineWidth=1.5; c.beginPath(); c.moveTo(0,-9); c.lineTo(6,6); c.lineTo(0,3); c.lineTo(-6,6); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+ c.fillStyle='#fff'; c.textAlign='left'; c.font='11px sans-serif'; c.strokeStyle='#000'; c.lineWidth=3; c.strokeText('示意地圖・比例約 1:5　🟥敵軍 🟦友軍 🟡任務目標',6,H-6); c.fillText('示意地圖・比例約 1:5　🟥敵軍 🟦友軍 🟡任務目標',6,H-6);
+}
+
+/* ---------- 自由模式新起點 ---------- */
+{ const S=(n,x,z,yaw,alt)=>({n,x,z,yaw,alt});
+ const t=TWCITY[0], tc=TWCITY.find(c=>c.n==='台中'), kh=TWCITY.find(c=>c.n==='高雄'), hl=TWCITY.find(c=>c.n==='花蓮'), tn=TWCITY.find(c=>c.n==='台南');
+ Object.assign(FSTARTS,{
+  taipei:S('台北101上空',LX(121.565)+300,LZ(25.034)+300,Math.PI,330),
+  taichung:S('台中市上空',tc.x,tc.z,0,260), tainan:S('台南上空',tn.x,tn.z,0,230),
+  kaohsiung:S('高雄上空（85大樓）',LX(120.30)+1800,LZ(22.61)+900,Math.PI,280),
+  hualien:S('花蓮上空',hl.x,hl.z,0,240),
+  sunmoon:S('日月潭上空',TWLAKE.x,TWLAKE.z,0,480),
+  yushan:S('玉山上空',LX(120.96),LZ(23.47),0,1900),
+  alishan:S('阿里山上空',LX(120.80),LZ(23.51),0,1200),
+  kenting:S('墾丁・鵝鑾鼻上空',LX(120.85)-700,LZ(21.90)-900,0,200) }); }
+
+/* ---------- 建立 ---------- */
+function buildTaiwan(){ const t=[performance.now()]; const L=n=>{ t.push(performance.now()); console.log("TW",n,Math.round(t[t.length-1]-t[t.length-2])); }; twBuildTerrain(); L("terrain"); twBuildRoads(); L("roads"); twBuildCities(); L("cities"); twBuildLandmarks(); twBuildActors(); L("actors"); }
 
 /* ---------------- 連線（房間代碼） ---------------- */
 const NET={on:false,host:false,code:'',myId:'H',conns:new Map(),hc:null,peer:null,bc:null,n:0,ver:1,tS:0,tP:0};
@@ -2524,6 +2839,7 @@ function loop(){
  const tnow=performance.now(); let dt=Math.min(.05,(tnow-last)/1000); last=tnow;
  if(mode==='load') return;
  for(const t of TURBINES) t.rot.rotation.z+=dt*1.1;
+ twTick(dt);
  if(mode==='title'||mode==='menu'){
   titleA+=dt*.08; poseModel(ME.model,ME.pos,ME.yaw,0,0,1,dt);
   const hp=ME.pos.clone(); if(mode==='title'){ hp.y+=40+Math.sin(titleA*3)*1.5; ME.model.position.copy(hp); ME.model.rotation.z=Math.sin(titleA*2)*.05; }
@@ -2558,6 +2874,7 @@ async function boot(){
  await loadStep(10,'產生地形…'); buildEnv(); buildTerrain();
  await loadStep(55,'蓋房子、風力發電機…'); buildCity();
  await loadStep(75,'種樹…'); buildTrees();
+ await loadStep(82,'蓋全台灣…'); buildTaiwan();
  await loadStep(90,'整備阿帕契…'); makeMeModel();
  if(QS.get('unlock')==='1') PROG.unlockAll=1;
  await loadStep(100,'完成！'); console.log('boot ms',Math.round(performance.now()));
