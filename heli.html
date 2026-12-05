@@ -503,13 +503,23 @@ const RAINGEO=new T.BufferGeometry(); RAINGEO.setAttribute('position',new T.Buff
 const RAIN=new T.LineSegments(RAINGEO,new T.LineBasicMaterial({color:0xaec4d8,transparent:true,opacity:.35,fog:false,depthWrite:false})); RAIN.visible=false; RAIN.frustumCulled=false; RAIN.renderOrder=8; scene.add(RAIN);
 function updRain(dt){ if(!RAIN.visible) return; RAIN.position.copy(camera.position); for(let i=0;i<RN;i++){ let y=RAIN_Y[i]-62*dt; if(y<-30) y+=90; RAIN_Y[i]=y; RAIN_P[i*6+1]=y; RAIN_P[i*6+4]=y+2.2; } RAINGEO.attributes.position.needsUpdate=true; }
 let thT=12;
-function envTick(dt){ if(typeof fxTick==='function') fxTick(dt); SKYU.t.value+=dt; if(window.WATU) WATU.time.value=SKYU.t.value; SKYU.cp.value.set(camera.position.x*.00004,camera.position.z*.00004); if(FLASH>0){ FLASH-=dt; hemi.intensity=HEMI_BASE+Math.max(0,FLASH)*6; if(FLASH<=0) hemi.intensity=HEMI_BASE; }
+let RAINC=null,RAINX=null,DROPS=[];
+function rainTick(dt){ const on=CURENV&&CURENV.w==='rain'&&typeof CAM!=='undefined'&&CAM.mode===1&&mode==='game'&&!SET.q;
+ if(!on&&!DROPS.length){ if(RAINC) RAINC.style.display='none'; return; }
+ if(!RAINC){ RAINC=document.createElement('canvas'); RAINC.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1'; document.body.appendChild(RAINC); RAINX=RAINC.getContext('2d'); }
+ RAINC.style.display=''; if(RAINC.width!==innerWidth/2|0){ RAINC.width=innerWidth/2|0; RAINC.height=innerHeight/2|0; }
+ const W=RAINC.width,H=RAINC.height; RAINX.clearRect(0,0,W,H);
+ if(on&&DROPS.length<45&&Math.random()<dt*22) DROPS.push({x:Math.random()*W,y:Math.random()*H,r:2+Math.random()*4,a:1,v:0,t:0,m:Math.random()<.4});
+ for(let i=DROPS.length-1;i>=0;i--){ const d=DROPS[i]; d.t+=dt; if(d.m){ d.v+=dt*30; d.y+=d.v*dt; } d.a=(on?1:0)-Math.min(1,d.t/6)*.9; if(d.a<=.02||d.y>H+10){ DROPS.splice(i,1); continue; }
+  const g=RAINX.createRadialGradient(d.x-d.r*.3,d.y-d.r*.3,0,d.x,d.y,d.r*1.2); g.addColorStop(0,'rgba(255,255,255,'+.55*d.a+')'); g.addColorStop(.7,'rgba(190,215,235,'+.18*d.a+')'); g.addColorStop(1,'rgba(190,215,235,0)');
+  RAINX.fillStyle=g; RAINX.beginPath(); RAINX.ellipse(d.x,d.y,d.r,d.r*(d.m?1.5:1.1),0,0,6.283); RAINX.fill(); } }
+function envTick(dt){ rainTick(dt); if(window.cdeck){ cdeck.position.x=camera.position.x; cdeck.position.z=camera.position.z; CDU.time.value=SKYU.t.value; } if(typeof lightTick==='function') lightTick(dt); if(typeof fxTick==='function') fxTick(dt); SKYU.t.value+=dt; if(window.WATU) WATU.time.value=SKYU.t.value; SKYU.cp.value.set(camera.position.x*.00004,camera.position.z*.00004); if(FLASH>0){ FLASH-=dt; hemi.intensity=HEMI_BASE+Math.max(0,FLASH)*6; if(FLASH<=0) hemi.intensity=HEMI_BASE; }
  if(CURENV.w==='rain'&&mode==='game'){ thT-=dt; if(thT<=0){ thT=14+Math.random()*30; FLASH=.22; setTimeout(()=>{ if(AU.ctx&&CURENV.w==='rain'){ nz(.08,6000,1500,'highpass',.4); nz(2.8,380,40,'lowpass',.8,0,.8); tone(48,1.6,.4,'sine',24); } },300+Math.random()*1800); } } }
 function envName(){ return ({day:'白天',dusk:'黃昏',night:'夜晚'})[CURENV.t]+'・'+({clear:'晴',cloudy:'多雲',fog:'起霧',rain:'下雨'})[CURENV.w]; }
 function applyEnv(t,w){ const E=ENVS[t]||ENVS.day, W=WEAS[w]||WEAS.clear; CURENV.t=ENVS[t]?t:'day'; CURENV.w=WEAS[w]?w:'clear';
  SUNDIR.set(E.sd[0],E.sd[1],E.sd[2]).normalize(); SKYU.sd.value.copy(SUNDIR);
  const gray=new T.Color(.55,.58,.62).multiplyScalar(CURENV.t==='night'?.12:CURENV.t==='dusk'?.55:1);
- SKYU.hor.value.setRGB(E.hor[0],E.hor[1],E.hor[2]).lerp(gray,W.g); SKYU.top.value.setRGB(E.top[0],E.top[1],E.top[2]).lerp(gray,W.g*.9); SKYU.sc.value.setRGB(E.sc[0],E.sc[1],E.sc[2]); SKYU.si.value=E.si*(1-W.g*.85); if(window.WATU) WATU.lum.value=CURENV.t==='night'?.16:CURENV.t==='dusk'?.62:1; { const cc=CLC[CURENV.t]||CLC.day, dk=1-W.g*.45; SKYU.cv.value=W.cv; SKYU.cl.value.setRGB(cc[0][0],cc[0][1],cc[0][2]).lerp(gray,W.g*.6); SKYU.cs.value.setRGB(cc[1][0]*dk,cc[1][1]*dk,cc[1][2]*dk); } SKYU.star.value=E.star*(1-W.g);
+ SKYU.hor.value.setRGB(E.hor[0],E.hor[1],E.hor[2]).lerp(gray,W.g); SKYU.top.value.setRGB(E.top[0],E.top[1],E.top[2]).lerp(gray,W.g*.9); SKYU.sc.value.setRGB(E.sc[0],E.sc[1],E.sc[2]); SKYU.si.value=E.si*(1-W.g*.85); if(window.WATU) WATU.lum.value=CURENV.t==='night'?.16:CURENV.t==='dusk'?.62:1; { const cc=CLC[CURENV.t]||CLC.day, dk=1-W.g*.45; SKYU.cv.value=W.cv; if(window.cdeck){ const cv=({clear:0,cloudy:.78,fog:.92,rain:1.05})[CURENV.w]||0; CDU.cov.value=cv; cdeck.visible=cv>0; CDU.ccl.value.copy(SKYU.cl.value); CDU.ccs.value.copy(SKYU.cs.value); } SKYU.cl.value.setRGB(cc[0][0],cc[0][1],cc[0][2]).lerp(gray,W.g*.6); SKYU.cs.value.setRGB(cc[1][0]*dk,cc[1][1]*dk,cc[1][2]*dk); } SKYU.star.value=E.star*(1-W.g);
  const fc=new T.Color(E.fog).lerp(gray,W.g*.8); scene.fog.color.copy(fc); scene.background=fc.clone(); scene.fog.near=W.fn; scene.fog.far=W.ff||(SET.q?12500:8000);
  sun.color.set(E.sun); sun.intensity=(USE_PBR?E.sunI:E.sunI*.76)*W.k; hemi.color.set(E.hemiS); hemi.groundColor.set(E.hemiG); HEMI_BASE=hemi.intensity=(USE_PBR?E.hemiI:E.hemiI*1.24)*(1+W.g*.35);
  NL.intensity=CURENV.t==='night'?2.4:CURENV.t==='dusk'?.5:0; RAIN.visible=!!W.rain; PARTK=E.pk; FLASH=0; thT=8;
@@ -609,6 +619,15 @@ const WATM=new T.ShaderMaterial({uniforms:WATU,transparent:true,fog:true,
  +' col=mix(col,vec3(.93,.96,1.)*max(lum,.25),fm*.85*(1.-smoothstep(3000.,9000.,dist)*.7)); gl_FragColor=vec4(col,mix(.97,.5,sh*.85));\n#include <fog_fragment>\n}'});
 window.WATU=WATU; const water=new T.Mesh(wgeo,WATM);
 water.position.set(-2000,0,30000); water.renderOrder=1; scene.add(water);
+const CDU=T.UniformsUtils.merge([T.UniformsLib.fog,{ccl:{value:new T.Color(1,1,1)},ccs:{value:new T.Color(.6,.68,.78)},cov:{value:0},time:{value:0},sc:SKYU.sc,sd:SKYU.sd}]);
+const CDM=new T.ShaderMaterial({uniforms:CDU,transparent:true,depthWrite:false,fog:false,side:T.DoubleSide,
+ vertexShader:'varying vec3 vW;\n#include <fog_pars_vertex>\nvoid main(){ vec4 wp=modelMatrix*vec4(position,1.); vW=wp.xyz; vec4 mvPosition=viewMatrix*wp; gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}',
+ fragmentShader:'uniform vec3 ccl,ccs,sc,sd; uniform float cov,time; varying vec3 vW;\n#include <fog_pars_fragment>\n'
+ +'float h2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); } float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y); }'
+ +'float fb(vec2 p){ float a=.5,s=0.; for(int i=0;i<'+(SET.q?2:4)+';i++){ s+=a*vn(p); p=p*2.03+vec2(7.1,3.3); a*=.5; } return s; }'
+ +'void main(){ vec2 p=vW.xz*.00035+vec2(time*.004,time*.0015); float n=fb(p); float m=smoothstep(1.02-cov,1.02-cov+.28,n); float lit=clamp((n-.35)*1.6,0.,1.); vec3 col=mix(ccs,ccl,lit); float sun=pow(max(dot(normalize(vec3(sd.x,.0,sd.z)),normalize(vec3(vW.x-cameraPosition.x,0.,vW.z-cameraPosition.z))),0.),6.); col+=sc*.12*sun*(1.-lit);'
+ +'float d=length(cameraPosition.xz-vW.xz); m*=1.-smoothstep(18000.,52000.,d); gl_FragColor=vec4(col,m*.96);\n#include <fog_fragment>\n}'});
+const cdeck=new T.Mesh(new T.PlaneGeometry(130000,130000),CDM); cdeck.rotation.x=-Math.PI/2; cdeck.position.y=1500; cdeck.renderOrder=2; cdeck.visible=false; cdeck.frustumCulled=false; scene.add(cdeck); window.CDU=CDU; window.cdeck=cdeck;
  // 地圖小圖
  MAPC=document.createElement('canvas'); MAPC.width=MAPC.height=900; MAPC.getContext('2d').drawImage(cv,(WH-AREA-200)/WS*TS,(WH-AREA-200)/WS*TS,(AREA*2+400)/WS*TS,(AREA*2+400)/WS*TS,0,0,900,900);
 }
@@ -916,7 +935,14 @@ function boom(pos,size,noSound){ size=size||1; const r=Math.random;
  part(FIRE_T,pos,{add:1,s:9*size,s1:2*size,life:.12,op:1});
  for(let i=0;i<(hq?10:5)+size*3;i++) part(FIRE_T,pos,{add:1,s:1.1,s1:.3,life:.5+r()*.5,g:-16,v:V3((r()-.5)*70*size,12+r()*45*size,(r()-.5)*70*size)});
  if(size>=1.2&&pos.y-groundY(pos.x,pos.z)<12) for(let i=0;i<(hq?8:4);i++){ const a=i/(hq?8:4)*6.283; part(SMOKE_T,pos,{s:5*size,s1:16*size,life:1.6,op:.55,v:V3(Math.cos(a)*18*size,1.5,Math.sin(a)*18*size)}); }
+ if(size>=1){ part(FIRE_T,pos,{add:1,s:2*size,s1:34*size,life:.45,op:.55});
+  const nd=(SET.q?4:9)+(size*3|0); for(let i=0;i<nd;i++) part(DSMOKE_T,pos,{s:1.2,s1:.9,life:1.1+r()*.8,op:1,g:-22,v:V3((r()-.5)*40*size,10+r()*32*size,(r()-.5)*40*size)});
+  const cn=SET.q?3:6; for(let i=0;i<cn;i++) part(DSMOKE_T,V3(pos.x,pos.y+i*3.2*size,pos.z),{s:5*size,s1:16*size,life:3.4+i*.35,op:.7,v:V3((r()-.5)*2,5+i*1.4,(r()-.5)*2)});
+  boomLight(pos,size); }
  if(!noSound) sfxAt('boom',pos,size); }
+let BLIGHT=null,BLT=0; if(!SET.q){ BLIGHT=new T.PointLight(0xffa040,0,260,2); BLIGHT.position.set(0,-500,0); scene.add(BLIGHT); }
+function boomLight(pos,size){ if(!BLIGHT) return; BLIGHT.position.copy(pos); BLIGHT.position.y+=6; BLIGHT.intensity=3.5*Math.min(size,2.5); BLT=.35; }
+function lightTick(dt){ if(BLIGHT&&BLT>0){ BLT-=dt; BLIGHT.intensity*=Math.max(0,1-dt*6); if(BLT<=0) BLIGHT.intensity=0; } }
 function puff(pos,tex,s,life,v){ part(tex||SMOKE_T,pos,{s:s||1.5,s1:(s||1.5)*3,life:life||1,op:.7,v:v||V3(0,1,0)}); }
 function spark(pos){ part(FIRE_T,pos,{add:1,s:1.5,s1:3,life:.15}); }
 function splash(pos){ for(let i=0;i<3;i++) part(WATER_T,V3(pos.x,.4,pos.z),{s:1.5,s1:4,life:.8,v:V3((Math.random()-.5)*3,6+Math.random()*5,(Math.random()-.5)*3),g:-18}); }
@@ -1060,14 +1086,14 @@ const UT={
  boat:{hp:65,name:'登陸艇',score:120,r:7,spd:10,arm:{gun:.6,rkt:1,hf:1}},
  aaboat:{hp:80,name:'武裝快艇',score:200,r:7,spd:9,arm:{gun:.6,rkt:1,hf:1}},
  heli:{hp:110,name:'敵方直升機',score:420,r:7,spd:48,arm:{gun:1,rkt:1,hf:1},air:1},
- ftank:{hp:220,name:'M1A2T 戰車',r:4.5,spd:6,arm:{gun:.3,rkt:.7,hf:1}},
+ ftank:{hp:140,name:'M1A2T 戰車',r:4.5,spd:6,arm:{gun:.3,rkt:.7,hf:1}},
  uh60:{hp:400,name:'UH-60M 黑鷹',r:8,spd:45,arm:{gun:1,rkt:1,hf:1},air:1},
  cm32:{hp:120,name:'雲豹甲車',r:4,spd:9,arm:{gun:.6,rkt:1,hf:1}},
  fboat:{hp:170,name:'巡邏艇',r:7,spd:10,arm:{gun:.6,rkt:1,hf:1}},
  fsam:{hp:160,name:'天弓防空飛彈車',r:5,spd:0,arm:{gun:.4,rkt:.8,hf:1}},
  fheli:{hp:210,name:'友軍阿帕契',r:7,spd:52,arm:{gun:1,rkt:1,hf:1},air:1},
  inf:{hp:14,name:'敵軍步兵',score:40,r:1.2,spd:3.2,arm:{gun:1.2,rkt:1,hf:1}},
- finf:{hp:34,name:'我軍步兵',r:1.2,spd:0,arm:{gun:1,rkt:1,hf:1}},
+ finf:{hp:18,name:'我軍步兵',r:1.2,spd:0,arm:{gun:1,rkt:1,hf:1}},
  target:{hp:40,name:'靶車',score:80,r:4,spd:0,arm:{gun:1,rkt:1,hf:1}},
  bunker:{hp:90,name:'碉堡靶',score:100,r:5,spd:0,arm:{gun:.4,rkt:1,hf:1}},
 };
@@ -1175,7 +1201,7 @@ function updProj(dt){
    p.spd=Math.min(430,p.spd+260*dt); let tp=null; const u=UNITS.get(p.tgt); if(u&&u.alive){ tp=u.pos.clone(); tp.y+=1.5; } else if(p.tgtP) tp=p.tgtP;
    if(tp){ if(u&&u.alive) p.tgtP=tp; const want=tp.clone().sub(p.pos); const dist=want.length(); if(dist>1500&&!(u&&u.air)) want.y+=Math.min(dist*.1,700); want.normalize();
     if(p.t>.35){ const cur=p.vel.clone().normalize(); cur.lerp(want,clamp(dt*4,0,1)).normalize(); p.vel.copy(cur).multiplyScalar(p.spd); } }
-   p.smT-=dt; part(FIRE_T,p.pos,{add:1,s:2.6,s1:.7,life:.1}); if(p.smT<=0){ p.smT=.03; puff(p.pos,SMOKE_T,1.2,2.2,V3(0,.5,0)); }
+   p.smT-=dt; part(FIRE_T,p.pos,{add:1,s:2.6,s1:.7,life:.1}); if(p.smT<=0){ p.smT=.03; puff(p.pos,SMOKE_T,1.3,3.6,V3((Math.random()-.5)*.8,.6,(Math.random()-.5)*.8)); }
   } else if(p.k==='eMis'){
    p.spd=Math.min(330,p.spd+150*dt);
    let tp=null; if(p.decoy) tp=p.decoyP; else { const pl=p.tgt==='U'?UNITS.get(p.tgtU):playerById(p.tgt); if(pl&&!pl.dead&&pl.alive!==false) tp=pl.pos.clone(); }
@@ -1183,9 +1209,9 @@ function updProj(dt){
     // 熱焰彈
     if(!p.decoy&&p.tgt!=='U'){ const pl=playerById(p.tgt); if(pl&&performance.now()/1000-pl.flareT<1.6&&pl.pos.distanceTo(p.pos)<1600){ if(p.flChk!==pl.flareT){ p.flChk=pl.flareT; if(Math.random()<.82){ p.decoy=true; p.decoyP=pl.pos.clone().add(V3(Math.random()*60-30,-30,Math.random()*60-30)); if(pl===ME) toast('✨ 飛彈被熱焰彈騙走了！','good'); else sendTo(pl.id,{t:'dodge'}); } } } }
    } else if(!host&&p.tgtP){ p.pos.lerp(p.tgtP,clamp(dt*8,0,1)); }
-   p.smT-=dt; part(FIRE_T,p.pos,{add:1,s:3,s1:.8,life:.1}); if(p.smT<=0){ p.smT=.025; puff(p.pos,SMOKE_T,1.6,2.6,V3(0,.3,0)); }
-  } else if(p.k==='rkt'){ p.smT-=dt; if(p.smT<=0){ p.smT=.03; puff(p.pos,SMOKE_T,.9,.9,V3(0,.4,0)); } p.vel.y-=4*dt; }
-  else if(p.k==='flare'){ part(FIRE_T,p.pos,{add:1,s:5+Math.random()*3,s1:2,life:.09}); p.vel.y-=12*dt; p.vel.multiplyScalar(1-dt*.8); if(Math.random()<.4) puff(p.pos,SMOKE_T,1,1.2,V3(0,.5,0)); }
+   p.smT-=dt; part(FIRE_T,p.pos,{add:1,s:3,s1:.8,life:.1}); if(p.smT<=0){ p.smT=.025; puff(p.pos,SMOKE_T,1.8,3.8,V3((Math.random()-.5)*.8,.4,(Math.random()-.5)*.8)); }
+  } else if(p.k==='rkt'){ p.smT-=dt; if(p.smT<=0){ p.smT=.03; puff(p.pos,SMOKE_T,1.0,1.8,V3(0,.4,0)); part(FIRE_T,p.pos,{add:1,s:1.8,s1:.5,life:.08}); } p.vel.y-=4*dt; }
+  else if(p.k==='flare'){ part(FIRE_T,p.pos,{add:1,s:9+Math.random()*5,s1:3,life:.1}); part(FIRE_T,p.pos,{add:1,s:2.5,s1:1,life:.5,op:.8}); p.vel.y-=12*dt; p.vel.multiplyScalar(1-dt*.8); if(Math.random()<.4) puff(p.pos,SMOKE_T,1,1.2,V3(0,.5,0)); }
   else { p.vel.y-=9.8*dt*.5; }
   if(!(p.k==='eMis'&&!host&&p.tgtP)) p.pos.addScaledVector(p.vel,dt);
   orient(p);
@@ -1350,7 +1376,7 @@ function updMe(dt){
 function respawnMe(){ const r=ME.rsp; ME.rsp=null; if(r&&r.n!=='龍潭基地'){ resetMe({x:r.x,z:r.z,yaw:r.yaw},false); toast('🛫 已在'+r.n+'重新出發','good'); if(isClient()) NET.send({t:'alive'}); return; } const p=BASE_PADS[(hash2(ME.id.charCodeAt(0),ME.id.length)*4)|0]; resetMe({x:p[0],z:p[1],yaw:Math.PI/2},false); if(isClient()) NET.send({t:'alive'}); }
 function poseModel(m,pos,yaw,pitch,roll,rotor,dt){ m.position.copy(pos); m.rotation.set(0,0,0); m.rotation.order='YXZ'; m.rotation.y=yaw; m.rotation.x=pitch; m.rotation.z=roll; const u=m.userData;
  if(u.gear){ const gt=m===ME.model?ME.gearT:1; u.gear.visible=gt>.04; u.gear.scale.y=Math.max(.01,gt); }
- if(u.flame){ u.flame.visible=rotor>.5&&m===ME.model; u.flame.scale.set(1,.7+Math.random()*.6,1); }
+ if(u.flame){ u.flame.visible=rotor>.5&&m===ME.model; { const th=m===ME.model?(ME.thr||.5):.6; u.flame.scale.set(.8+th*.4,(.35+th*.9)*(.85+Math.random()*.3),.8+th*.4); } }
  if(u.rotor){ u.rotor.rotation.y+=dt*rotor*28; u.tail.rotation.x+=dt*rotor*60; if(u.disc) u.disc.material.opacity=rotor>.6?.18:0; } }
 
 /* ---------------- 瞄準與武器 ---------------- */
@@ -1498,7 +1524,7 @@ function aiUnit(u,dt){
  const gR={tank:1300,ftank:1300,apc:600,cm32:700,fboat:1500,aaboat:900,inf:380,finf:380}[type]; const mg=type==='apc'||type==='cm32'||type==='inf'||type==='finf';
  if(gR&&u.cd<=0){ const en=nearestUnit(u.pos,u.side==='e'?'f':'e',gR,x=>!x.air);
   if(en&&(!airT||type==='ftank'||Math.random()<.5)){ aimTurret(u,en[0].pos,dt*20); const from=top.clone(); const to=en[0].pos.clone(); to.y+=1.5; to.x+=(Math.random()-.5)*6; to.z+=(Math.random()-.5)*6;
-   visTracer(mg?(u.side==='e'?'eGun':'fGun'):'shell',from,to.clone().sub(from)); PEND.push({t:en[1]/900,unit:en[0].id,v:mg?(type==='inf'||type==='finf'?3:6):(u.side==='f'?28:16)*(en[0].type==='ftank'?.5:1)}); u.cd=mg?(type==='inf'||type==='finf'?2.2:1.5):4+Math.random()*2; u.hold=(type==='ftank'||u.parked)?0:1.2; return; } }
+   visTracer(mg?(u.side==='e'?'eGun':'fGun'):'shell',from,to.clone().sub(from)); PEND.push({t:en[1]/900,unit:en[0].id,v:mg?(type==='inf'||type==='finf'?3:6):(u.side==='f'?14:20)*(en[0].type==='ftank'?.5:1)}); u.cd=mg?(type==='inf'||type==='finf'?2.2:1.5):4+Math.random()*2; u.hold=(type==='ftank'||u.parked)?0:1.2; return; } }
  if(!airT) { if(u.model.userData.tur&&!gR) u.model.userData.tur.rotation.y*=.98; return; }
  aimTurret(u,airT.pos,dt);
  if(!los(top,airT.pos)){ u.lock=0; return; }
@@ -1911,31 +1937,31 @@ function invSite(M){ if(typeof TWBASE==='undefined') return null; const o=M.def.
  return best; }
 function invInit(M){ const s=invSite(M); if(!s){ M.inv=false; M.ecnt=6; return; } const b=s.b, dx=s.dx, dz=s.dz, px=-dz, pz=dx;
  M.ib=b; M.dir=[dx,dz]; M.beach=[b.x+dx*s.d,b.z+dz*s.d]; M.bh=100; M.iw=0; M.iT=18; M.iDone=false;
- const put=(t,x,z)=>{ if(Hq(x,z)<1) return; const u=spawnUnit(t,'f',x,z,{yaw:Math.atan2(-dx,-dz)+(Math.random()-.5)*.5}); u.parked=true; };
- for(let i=0;i<2;i++) put('ftank',M.beach[0]-dx*140+px*(i?55:-55),M.beach[1]-dz*140+pz*(i?55:-55));
- const ni=SET.q?3:5; for(let i=0;i<ni;i++) put('finf',M.beach[0]-dx*(90+Math.random()*40)+px*(i-(ni-1)/2)*26,M.beach[1]-dz*(90+Math.random()*40)+pz*(i-(ni-1)/2)*26);
- for(let i=0;i<2;i++) put('ftank',b.x+dx*190+px*(i?70:-70),b.z+dz*190+pz*(i?70:-70));
+ const put=(t,x,z)=>{ if(Hq(x,z)<1) return; const u=spawnUnit(t,'f',x,z,{yaw:Math.atan2(-dx,-dz)+(Math.random()-.5)*.5}); u.parked=true; u.hp=u.maxhp=u.hp*.55; };
+ for(let i=0;i<1;i++) put('ftank',M.beach[0]-dx*140+px*(i?55:-55),M.beach[1]-dz*140+pz*(i?55:-55));
+ const ni=SET.q?2:3; for(let i=0;i<ni;i++) put('finf',M.beach[0]-dx*(90+Math.random()*40)+px*(i-(ni-1)/2)*26,M.beach[1]-dz*(90+Math.random()*40)+pz*(i-(ni-1)/2)*26);
+ for(let i=0;i<1;i++) put('ftank',b.x+dx*190+px*(i?70:-70),b.z+dz*190+pz*(i?70:-70));
  for(let i=0;i<ni;i++) put('finf',b.x+dx*(150+Math.random()*50)+px*(i-(ni-1)/2)*24,b.z+dz*(150+Math.random()*50)+pz*(i-(ni-1)/2)*24);
  say('指揮所','情報顯示敵軍將從 '+Math.round(s.d)+' 公尺外的海灘登陸，目標是'+b.n+'！灘頭和基地都有我軍步兵與戰車防守，請空中支援！'); }
-function invWave(M){ const k=M.iw++; const nb=2+(k>=2?1:0)+(k>=4?1:0); const dx=M.dir[0], dz=M.dir[1], px=-dz, pz=dx;
+function invWave(M){ const k=M.iw++; const nb=3+(k>=1?1:0)+(k>=3?1:0); const dx=M.dir[0], dz=M.dir[1], px=-dz, pz=dx;
  for(let i=0;i<nb;i++){ const o=(i-(nb-1)/2)*90, ex=M.beach[0]+px*o, ez=M.beach[1]+pz*o, sx=ex+dx*520, sz=ez+dz*520;
   const u=spawnUnit('boat','e',sx,sz,{yaw:Math.atan2(-(ex+dx*30-sx),-(ez+dz*30-sz)),path:[[ex+dx*30,ez+dz*30]],tag:'invboat'}); u.spd=10; u.k=k; u.si=i; }
  say('指揮所','第 '+M.iw+'/5 波：敵軍登陸艇出現在海上，正在接近灘頭！'); sfx('bad'); }
-function invArrive(M,u){ if(u.tag==='invboat'){ const k=u.k, ni=Math.max(3,3+(k>>1)-(SET.q?1:0)); u.parked=true; u.hp=Math.min(u.hp,15);
+function invArrive(M,u){ if(u.tag==='invboat'){ const k=u.k, ni=4+k-(SET.q?1:0); u.parked=true; u.hp=Math.min(u.hp,15);
   const dx=M.dir[0], dz=M.dir[1], px=-dz, pz=dx, P=[[M.beach[0],M.beach[1]],[M.ib.x+dx*40,M.ib.z+dz*40]];
-  const mk=(t,j,off)=>{ const x=M.beach[0]-dx*(10+j*14)+px*(off+(Math.random()-.5)*20), z=M.beach[1]-dz*(10+j*14)+pz*(off+(Math.random()-.5)*20); const v=spawnUnit(t,'e',x,z,{yaw:Math.atan2(dx,dz)+Math.PI,path:P.slice()}); v.goal='base'; return v; };
-  const off=(u.si-1)*60; let j=0; if(u.si%2===0||k>=2) mk('tank',j++,off-20); if(k>=3) mk('tank',j++,off+40); mk('apc',j++,off+20); for(let i=0;i<ni;i++) mk('inf',j++,off+(i-ni/2)*10);
+  const mk=(t,j,off)=>{ const x=M.beach[0]-dx*(10+j*14)+px*(off+(Math.random()-.5)*20), z=M.beach[1]-dz*(10+j*14)+pz*(off+(Math.random()-.5)*20); const v=spawnUnit(t,'e',x,z,{yaw:Math.atan2(dx,dz)+Math.PI,path:P.slice()}); v.goal='base'; v.hp=v.maxhp=v.hp*1.25; return v; };
+  const off=(u.si-1)*60; let j=0; mk('tank',j++,off-20); if(k>=2) mk('tank',j++,off+40); mk('apc',j++,off+20); for(let i=0;i<ni;i++) mk('inf',j++,off+(i-ni/2)*10);
   say('海岸守備隊','敵軍搶灘成功！步兵和戰車上岸，正往基地推進！'); sfx('bad'); return; }
  if(u.goal==='base'){ const d={tank:14,apc:9,inf:4}[u.type]||5; M.bh=Math.max(0,M.bh-d); removeUnit(u); say('基地','敵軍衝進基地了！基地耐久剩 '+M.bh+'%'); sfx('bad'); } }
 function invTick(M,dt){ if(M.over) return;
- if(M.iw<5){ M.iT-=dt; if(M.iT<=0||(M.iw>0&&M.iT<35&&enemiesLeft()===0)){ invWave(M); M.iT=75; } }
+ if(M.iw<5){ M.iT-=dt; if(M.iT<=0||(M.iw>0&&M.iT<35&&enemiesLeft()===0)){ invWave(M); M.iT=60; } }
  M.marks=[[M.ib.x,M.ib.z,'基地'],[M.beach[0],M.beach[1],'灘頭']];
  M.obj=[['擊退登陸 第 '+M.iw+'/5 波（殲滅敵軍）',M.iw>=5&&enemiesLeft()===0],['基地耐久 '+M.bh+'%',false],['擊毀敵軍：'+ME.kills,false]];
  if(M.bh<=0){ endMission('lose:基地失守了'); return; }
  if(M.iw>=5&&enemiesLeft()===0&&!M.iDone){ M.iDone=true; endMission('win'); } }
 const FREE={ id:'free', name:'自由模式', place:'桃園', free:true, start:START_BASE, brief:'', objs:[], tip:'',
  prep(){ const key=FREEC.start==='nearest'?twNearestKey():FREEC.start; const s=FSTARTS[key]||FSTARTS.base; this.start={x:s.x,z:s.z,yaw:s.yaw,alt:s.alt||120}; TWSEL=null; if(typeof TWBASE!=='undefined'&&/^base_/.test(key)){ const b=TWBASE.find(q=>'base_'+q.n===key); if(b){ const sl=twFleetSlot(b,ACSEL); TWSEL={b,id:ACSEL}; this.start={x:sl.x,z:sl.z,yaw:Math.PI,alt:ACS[ACSEL].type==='jet'?150:2}; } } this.ground=!!s.ground&&!(s.city&&ACS[ACSEL].type==='jet'); },
- init(M){ M.ecnt=[0,6,14,26][FREEC.cnt|0]; M.lvl=FREEC.lvl|0; M.fs=2; M.hs=60; M.inv=!!FREEC.inv&&!NET.on; if(M.inv) M.ecnt=0; if(M.ecnt>0||TWSEL) wings(M,M.ecnt>0?3:1); else squadrons(M); if(M.inv) invInit(M); },
+ init(M){ M.ecnt=[0,6,14,26][FREEC.cnt|0]; M.lvl=FREEC.lvl|0; M.fs=2; M.hs=60; M.inv=!!FREEC.inv&&!NET.on; if(M.inv) M.ecnt=0; if(M.inv) wings(M,1); else if(M.ecnt>0||TWSEL) wings(M,M.ecnt>0?3:1); else squadrons(M); if(M.inv) invInit(M); },
  onArrive(M,u){ if(M.inv) invArrive(M,u); },
  tick(M,dt){ if(M.inv){ invTick(M,dt); return; } M.fs-=dt; if(M.ecnt>0&&M.fs<=0){ M.fs=6; if(enemiesLeft()<M.ecnt) freeCluster(M); }
   if(M.ecnt>0&&M.lvl>=1){ M.hs-=dt; if(M.hs<=0){ M.hs=M.lvl>=2?70:130; if(enemiesLeft(u=>u.type==='heli')<M.lvl){ spawnUnit('heli','e',-3100,(Math.random()-.5)*3000,{alt:220,goal:[ME.pos.x,ME.pos.z]}); say('指揮所','雷達發現敵軍直升機！'); } } }
@@ -2634,6 +2660,15 @@ function twColor(h,dc,x,z,out){
  if(h>0){ for(const cc of TWCITY){ const dd=Math.hypot(x-cc.x,z-cc.z); if(dd<cc.r*.98){ const t=(1-twSm(cc.r*.8,cc.r*.98,dd))*.85; out[0]+=(TWCOL.city[0]-out[0])*t; out[1]+=(TWCOL.city[1]-out[1])*t; out[2]+=(TWCOL.city[2]-out[2])*t; break; } } } }
 
 let TWMAPC=null;
+function twDetail(m){ m.onBeforeCompile=sh=>{
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP; varying vec3 vWN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xyz; vWN=normalize(mat3(modelMatrix)*normal);');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP; varying vec3 vWN;\nfloat th2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); } float tvn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(th2(i),th2(i+vec2(1.,0.)),f.x),mix(th2(i+vec2(0.,1.)),th2(i+vec2(1.,1.)),f.x),f.y); }').replace('#include <color_fragment>',`#include <color_fragment>
+ { float cd=length(cameraPosition-vWP); float near=1.-smoothstep(700.,3500.,cd);
+  float n1=tvn(vWP.xz*.004), n2=tvn(vWP.xz*.03), n3=tvn(vWP.xz*.25)*near;
+  float dn=n1*.45+n2*.35+n3*.2-.5; diffuseColor.rgb*=1.+dn*(.3+.25*near);
+  float slope=1.-normalize(vWN).y; float rock=smoothstep(.3,.6,slope)*smoothstep(120.,450.,vWP.y);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.43,.4,.37)*(.78+dn*.9),rock*.85);
+  float snow=smoothstep(2500.,2750.,vWP.y+dn*160.)*(1.-rock*.45); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.95,.98),snow); }`); }; }
 function twBuildTerrain(){
  twBuildHeights();
  TWH=twH;
@@ -2654,7 +2689,7 @@ function twBuildTerrain(){
   const key=((i/TS)|0)*1000+((j/TS)|0); let L=tiles.get(key); if(!L){ L=[]; tiles.set(key,L); } L.push(a,c,b, b,c,d); } }
  const tg=new T.BufferGeometry(); tg.setAttribute('position',new T.BufferAttribute(pos,3)); tg.setIndex(full); tg.computeVertexNormals();
  const pa=tg.attributes.position, na=tg.attributes.normal, ca=new T.BufferAttribute(col,3);
- const tmat=new T.MeshLambertMaterial({vertexColors:true});
+ const tmat=new T.MeshLambertMaterial({vertexColors:true}); twDetail(tmat);
  tiles.forEach((L,key)=>{ const ti=(key/1000)|0, tj=key%1000, g=new T.BufferGeometry(); g.setAttribute('position',pa); g.setAttribute('normal',na); g.setAttribute('color',ca); g.setIndex(L);
   const cx=TWX0+(ti*TS+TS/2)*TWC, cz=TWZ0+(tj*TS+TS/2)*TWC; g.boundingSphere=new T.Sphere(new T.Vector3(cx,900,cz),Math.hypot(TS*TWC/2,TS*TWC/2)+1600);
   const m=new T.Mesh(g,tmat); scene.add(m); TWTILES.push({m,x:cx,z:cz,r:TS*TWC*.71}); });
@@ -2736,6 +2771,12 @@ function twBuildCities(){
   const im=new T.InstancedMesh(geo,TWBMAT,L.length);
   L.forEach((b,i)=>{ const y=Hq(b[0],b[1])-1; m4.makeScale(b[2],b[4]+1,b[3]); m4.setPosition(b[0],y,b[1]); im.setMatrixAt(i,m4); im.setColorAt(i,col.setHex(b[5])); });
   im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; im.frustumCulled=false; scene.add(im); TWCM.push({m:im,x:c.x,z:c.z,r:c.r}); });
+ // 屋頂細節：水塔、樓梯間、冷氣機（實例化，不增加貼圖）
+ { const tgeo=new T.CylinderGeometry(1.5,1.5,2.6,8); tgeo.translate(0,1.3,0); const sgeo=new T.BoxGeometry(1,1,1); sgeo.translate(0,.5,0);
+  const tm=new T.MeshLambertMaterial({color:0xc9d3da}), sm=new T.MeshLambertMaterial({color:0xffffff}); const rr=rng(77);
+  const roofs=list.filter(b=>b[4]>9&&b[4]<95), tl=roofs.filter(()=>rr()<.5), sl=roofs.filter(()=>rr()<.6);
+  if(tl.length){ const it=new T.InstancedMesh(tgeo,tm,tl.length); tl.forEach((b,i)=>{ m4.makeTranslation(b[0]+b[2]*.22,Hq(b[0],b[1])-1+b[4]+1,b[1]-b[3]*.2); it.setMatrixAt(i,m4); }); it.frustumCulled=false; scene.add(it); }
+  if(sl.length){ const is=new T.InstancedMesh(sgeo,sm,sl.length); sl.forEach((b,i)=>{ m4.makeScale(4.5+rr()*2,2.6,4+rr()*2); m4.setPosition(b[0]-b[2]*.25,Hq(b[0],b[1])-1+b[4]+1,b[1]+b[3]*.15); is.setMatrixAt(i,m4); is.setColorAt(i,col.setHex(rr()<.5?0xa9a59c:0xc4beb0)); }); is.frustumCulled=false; scene.add(is); } }
  // 機場跑道
  for(const a of TWAIR){ const g=new T.Mesh(new T.PlaneGeometry(40,a.len),new T.MeshLambertMaterial({color:0x3c3d40,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})); g.rotation.x=-Math.PI/2; g.position.set(a.x,Hq(a.x,a.z)+.9,a.z); scene.add(g);
   const l=new T.Mesh(new T.PlaneGeometry(2,a.len*.9),new T.MeshBasicMaterial({color:0xf2f2f2,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})); l.rotation.x=-Math.PI/2; l.position.set(a.x,Hq(a.x,a.z)+1,a.z); scene.add(l); }
@@ -2748,7 +2789,9 @@ function twBuildLandmarks(){
  // 台北101
  { const c=TWCITY[0], x=LX(121.565)-0, z=LZ(25.034); const g=new T.Group(); const gm=mat(0x6fb7a8,{metalness:.5,roughness:.3}), y0=Hq(x,z)-1;
   const pod=new T.Mesh(new T.BoxGeometry(46,18,46),mat(0xb8b4aa)); pod.position.y=9; g.add(pod);
-  for(let i=0;i<8;i++){ const t=new T.Mesh(new T.BoxGeometry(27-(i%2?1:0)+ (i%2)*3,26,27-(i%2?1:0)+(i%2)*3),gm); t.position.y=18+13+i*26; g.add(t); }
+  const gold=mat(0xd8d2c0,{metalness:.6,roughness:.3});
+  for(let i=0;i<8;i++){ const w=29-i*.7, t=new T.Mesh(new T.BoxGeometry(w,24,w),gm); t.position.y=18+12+i*26; g.add(t); const sl=new T.Mesh(new T.BoxGeometry(w+5,2,w+5),gold); sl.position.y=18+25+i*26; g.add(sl); const fl=new T.Mesh(new T.BoxGeometry(w+3,1.4,w+3),gold); fl.position.y=18+1+i*26; g.add(fl); }
+  const cap=new T.Mesh(new T.BoxGeometry(22,16,22),gm); cap.position.y=226+8; g.add(cap);
   const sp=new T.Mesh(new T.CylinderGeometry(1.2,4,52,8),mat(0xc9d2d6)); sp.position.y=226+26; g.add(sp);
   g.position.set(x,y0,z); scene.add(g); addBld(x,z,28,28,226,0x6fb7a8,0); addBld(x,z,46,46,18,0xb8b4aa,0); lm('台北101',x,z,'tower'); }
  // 高雄85大樓
