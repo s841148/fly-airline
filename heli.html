@@ -146,6 +146,26 @@ body.touch #tTop .tb{width:40px;height:40px;font-size:18px}
 body.touch #warn{font-size:18px;top:24%}
 body.touch #toasts{bottom:34%}
 body.touch .toast{font-size:13px}
+@media (max-height:330px){
+body.touch #joy,body.touch #wJoy{width:96px;height:96px;left:2vw;bottom:6px}
+body.touch #joyK,body.touch #wJoyK{width:42px;height:42px;margin:-21px 0 0 -21px}
+body.touch #radarWrap{top:auto;bottom:8px;left:236px}
+body.touch #radar{width:72px;height:72px}
+body.touch #compass{width:160px}
+body.touch #tTop{right:150px}body.touch #tTop .tb{width:34px;height:34px;font-size:15px}
+body.touch #flight{left:112px;top:auto;bottom:8px;font-size:11px}
+body.touch #flight b{font-size:12px}
+body.touch #objBox{max-width:26vw;font-size:11px;padding:3px 6px}
+body.touch #weap{font-size:11px;padding:3px 6px;min-width:118px}
+#touch #tFire{right:8px;bottom:6px;width:74px;height:74px;font-size:15px}
+#touch #tGun{right:88px;bottom:6px;width:50px;height:50px;font-size:11px}
+#touch #tWeap{right:144px;bottom:6px;width:50px;height:50px;font-size:11px}
+#touch #tFlare{right:200px;bottom:6px;width:50px;height:50px;font-size:11px}
+#touch #tWing{right:8px;bottom:86px;width:42px;height:42px;font-size:10px}
+#touch #tGear{right:58px;bottom:86px;width:42px;height:42px;font-size:10px}
+#touch #tUp{right:36vw;bottom:62px;width:54px;height:54px;font-size:13px}
+#touch #tDn{right:36vw;bottom:4px;width:54px;height:54px;font-size:13px}
+}
 @media (max-height:500px){#brief p{font-size:14px;margin:4px 0}#brief .obj{padding:4px 10px;margin:4px 0;font-size:14px}#brief h2{font-size:20px;margin-bottom:4px}.box h2{font-size:21px}#flight{font-size:12px}#objBox{font-size:12px;max-width:34vw}#weap{font-size:12px;min-width:160px;bottom:auto;top:10px;right:10px}#topR{top:auto;bottom:auto;right:180px}#radio{font-size:14px;top:42px}.box{padding:14px 16px}#title h1{font-size:32px}.btn{padding:8px 12px;font-size:16px;margin:5px 0}}
 </style>
 </head>
@@ -476,7 +496,12 @@ function buildEnv(){ if(!USE_PBR) return; try{ const E=ENVS[CURENV.t], W=WEAS[CU
  const k=(E.sunI/.95)*W.k; const sm=new T.Mesh(new T.SphereGeometry(5,12,8),new T.MeshBasicMaterial({color:new T.Color(14*k,11*k,7*k)})); sm.position.copy(SUNDIR).multiplyScalar(45); es.add(sm);
  const pm=new T.PMREMGenerator(renderer); if(scene.environment) scene.environment.dispose(); scene.environment=pm.fromScene(es,0.02).texture; pm.dispose();
  }catch(e){ console.warn('env fail',e); } }
-addEventListener('resize',()=>{ renderer.setSize(innerWidth,innerHeight); camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); });
+let FW=innerWidth, FH=innerHeight;
+function fitView(force){ const w=innerWidth, h=innerHeight; if(!w||!h) return; const c=renderer.domElement; if(force||w!==FW||h!==FH||c.clientWidth!==w||c.clientHeight!==h){ FW=w; FH=h; renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); } }
+addEventListener('resize',()=>{ fitView(true); setTimeout(fitView,300,true); setTimeout(fitView,900,true); });
+addEventListener('orientationchange',()=>{ [100,400,1000,2000].forEach(t=>setTimeout(fitView,t,true)); });
+if(window.visualViewport) visualViewport.addEventListener('resize',()=>fitView(true));
+setTimeout(fitView,500,true); setTimeout(fitView,2000,true);
 
 const MAT={}; const mat=(c,o)=>{ const k=c+(o?JSON.stringify(o):''); return MAT[k]||(MAT[k]=USE_PBR?new T.MeshStandardMaterial(Object.assign({color:c,roughness:.58,metalness:.14,envMapIntensity:.8},o||{})):new T.MeshLambertMaterial({color:c})); };
 const BMAT=(c,o)=>new T.MeshBasicMaterial(Object.assign({color:c},o||{}));
@@ -1002,7 +1027,7 @@ function buildUnitModel(type,side){
  switch(type){
   case 'tank': return makeTank(c); case 'ftank': return makeTank(FCOL); case 'apc': return makeAPC(c); case 'truck': return makeTruck(c);
   case 'aa': return makeAA(c); case 'sam': return makeSAM(c); case 'boat': return makeBoat(0x5d6670); case 'aaboat': return makeBoat(0x55606a,true);
-  case 'cm32': return makeAPC(0x55634a,true); case 'fboat': return makeBoat(0x6b7d90,true,1.25); case 'fheli': return makeApache(0x3d4543,false);
+  case 'cm32': return makeAPC(0x55634a,true); case 'fboat': return makeBoat(0x6b7d90,true,1.25); case 'fheli': return acModel(window.FAC||ACT);
   case 'heli': return makeApache(0x6b6354,true); case 'uh60': return makeBlackhawk(); case 'target': return makeTarget(); case 'bunker': return makeBunker();
  } return new T.Group(); }
 const UNITS=new Map(); let UID=1;
@@ -1017,7 +1042,7 @@ function spawnUnit(type,side,x,z,o){ o=o||{};
  const m=buildUnitModel(type,side); m.position.copy(u.pos); m.rotation.y=u.yaw; shadowize(m); scene.add(m); u.model=m;
  if(type!=='target'&&type!=='bunker'||true){ const s=new T.Sprite(side==='e'?MK.e:side==='t'?MK.t:MK.f); s.scale.set(.028,.028,1); s.position.y=u.air?6:7; s.renderOrder=9; m.add(s); u.mark=s; }
  if(type==='uh60'){ const l=labelSprite('黑鷹','#8fd0ff'); l.position.y=9; m.add(l); }
- if(type==='fheli'){ const l=labelSprite('僚機','#8fd0ff'); l.position.y=9; m.add(l); }
+ if(type==='fheli'){ const l=labelSprite(window.FLAB||'僚機','#8fd0ff'); l.position.y=9; m.add(l); }
  UNITS.set(id,u); return u; }
 function removeUnit(u){ scene.remove(u.model); UNITS.delete(u.id); }
 function clearUnits(){ for(const u of UNITS.values()) scene.remove(u.model); UNITS.clear(); EMIT.length=0; }
@@ -1487,8 +1512,8 @@ function aiFHeli(u,dt){
   const d=u.pos.clone().sub(tgt.pos); d.y=0; if(d.lengthSq()<1) d.set(1,0,0); d.normalize();
   const a=Math.sin(now()*.15+u.id)*.6, c=Math.cos(a), s=Math.sin(a); goal=V3(tgt.pos.x+(d.x*c-d.z*s)*stand,0,tgt.pos.z+(d.x*s+d.z*c)*stand);
   const gy=Math.max(groundY(goal.x,goal.z),bldTop(goal.x,goal.z)); goal.y=gy+95; }
- else if(lead){ const f=V3(-Math.sin(lead.yaw),0,-Math.cos(lead.yaw)), rt=V3(Math.cos(lead.yaw),0,-Math.sin(lead.yaw)), sd=u.id%2?1:-1;
-  goal=lead.pos.clone().addScaledVector(rt,sd*80).addScaledVector(f,-45); const gy=Math.max(groundY(goal.x,goal.z),bldTop(goal.x,goal.z)); goal.y=Math.max(goal.y,gy+55); }
+ else if(lead){ const f=V3(-Math.sin(lead.yaw),0,-Math.cos(lead.yaw)), rt=V3(Math.cos(lead.yaw),0,-Math.sin(lead.yaw)), sd=(u.sl!=null?u.sl:u.id)%2?1:-1;
+  const sl=u.sl||0; goal=lead.pos.clone().addScaledVector(rt,sd*(80+sl*26)).addScaledVector(f,-45-sl*16); const gy=Math.max(groundY(goal.x,goal.z),bldTop(goal.x,goal.z)); goal.y=Math.max(goal.y+(sl%3)*14,gy+55); }
  const to=goal.clone().sub(u.pos), d=to.length(), sp=tgt?u.spd:u.spd*1.25;
  const want=V3(); if(d>25) want.copy(to).normalize().multiplyScalar(Math.min(sp,d*.6+10));
  if(u.vel.lengthSq()>25){ const a=u.pos.clone().addScaledVector(u.vel.clone().normalize(),350); const need=Math.max(groundY(a.x,a.z),bldTop(a.x,a.z))+55; if(need>u.pos.y) want.y+=(need-u.pos.y)*.6; }
@@ -1640,7 +1665,11 @@ function cityArrive(M,u){ if(u.goal!=='city') return; M.leaks=(M.leaks||0)+1; re
 function enemiesLeft(f){ let n=0; for(const u of UNITS.values()) if(u.alive&&u.side==='e'&&(!f||f(u))) n++; return n; }
 function fboats(n,z0){ for(let i=0;i<n;i++){ const z=z0+(i-(n-1)/2)*340; spawnUnit('fboat','f',coastX(z)-620-(i%2)*90,z,{yaw:Math.PI/2}); } }
 function cm32s(n,cx,cz,yaw){ for(let i=0;i<n;i++) spawnUnit('cm32','f',cx+(i-(n-1)/2)*40*Math.cos(yaw)+25,cz-(i-(n-1)/2)*40*Math.sin(yaw)+40,{yaw:yaw+Math.PI/2}); }
-function wings(M,n){ M.wmax=n; M.rf=0; for(let i=0;i<n;i++){ const p=BASE_PADS[i%4]; spawnUnit('fheli','f',p[0],p[1]+25,{alt:55,yaw:Math.PI/2}); } }
+function wings(M,n){ n=M.def&&M.def.free?n:n+1; M.wmax=n; M.rf=0; for(let i=0;i<n;i++){ if(i===0&&TWSEL){ const sl=twFleetSlot(TWSEL.b,TWSEL.id); const u=spawnUnit('fheli','f',sl.wx,sl.wz,{alt:2,yaw:Math.PI}); if(ACS[ACT].type==='jet') u.spd=85; continue; } const p=BASE_PADS[i%4]; const u=spawnUnit('fheli','f',p[0],p[1]+25,{alt:55,yaw:Math.PI/2}); if(ACS[ACT].type==='jet') u.spd=85; } squadrons(M); }
+function squadrons(M){ if(NET.on) return; const ids=Object.keys(ACS), per=SET.q?2:1, org=(M.def&&M.def.start)||{x:BASE_PADS[0][0],z:BASE_PADS[0][1]}; let k=0;
+ for(const id of ids){ if(id===ACT) continue; const nm=(ACS[id].name.split(' ')[1]||ACS[id].name);
+  for(let j=0;j<per;j++){ k++; const a=k*1.05, r=110+k*14; window.FAC=id; window.FLAB=nm+(j?' 僚機':' 長機'); const u=spawnUnit('fheli','f',org.x+Math.cos(a)*r,org.z+Math.sin(a)*r,{alt:70+k*9,yaw:Math.PI/2,}); window.FAC=null; window.FLAB=null; u.sl=k; u.ac=id; if(ACS[id].type==='jet') u.spd=92; }
+  } M.wmax=(M.wmax||0)+k; }
 function reinforce(M){ if(!M.wmax||M.t<(M.rf||0)) return; let n=0; for(const u of UNITS.values()) if(u.type==='fheli'&&u.alive) n++; if(n>=M.wmax) return; M.rf=M.t+45; const p=BASE_PADS[(M.t|0)%4]; spawnUnit('fheli','f',p[0],p[1]+25,{alt:55,yaw:Math.PI/2}); say('指揮所','增援僚機從龍潭基地升空！'); }
 function friendlyLine(n,cx,cz,yaw){ for(let i=0;i<n;i++){ const x=cx+(i-(n-1)/2)*35*Math.cos(yaw)+(Math.random()-.5)*10, z=cz-(i-(n-1)/2)*35*Math.sin(yaw); spawnUnit('ftank','f',x,z,{yaw:yaw+Math.PI/2}); } }
 const START_BASE={x:PL.base.x,z:PL.base.z+10,yaw:Math.PI/2,alt:70};
@@ -1676,7 +1705,7 @@ const MISSIONS=[
  brief:'雷達發現敵軍登陸艇正從台灣海峽駛向觀音海灘！在它們搶灘之前把它們擊沉。小心武裝快艇上的防空砲。',
  objs:['擊沉三波登陸艇','不能讓 6 艘以上的登陸艇搶灘','消滅上岸的敵軍'],
  tip:'登陸艇在海上很好打，用火箭最快。武裝快艇會對你開火，可以先用地獄火遠距離打掉。',
- init(M){ M.maxLeak=4; M.waves=[[5,6,0],[70,7,1],[140,8,2]]; M.wi=0; M.sunk=0; M.total=24; fboats(2,900); wings(M,1); say('指揮所','雷達接觸！敵軍登陸艇正駛向觀音海灘。我方巡邏艇和一架僚機會支援你，立刻攔截！'); },
+ init(M){ M.maxLeak=4; M.waves=[[5,6,0],[70,7,1],[140,8,2]]; M.wi=0; M.sunk=0; M.total=24; fboats(2,900); wings(M,1); say('指揮所','雷達接觸！敵軍登陸艇正駛向觀音海灘。我方巡邏艇和兩架僚機會支援你，立刻攔截！'); },
  onArrive(M,u){ if(u.tag==='boat') landBoat(M,u); else cityArrive(M,u); },
  onKill(M,u){ if(u.tag==='boat') M.sunk++; },
  tick(M){ while(M.wi<M.waves.length&&M.t>=M.waves[M.wi][0]){ const w=M.waves[M.wi]; boatWave(w[1],w[2],900,1100); M.wi++; if(M.wi>1) say('指揮所','第 '+M.wi+' 波登陸艇出現了！'); }
@@ -1707,7 +1736,7 @@ const MISSIONS=[
  init(M){ M.sites=[[-1500,-2500],[-650,-2350],[-1700,-1150],[-330,-1650]];
   M.sites.forEach(([x,z],i)=>{ spawnUnit('sam','e',x,z,{tag:'samsite',yaw:Math.random()*6}); spawnUnit('aa','e',x+60,z+40,{yaw:Math.random()*6}); if(i%2===0) spawnUnit('apc','e',x-50,z+50,{yaw:Math.random()*6}); });
   spawnUnit('aa','e',-1100,-1900,{}); spawnUnit('aa','e',-1900,-2000,{}); spawnUnit('tank','e',-900,-2000,{});
-  wings(M,2); say('指揮所','注意，敵軍防空飛彈陣地已經開機。兩架僚機會跟著你，用地獄火從遠距離打，不要闖進它們的 3.6 公里範圍。'); },
+  wings(M,2); say('指揮所','注意，敵軍防空飛彈陣地已經開機。三架僚機會跟著你，用地獄火從遠距離打，不要闖進它們的 3.6 公里範圍。'); },
  tick(M){ const left=[...UNITS.values()].filter(u=>u.alive&&u.type==='sam');
   M.marks=left.map(u=>[u.pos.x,u.pos.z,'飛彈陣地']);
   M.obj=[['防空飛彈車 '+(4-left.length)+'/4',left.length===0],['熱焰彈剩 '+Math.floor(ME.ammo.fl),false]];
@@ -1775,8 +1804,8 @@ function freeSpot(minD,maxD){ for(let k=0;k<80;k++){ const an=Math.random()*6.28
 function freeCluster(M){ const p=freeSpot(M.lvl>=2?3000:1800,4600); if(!p) return; const pool=[['truck','apc','apc','tank'],['tank','apc','truck','aa','apc'],['tank','tank','aa','sam','apc','aa']][M.lvl]; const n=3+(M.lvl>=2?1:0)+(Math.random()<.4?1:0);
  for(let i=0;i<n;i++){ const t=pool[(Math.random()*pool.length)|0]; const u=spawnUnit(t,'e',p[0]+(Math.random()-.5)*70,p[1]+(Math.random()-.5)*70,{yaw:Math.random()*6.28}); u.parked=true; } }
 const FREE={ id:'free', name:'自由模式', place:'桃園', free:true, start:START_BASE, brief:'', objs:[], tip:'',
- prep(){ const s=FSTARTS[FREEC.start]||FSTARTS.base; this.start={x:s.x,z:s.z,yaw:s.yaw,alt:s.alt||120}; this.ground=!!s.ground&&!(s.city&&isJet()); },
- init(M){ M.ecnt=[0,6,14,26][FREEC.cnt|0]; M.lvl=FREEC.lvl|0; M.fs=2; M.hs=60; if(M.ecnt>0) wings(M,2); },
+ prep(){ const s=FSTARTS[FREEC.start]||FSTARTS.base; this.start={x:s.x,z:s.z,yaw:s.yaw,alt:s.alt||120}; TWSEL=null; if(typeof TWBASE!=='undefined'&&/^base_/.test(FREEC.start)){ const b=TWBASE.find(q=>'base_'+q.n===FREEC.start); if(b){ const sl=twFleetSlot(b,ACSEL); TWSEL={b,id:ACSEL}; this.start={x:sl.x,z:sl.z,yaw:Math.PI,alt:ACS[ACSEL].type==='jet'?150:2}; } } this.ground=!!s.ground&&!(s.city&&ACS[ACSEL].type==='jet'); },
+ init(M){ M.ecnt=[0,6,14,26][FREEC.cnt|0]; M.lvl=FREEC.lvl|0; M.fs=2; M.hs=60; if(M.ecnt>0||TWSEL) wings(M,M.ecnt>0?3:1); else squadrons(M); },
  tick(M,dt){ M.fs-=dt; if(M.ecnt>0&&M.fs<=0){ M.fs=6; if(enemiesLeft()<M.ecnt) freeCluster(M); }
   if(M.ecnt>0&&M.lvl>=1){ M.hs-=dt; if(M.hs<=0){ M.hs=M.lvl>=2?70:130; if(enemiesLeft(u=>u.type==='heli')<M.lvl){ spawnUnit('heli','e',-3100,(Math.random()-.5)*3000,{alt:220,goal:[ME.pos.x,ME.pos.z]}); say('指揮所','雷達發現敵軍直升機！'); } } }
   M.marks=[[PL.base.x,PL.base.z,'基地']];
@@ -1798,7 +1827,7 @@ function startMission(id){ WING.mode="free"; WING.tgt=0; { const b=$("tWing"); i
  MS={def,id,t:0,over:false,obj:[],marks:[],leaks:0,landed:0};
  ME.score=0; ME.kills=0; ME.deaths=0; for(const p of REM.values()){ p.score=0; p.kills=0; p.deaths=0; }
  resetMe(def.start,!def.ground); CAM.init=false;
- def.init(MS); def.tick(MS,0); { const b=$('tWing'); if(b) b.style.display=[...UNITS.values()].some(u=>u.type==='fheli')?'':'none'; }
+ def.init(MS); if(!MS.wmax&&!def.daily&&id!=='m1'&&!def.free) squadrons(MS); def.tick(MS,0); { const b=$('tWing'); if(b) b.style.display=[...UNITS.values()].some(u=>u.type==='fheli')?'':'none'; }
  enterGame(); { const gb=$('tGear'); if(gb) gb.style.display=isJet()?'':'none'; }
  if(isHostNet()){ NET.bcast({t:'mstart',id}); }
 }
@@ -2430,10 +2459,10 @@ const TWRES={}; const TWBASE=[]; const TWFL=[]; // 壓平區 x,z,r,R,目標高
   TWCITY.forEach(c=>{ c.hc=c.H||Math.max(3,cache(c.x,c.z)); TWFL.push([c.x,c.z,c.r*1.0,c.r*1.7,c.hc]); });
   TWAIR.forEach(a=>{ a.hc=Math.max(3,cache(a.x,a.z)); TWFL.push([a.x,a.z,a.len*.7,a.len*1.4,a.hc]); });
   TWRES.x=TWAIR[3].x-2600; TWRES.z=TWAIR[3].z-900; TWRES.hc=Math.max(3,cache(TWRES.x,TWRES.z)); TWFL.push([TWRES.x,TWRES.z,120,280,TWRES.hc]); TWFL.push([TWHQ.x,TWHQ.z,200,420,TWCITY[0].hc]);
-  for(const nm of ['台北','台中','高雄','花蓮','台南','宜蘭']){ const c=TWCITY.find(q=>q.n===nm); let ok=null;
-   for(const an of [0,Math.PI/2,-Math.PI/2,Math.PI,Math.PI/4,-Math.PI/4,3*Math.PI/4,-3*Math.PI/4]){ const d=c.r*1.3+170, x=c.x+Math.cos(an)*d, z=c.z+Math.sin(an)*d;
-    if(twCoastD(x,z)>500&&TWCITY.every(q=>Math.hypot(x-q.x,z-q.z)>q.r*1.15+160)&&TWAIR.every(q=>Math.hypot(x-q.x,z-q.z)>q.len+250)&&!(Math.abs(x)<WH+400&&Math.abs(z)<WH+400)){ ok=[x,z]; break; } }
-   if(ok){ const b={n:nm+'基地',x:ok[0],z:ok[1],hc:Math.max(3,cache(ok[0],ok[1]))}; TWBASE.push(b); TWFL.push([b.x,b.z,110,260,b.hc]); } } }
+  for(const nm of ['台北','台中','高雄','花蓮','台南','宜蘭','新竹','嘉義','台東','屏東','基隆','苗栗','彰化','南投','斗六','恆春']){ const c=TWCITY.find(q=>q.n===nm); let ok=null;
+   for(const [mul,cd] of [[1.3,500],[1.9,500],[2.6,400],[1.5,200],[3.2,150]]){ for(const an of [0,Math.PI/2,-Math.PI/2,Math.PI,Math.PI/4,-Math.PI/4,3*Math.PI/4,-3*Math.PI/4,Math.PI/8,-Math.PI/8,5*Math.PI/8,-5*Math.PI/8]){ const d=c.r*mul+170, x=c.x+Math.cos(an)*d, z=c.z+Math.sin(an)*d;
+    if(twCoastD(x,z)>cd&&TWCITY.every(q=>Math.hypot(x-q.x,z-q.z)>q.r*1.15+160)&&TWAIR.every(q=>Math.hypot(x-q.x,z-q.z)>q.len+250)&&TWBASE.every(q=>Math.hypot(x-q.x,z-q.z)>700)&&Math.hypot(x-TWHQ.x,z-TWHQ.z)>500&&!(Math.abs(x)<WH+400&&Math.abs(z)<WH+400)){ ok=[x,z]; break; } } if(ok) break; }
+   if(ok){ const b={n:nm+'基地',x:ok[0],z:ok[1],hc:Math.max(3,cache(ok[0],ok[1]))}; TWBASE.push(b); TWFL.push([b.x,b.z+60,210,400,b.hc]); } else console.warn('no base for',nm); } }
 
 /* 全島高度格 */
 const TWN=(TWNX+1)*(TWNZ+1);
@@ -2619,6 +2648,10 @@ function twBuildLandmarks(){
   for(const hx of [-62,62]){ const hg=box(46,12,28,0x7c8478,hx,6,-48,g); box(40,.6,22,0x5b6258,hx,12.2,-48,g); addBld(b.x+hx,b.z-48,46,28,12.5,0x7c8478,0); }
   box(9,22,9,0x9aa0a4,0,11,-52,g); addBld(b.x,b.z-52,9,9,22,0x9aa0a4,0);
   for(let i=0;i<6;i++){ const v=box(2.6,2.4,6.4,i%2?0x4a5a3a:0x55603f,-80+i*9,1.4,-14,g); v.rotation.y=Math.PI/2; box(2.4,1.2,2.2,0x3b4a30,-80+i*9+0,2.6,-12.6,g); }
+  const rw=new T.Mesh(new T.PlaneGeometry(440,26),new T.MeshLambertMaterial({color:0x44474a,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})); rw.rotation.x=-Math.PI/2; rw.position.set(0,.05,150); g.add(rw);
+  const ap2=new T.Mesh(new T.PlaneGeometry(220,70),new T.MeshLambertMaterial({color:0x56595c,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})); ap2.rotation.x=-Math.PI/2; ap2.position.set(0,.06,92); g.add(ap2);
+  for(let i=-10;i<=10;i++){ const dm=new T.Mesh(new T.PlaneGeometry(12,1),new T.MeshBasicMaterial({color:0xf2f2f2,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})); dm.rotation.x=-Math.PI/2; dm.position.set(i*20,.1,150); g.add(dm); }
+  const sg=labelSprite(b.n.replace('基地','空軍基地'),'#ffe27a'); sg.scale.set(48,12,1); sg.position.set(0,36,-52); g.add(sg);
   scene.add(g); b.y=y0; lm(b.n,b.x,b.z,'base'); }
  [['玉山',120.96,23.47],['雪山',121.23,24.38],['合歡山',121.28,24.14],['阿里山',120.80,23.51],['太魯閣',121.49,24.16],['墾丁',120.80,21.98]].forEach(a=>lm(a[0],LX(a[1]),LZ(a[2]),'peak'));
  TWAIR.forEach(a=>lm(a.n,a.x,a.z,'air'));
@@ -2649,8 +2682,24 @@ function twSpawnCar(c,cam){
  for(let k=0;k<14;k++){ const ang=Math.random()*6.283, d=Math.random()<.5?60+Math.random()*540:150+Math.random()*2200, x=cam.x+Math.cos(ang)*d, z=cam.z+Math.sin(ang)*d, L=TWGRID.get(Math.floor(x/400)*100003+Math.floor(z/400)); if(!L) continue;
   const e=L[(Math.random()*L.length)|0], R=TWNET[e[0]]; c.r=e[0]; c.seg=e[1]; const a=R.pts[c.seg], b=R.pts[c.seg+1]; c.s=Math.random()*(Math.hypot(b[0]-a[0],b[1]-a[1])); c.dir=Math.random()<.5?1:-1; c.spd=R.spd*(.8+Math.random()*.4); c.off=R.w*.25; c.on=1; twCarPos(c); return; }
  c.on=0; }
+
+/* ---------- 空軍基地機群：各機型 2 架（主機＋僚機） ---------- */
+function acModel(id){ const a=ACS[id]||ACS.apache; if(a.mk) return a.mk(); if(id==='scout') return makeScout(a.col); return makeApache(a.col||0x3d4543,false); }
+let TWSEL=null;
+function twFleetBuild(b){ b.fl={}; const g=new T.Group(); g.position.set(b.x,b.y,b.z); const ids=Object.keys(ACS);
+ ids.forEach((id,i)=>{ const px=-80+i*32; b.fl[id]=[];
+  for(let k=0;k<2;k++){ const m=acModel(id); m.position.set(px+k*9,1.6,76+k*26); m.rotation.y=Math.PI; shadowize(m); g.add(m); b.fl[id].push(m); }
+  const l=labelSprite(ACS[id].name.split(' ')[1]||ACS[id].name,'#bfe6ff'); l.scale.set(22,5.5,1); l.position.set(px+4,17,88); g.add(l); });
+ scene.add(g); b.fg=g; }
+function twFleetSlot(b,id){ const i=Object.keys(ACS).indexOf(id); return {x:b.x-80+i*32,z:b.z+76,wx:b.x-80+i*32+9,wz:b.z+102}; }
+function twFleetTick(){ const cam=camera.position;
+ for(const b of TWBASE){ if(!b.y&&b.y!==0) continue; const d=Math.hypot(b.x-cam.x,b.z-cam.z);
+  if(d<3200&&!b.fg) twFleetBuild(b);
+  if(b.fg){ b.fg.visible=d<4500;
+   if(b.fg.visible){ const sel=TWSEL&&TWSEL.b===b?TWSEL.id:null;
+    for(const id in b.fl){ b.fl[id][0].visible=b.fl[id][1].visible=!(sel===id&&mode!=='menu'); } } } } }
 function twTick(dt){
- twEnvTick(dt);
+ twEnvTick(dt); if(typeof twFleetTick==='function') twFleetTick();
  if(!TWCAR.body||mode==='menu') return; const cam=camera.position;
  if(dt>.1) dt=.1;
  let sp=0;
@@ -2849,6 +2898,30 @@ function enlistStart(){
 ACHS.push(['enlist','🪖','新兵報到','在台北募兵中心通過測驗，加入陸軍',()=>!!DSAVE.enlist]);
 $('bEnlist').onclick=enlistStart;
 
+
+/* ---------- 自動偵錯與修復 ---------- */
+const BUG={n:0,fix:0,streak:0,last:'',f:0,log:loadJ('mmheli-bug')||[]};
+function bugNote(m){ try{ BUG.log.push([new Date().toISOString().slice(0,16),String(m).slice(0,120)]); if(BUG.log.length>20) BUG.log.shift(); saveJ('mmheli-bug',BUG.log); }catch(e){} }
+function bugFixed(m){ BUG.fix++; bugNote('修復：'+m); try{ toast('🛠 自動修復：'+m,'gold'); }catch(e){} }
+const bugOk=v=>v&&isFinite(v.x)&&isFinite(v.y)&&isFinite(v.z);
+function bugSoft(){ let n=0;
+ for(const u of [...UNITS.values()]){ if(!bugOk(u.pos)||(u.vel&&!bugOk(u.vel))){ try{ removeUnit(u); n++; }catch(e){ UNITS.delete(u.id); } } }
+ if(!bugOk(ME.pos)||(ME.vel&&!bugOk(ME.vel))||!isFinite(ME.yaw)){ try{ resetMe({x:BASE_PADS[1][0],z:BASE_PADS[1][1],yaw:Math.PI/2},false); n++; }catch(e){} }
+ if(!bugOk(camera.position)){ camera.position.set(ME.pos.x,ME.pos.y+10,ME.pos.z+30); n++; }
+ return n; }
+function bugCatch(e){ BUG.n++; BUG.streak++; BUG.last=String(e&&e.message||e); if(BUG.streak===1) bugNote('錯誤：'+BUG.last);
+ if(BUG.streak===3){ const n=bugSoft(); bugFixed('清掉 '+n+' 個異常物件並重設狀態'); }
+ if(BUG.streak===45){ bugFixed('問題一直出現，回到標題畫面'); try{ showTitle(); }catch(e2){ location.reload(); } BUG.streak=0; } }
+function watchdog(){ if(++BUG.f%10) return;
+ if(!bugOk(ME.pos)||!bugOk(camera.position)||[...UNITS.values()].some(u=>!bugOk(u.pos))){ const n=bugSoft(); if(n) bugFixed('位置異常，已重設（'+n+'）'); }
+ if(mode==='game'&&!ME.dead&&bugOk(ME.pos)){ const g=groundY(ME.pos.x,ME.pos.z); if(ME.pos.y<g-30){ ME.pos.y=g+8; if(ME.vel) ME.vel.y=0; bugFixed('飛機卡進地面，已拉回'); } }
+ const c=renderer.domElement; if(c.clientWidth!==innerWidth||c.clientHeight!==innerHeight){ fitView(true); bugFixed('畫面大小不對，已重新校正'); } }
+addEventListener('error',e=>bugNote('錯誤：'+(e.message||'?')));
+addEventListener('unhandledrejection',e=>bugNote('Promise：'+((e.reason&&e.reason.message)||e.reason)));
+renderer.domElement.addEventListener('webglcontextlost',e=>{ e.preventDefault(); bugNote('畫面繪圖中斷'); });
+renderer.domElement.addEventListener('webglcontextrestored',()=>{ fitView(true); bugFixed('繪圖已恢復'); });
+window.__bug=BUG;
+
 /* ---------------- 連線（房間代碼） ---------------- */
 const NET={on:false,host:false,code:'',myId:'H',conns:new Map(),hc:null,peer:null,bc:null,n:0,ver:1,tS:0,tP:0};
 const QS=new URLSearchParams(location.search);
@@ -3002,10 +3075,11 @@ $('jGo').onclick=()=>{ const nm=$('jName').value.trim().slice(0,8)||'僚機'; PR
 
 /* ---------------- 主迴圈 ---------------- */
 let last=performance.now(), titleA=0;
-function loop(){
- requestAnimationFrame(loop);
+function loop(){ requestAnimationFrame(loop); try{ loopIn(); watchdog(); BUG.streak=0; }catch(e){ bugCatch(e); } }
+function loopIn(){
  const tnow=performance.now(); let dt=Math.min(.05,(tnow-last)/1000); last=tnow;
  if(mode==='load') return;
+ fitView();
  for(const t of TURBINES) t.rot.rotation.z+=dt*1.1;
  twTick(dt);
  if(mode==='title'||mode==='menu'){
