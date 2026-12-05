@@ -1945,9 +1945,9 @@ function invInit(M){ const s=invSite(M); if(!s){ M.inv=false; M.ecnt=6; return; 
  say('指揮所','情報顯示敵軍將從 '+Math.round(s.d)+' 公尺外的海灘登陸，目標是'+b.n+'！灘頭和基地都有我軍步兵與戰車防守，請空中支援！'); }
 function invWave(M){ const k=M.iw++; const nb=10; const dx=M.dir[0], dz=M.dir[1], px=-dz, pz=dx;
  for(let i=0;i<nb;i++){ const o=(i-(nb-1)/2)*80, ex=M.beach[0]+px*o, ez=M.beach[1]+pz*o, sx=ex+dx*520, sz=ez+dz*520;
-  const u=spawnUnit('boat','e',sx,sz,{yaw:Math.atan2(-(ex+dx*30-sx),-(ez+dz*30-sz)),path:[[ex+dx*30,ez+dz*30]],tag:'invboat'}); u.spd=10; u.k=k; u.si=i; u.off=o; }
+  const u=spawnUnit('boat','e',sx,sz,{yaw:Math.atan2(-(ex+dx*30-sx),-(ez+dz*30-sz)),path:[[ex+dx*30,ez+dz*30]],tag:'invboat'}); u.spd=10; u.k=k; u.si=i; u.off=o; u.hp=u.maxhp=1100; u.score=400; }
  say('指揮所','第 '+M.iw+'/'+M.nw+' 波：10 艘敵軍登陸艇出現在海上，每艘載 10 輛戰車和 40 名步兵！'); sfx('bad'); }
-function invArrive(M,u){ if(u.tag==='invboat'){ u.parked=true; u.hp=Math.min(u.hp,15); const sc=SET.q?.3:1, nt=Math.max(2,Math.round(10*sc)), ni=Math.max(6,Math.round(40*sc));
+function invArrive(M,u){ if(u.tag==='invboat'){ u.parked=true; const sc=SET.q?.3:1, nt=Math.max(2,Math.round(10*sc)), ni=Math.max(6,Math.round(40*sc));
   const dx=M.dir[0], dz=M.dir[1], px=-dz, pz=dx, P=[[M.beach[0],M.beach[1]],[M.ib.x+dx*40,M.ib.z+dz*40]]; M.q=M.q||[];
   for(let j=0;j<nt;j++) M.q.push(['tank',M.beach[0]-dx*(12+(j>>2)*12)+px*(u.off+(j%4-1.5)*14),M.beach[1]-dz*(12+(j>>2)*12)+pz*(u.off+(j%4-1.5)*14),P]);
   for(let j=0;j<ni;j++) M.q.push(['inf',M.beach[0]-dx*(14+(j>>3)*5)+px*(u.off+(j%8-3.5)*4),M.beach[1]-dz*(14+(j>>3)*5)+pz*(u.off+(j%8-3.5)*4),P]);
