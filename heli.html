@@ -1082,8 +1082,14 @@ function resetMe(sp,air){
 }
 function damageMe(v,src){ if(ME.dead||MS&&MS.over) return; v*=DIFF()*(DLY.take||1)*(ACS[ACT].dmg||1); ME.hp-=v; ME.dmgTaken+=v; const f=$('dmgFlash'); f.style.opacity=clamp(v/25,.25,.8); setTimeout(()=>f.style.opacity=0,120);
  sfx('hit',.8); if(ME.hp<=0) crashMe(src||'被擊落'); }
+function pickRespawn(){ const d0={x:BASE_PADS[1][0],z:BASE_PADS[1][1],yaw:Math.PI/2,n:'龍潭基地'};
+ try{ if(typeof MS!=='undefined'&&MS&&MS.def&&!(MS.def.free||MS.def.tw)) return d0; if(typeof NET!=='undefined'&&NET.on) return d0;
+  let best=d0, bd=Math.hypot(ME.pos.x-d0.x,ME.pos.z-d0.z);
+  if(typeof TWBASE!=='undefined') for(const b of TWBASE){ const d=Math.hypot(ME.pos.x-b.x,ME.pos.z-b.z); if(d<bd){ bd=d; best={x:b.x,z:b.z+20,yaw:Math.PI,n:b.n}; } }
+  if(typeof TWAIR!=='undefined') for(const a of TWAIR){ const d=Math.hypot(ME.pos.x-a.x,ME.pos.z-a.z); if(d<bd){ bd=d; best={x:a.x,z:a.z,yaw:-Math.PI/2,n:a.n}; } }
+  return best; }catch(e){ return d0; } }
 function crashMe(why){ if(ME.dead) return; ME.hp=0; ME.dead=true; ME.deaths++; ME.respawn=6; boom(ME.pos,2.5); ME.model.visible=false; ME.score=Math.max(0,ME.score-300);
- centerMsg('💥 '+why+'<br><span style="font-size:16px">6 秒後在龍潭基地重新出發</span>'); say('塔台',ME.name+' 墜毀！救援小組出動，備用機準備中。',true);
+ ME.rsp=pickRespawn(); centerMsg('💥 '+why+'<br><span style="font-size:16px">6 秒後在'+ME.rsp.n+'重新出發</span>'); say('塔台',ME.name+' 墜毀！救援小組出動，備用機準備中。',true);
  if(isClient()) NET.send({t:'dead'}); }
 function centerMsg(h,t){ const c=$('centerMsg'); if(!h){ c.classList.add('hidden'); return; } c.innerHTML=h; c.classList.remove('hidden'); clearTimeout(centerMsg.t); if(t) centerMsg.t=setTimeout(()=>c.classList.add('hidden'),t); }
 
@@ -1289,7 +1295,7 @@ function updMe(dt){
  // 武器
  updWeapons(dt);
 }
-function respawnMe(){ const p=BASE_PADS[(hash2(ME.id.charCodeAt(0),ME.id.length)*4)|0]; resetMe({x:p[0],z:p[1],yaw:Math.PI/2},false); if(isClient()) NET.send({t:'alive'}); }
+function respawnMe(){ const r=ME.rsp; ME.rsp=null; if(r&&r.n!=='龍潭基地'){ resetMe({x:r.x,z:r.z,yaw:r.yaw},false); toast('🛫 已在'+r.n+'重新出發','good'); if(isClient()) NET.send({t:'alive'}); return; } const p=BASE_PADS[(hash2(ME.id.charCodeAt(0),ME.id.length)*4)|0]; resetMe({x:p[0],z:p[1],yaw:Math.PI/2},false); if(isClient()) NET.send({t:'alive'}); }
 function poseModel(m,pos,yaw,pitch,roll,rotor,dt){ m.position.copy(pos); m.rotation.set(0,0,0); m.rotation.order='YXZ'; m.rotation.y=yaw; m.rotation.x=pitch; m.rotation.z=roll; const u=m.userData;
  if(u.gear){ const gt=m===ME.model?ME.gearT:1; u.gear.visible=gt>.04; u.gear.scale.y=Math.max(.01,gt); }
  if(u.flame){ u.flame.visible=rotor>.5&&m===ME.model; u.flame.scale.set(1,.7+Math.random()*.6,1); }
