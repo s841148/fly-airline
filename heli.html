@@ -2828,6 +2828,7 @@ ACHS.push(['tour','🗺️','環島飛行員','飛過全台灣 16 座城市',()=
 ACHS.push(['road','🛣️','道路迫降','在道路上平安降落（直升機或戰機都可以）',()=>!!(DSAVE.st&&DSAVE.st.road)]);
 ACHS.push(['air4','🛬','四大機場','降落在松山、清泉崗、高雄、花蓮四座機場',()=>Object.keys(DSAVE.st.air||{}).length>=4]);
 ACHS.push(['trip','🎒','出差達人','完成一次全島出差',()=>(DSAVE.st.trips||0)>=1]);
+ACHS.push(['typhoon','🌀','颱風救災','完成颱風救災運補任務',()=>!!PROG.stars.t5]);
 ACHS.push(['hero','🏙️','全島守護者','完成四個全島任務',()=>['t1','t2','t3','t4'].every(k=>PROG.stars[k])]);
 
 /* ---------- 全島任務 ---------- */
@@ -2884,7 +2885,22 @@ MISSIONS.push(
   for(let i=0;i<4;i++){ const an=i*Math.PI/2+.5, x=L.x+Math.cos(an)*1150, z=L.z+Math.sin(an)*1150; M.sites.push([x,z]); spawnUnit('sam','e',x,z,{tag:'samsite',yaw:Math.random()*6}); spawnUnit('aa','e',x+50,z+40,{yaw:Math.random()*6}); }
   say('指揮所','敵軍防空飛彈陣地已經開機，小心山谷裡的風和山壁。'); },
  tick(M){ const left=[...UNITS.values()].filter(u=>u.alive&&u.type==='sam'); M.marks=left.map(u=>[u.pos.x,u.pos.z,'飛彈陣地']);
-  M.obj=[['防空飛彈車 '+(4-left.length)+'/4',left.length===0],['熱焰彈剩 '+Math.floor(ME.ammo.fl),false]]; if(left.length===0) return 'win'; } }
+  M.obj=[['防空飛彈車 '+(4-left.length)+'/4',left.length===0],['熱焰彈剩 '+Math.floor(ME.ammo.fl),false]]; if(left.length===0) return 'win'; } },
+{ id:'t5', name:'12. 颱風救災運補', place:'全島', tw:true, env:['dusk','rain'], start:{x:(TWBASE.find(b=>b.n==='台中基地')||TWBASE[0]).x,z:(TWBASE.find(b=>b.n==='台中基地')||TWBASE[0]).z+60,yaw:Math.PI/2,alt:170},
+ brief:'颱風來襲，南投、花蓮、宜蘭三地道路中斷，需要直升機運補！你從台中基地出發：先到南投卸下物資，再飛越中央山脈到花蓮接走傷患，最後把補給送到宜蘭，並回宜蘭基地降落。風雨很大、能見度差，注意山壁；直升機要降落在災區的道路上，戰機則低空飛越災區空投。',
+ objs:['南投災區：降落（戰機低空空投）卸下物資','花蓮災區：降落接傷患（約 5 秒）','宜蘭災區：卸下物資，再回宜蘭基地降落','限時 18 分鐘'],
+ tip:'從南投往東飛，順著太魯閣峽谷穿過中央山脈最安全；別飛太低貼山壁。災區地點已標在地圖上，降落在標示的道路上。',
+ init(M){ M.st=0; M.hold=0; M.tw0=0; const spot=n=>{ const c=TWCITY.find(q=>q.n===n); for(const onlyRoad of [1,0]) for(let r=0;r<=c.r*1.4;r+=120) for(let k=0;k<(r?12:1);k++){ const a=k*.5236+r*.01, x=c.x+Math.cos(a)*r, z=c.z+Math.sin(a)*r; if(bldTop(x,z,30)>-1e8||Hq(x,z)<6) continue; if(onlyRoad&&!twOnRoad(x,z)) continue; return [x,z]; } return [c.x,c.z]; };
+  M.sites=[[...spot('南投'),'南投災區'],[...spot('花蓮'),'花蓮災區'],[...spot('宜蘭'),'宜蘭災區']]; M.base=TWBASE.find(b=>b.n==='宜蘭基地'); say('指揮所','颱風登陸，三地需要運補。'+ME.name+'，先飛南投！'); },
+ tick(M,dt){ const jet=isJet(); let txt;
+  if(M.st<3){ const s=M.sites[M.st], d=Math.hypot(ME.pos.x-s[0],ME.pos.z-s[1]), agl=ME.pos.y-groundY(ME.pos.x,ME.pos.z); M.marks=[[s[0],s[1],s[2]]];
+   const ok=!ME.dead&&(jet?(d<230&&agl<170&&agl>6):(d<90&&ME.landed)), need=jet?1.2:(M.st===1?5:4);
+   if(ok){ M.hold+=dt; txt=(M.st===1?'接傷患 ':'卸物資 ')+Math.min(100,Math.round(M.hold/need*100))+'%';
+    if(M.hold>=need){ M.hold=0; M.st++; ME.score+=300; sfx('good'); say('指揮所',M.st===1?'南投收到物資！快飛花蓮，翻越中央山脈小心。':M.st===2?'傷患已上機！送到宜蘭，路上平安。':'宜蘭收到物資！任務完成，回宜蘭基地降落。'); } }
+   else { M.hold=Math.max(0,M.hold-dt*2); txt=(d>=1000?(d/1000).toFixed(1)+' 公里':Math.round(d)+' 公尺')+(jet?'（低空飛越空投）':'（降在道路上）'); } }
+  else { const b=M.base; M.marks=[[b.x,b.z,'宜蘭基地']]; txt=''; if(!ME.dead&&ME.landed&&inBasePad(ME.pos)&&Math.hypot(ME.pos.x-b.x,ME.pos.z-b.z)<400){ ME.score+=500; return 'win'; } }
+  const left=Math.max(0,1080-M.t); M.obj=[['南投：卸下物資'+(M.st===0?'（'+txt+'）':''),M.st>0],['花蓮：接傷患'+(M.st===1?'（'+txt+'）':''),M.st>1],['宜蘭：卸下物資'+(M.st===2?'（'+txt+'）':''),M.st>2],['回宜蘭基地降落'+(M.st>=3?'（'+txt.replace('回宜蘭基地降落','')+'）':''),false],['剩餘 '+Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0'),false]];
+  if(left<=0) return 'lose:颱風風雨太大，運補超時了'; } }
 );
 /* ---------- 日常「全島出差」 ---------- */
 DLYMS.dailyTrip={id:'dailyTrip',name:'全島出差',place:'龍潭基地',daily:true,tw:true,env:['day','clear'],start:DM1.start,ground:true,brief:'',objs:[],tip:'',stars:null,init(M){ M.ph=0; },
