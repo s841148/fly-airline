@@ -1087,6 +1087,7 @@ const UT={
  boat:{hp:65,name:'登陸艇',score:120,r:7,spd:10,arm:{gun:.6,rkt:1,hf:1}},
  aaboat:{hp:80,name:'武裝快艇',score:200,r:7,spd:9,arm:{gun:.6,rkt:1,hf:1}},
  heli:{hp:110,name:'敵方直升機',score:420,r:7,spd:48,arm:{gun:1,rkt:1,hf:1},air:1},
+ ejet:{hp:110,name:'敵軍戰機',score:450,r:7,spd:80,arm:{gun:1,rkt:1,hf:1},air:1},
  ftank:{hp:140,name:'M1A2T 戰車',r:4.5,spd:6,arm:{gun:.3,rkt:.7,hf:1}},
  uh60:{hp:400,name:'UH-60M 黑鷹',r:8,spd:45,arm:{gun:1,rkt:1,hf:1},air:1},
  cm32:{hp:120,name:'雲豹甲車',r:4,spd:9,arm:{gun:.6,rkt:1,hf:1}},
@@ -1105,7 +1106,7 @@ function buildUnitModel(type,side){
   case 'tank': return makeTank(c); case 'ftank': return makeTank(FCOL); case 'apc': return makeAPC(c); case 'truck': return makeTruck(c);
   case 'aa': return makeAA(c); case 'sam': return makeSAM(c); case 'boat': return makeBoat(0x5d6670); case 'aaboat': return makeBoat(0x55606a,true);
   case 'fsam': return makeSAM(0x4f6a45); case 'cm32': return makeAPC(0x55634a,true); case 'fboat': return makeBoat(0x6b7d90,true,1.25); case 'fheli': return acModel(window.FAC||ACT);
-  case 'heli': return makeApache(0x6b6354,true); case 'uh60': return makeBlackhawk(); case 'inf': return makeSquad(0x6f5a44,SET.q?4:8); case 'finf': return makeSquad(0x4f6a3c,SET.q?3:6); case 'target': return makeTarget(); case 'bunker': return makeBunker();
+  case 'ejet': return makeInterceptor(0x6b5a48); case 'heli': return makeApache(0x6b6354,true); case 'uh60': return makeBlackhawk(); case 'inf': return makeSquad(0x6f5a44,SET.q?4:8); case 'finf': return makeSquad(0x4f6a3c,SET.q?3:6); case 'target': return makeTarget(); case 'bunker': return makeBunker();
  } return new T.Group(); }
 const UNITS=new Map(); let UID=1;
 function shadowize(m){ if(!USE_SH) return; m.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } }); const d=m.userData.disc; if(d) d.castShadow=false; }
@@ -1502,7 +1503,7 @@ function aimTurret(u,tp,dt){ const tur=u.model.userData.tur; if(!tur) return; co
 function aiUnit(u,dt){
  const type=u.type; u.cd-=dt;
  if(type==='target'||type==='bunker') return;
- if(type==='heli') return aiHeli(u,dt);
+ if(type==='heli'||type==='ejet') return aiHeli(u,dt);
  if(type==='uh60') return aiUH60(u,dt);
  if(type==='fheli') return aiFHeli(u,dt);
  if(type==='fsam') return aiFSam(u,dt);
@@ -1598,7 +1599,7 @@ function aiHeli(u,dt){
  const facing=Math.abs(wrapA(wy-u.yaw))<.35;
  const from=u.pos.clone(); from.y-=1;
  if(td<1100&&facing&&u.cd<=0&&los(from,tgt.pos)){ u.burst=(u.burst||0)+1; u.cd=u.burst%6===0?2.5:.15;
-  if(tgt.def){ if(Math.random()<.5) PEND.push({t:.5,unit:tgt.id,v:1.2*DIFF()}); visTracer('eGun',from,tgt.pos.clone().sub(from)); } else enemyShootAt(u,tgt,'eGun',.3*DIFF()*(1-td/1300),2.8,'被敵方直升機擊落'); }
+  if(tgt.def){ if(Math.random()<.5) PEND.push({t:.5,unit:tgt.id,v:1.2*DIFF()}); visTracer('eGun',from,tgt.pos.clone().sub(from)); } else enemyShootAt(u,tgt,'eGun',.3*DIFF()*(1-td/1300),2.8,u.type==='ejet'?'被敵軍戰機擊落':'被敵方直升機擊落'); }
  u.mcd-=dt; if(u.mcd<=0&&td<2500&&facing&&!tgt.def&&los(from,tgt.pos)){ u.mcd=(14+Math.random()*6)/DIFF(); launchSAM(u,tgt); }
 }
 function fireF(k,from,dir,tgt){ const p=fire(k,from,dir,{side:'f',tgt}); const d=dir.clone().normalize();
@@ -1949,7 +1950,8 @@ function invInit(M){ const s=invSite(M); if(!s){ M.inv=false; M.ecnt=6; return; 
 function invWave(M){ const k=M.iw++; const nb=10; const dx=M.dir[0], dz=M.dir[1], px=-dz, pz=dx;
  for(let i=0;i<nb;i++){ const o=(i-(nb-1)/2)*80, ex=M.beach[0]+px*o, ez=M.beach[1]+pz*o, sx=ex+dx*520, sz=ez+dz*520;
   const u=spawnUnit('boat','e',sx,sz,{yaw:Math.atan2(-(ex+dx*30-sx),-(ez+dz*30-sz)),path:[[ex+dx*30,ez+dz*30]],tag:'invboat'}); u.spd=10; u.k=k; u.si=i; u.off=o; u.hp*=7; u.maxhp=u.hp; u.hp=u.maxhp=1100; u.score=400; }
- say('指揮所','第 '+M.iw+'/'+M.nw+' 波：10 艘敵軍登陸艇出現在海上，每艘載 10 輛戰車和 5 個步兵班！'); sfx('bad'); }
+ { const ne=SET.q?1+(k>0?1:0):2+k; for(let i=0;i<ne;i++){ const e=spawnUnit('ejet','e',M.beach[0]+dx*5200+px*(i-(ne-1)/2)*140,M.beach[1]+dz*5200+pz*(i-(ne-1)/2)*140,{alt:240+i*20,goal:[M.ib.x,M.ib.z],yaw:Math.atan2(dx,dz)}); e.hp*=1; } }
+ say('指揮所','第 '+M.iw+'/'+M.nw+' 波：10 艘敵軍登陸艇出現在海上，每艘載 10 輛戰車和 5 個步兵班，還有敵軍戰機護航！'); sfx('bad'); }
 function invArrive(M,u){ if(u.tag==='invboat'){ u.parked=true; const sc=SET.q?.3:1, nt=Math.max(2,Math.round(10*sc)), ni=SET.q?2:5;
   const dx=M.dir[0], dz=M.dir[1], px=-dz, pz=dx, P=[[M.beach[0],M.beach[1]],[M.ib.x+dx*40,M.ib.z+dz*40]]; M.q=M.q||[];
   for(let j=0;j<nt;j++) M.q.push(['tank',M.beach[0]-dx*(12+(j>>2)*12)+px*(u.off+(j%4-1.5)*14),M.beach[1]-dz*(12+(j>>2)*12)+pz*(u.off+(j%4-1.5)*14),P]);
