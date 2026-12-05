@@ -1932,10 +1932,12 @@ function freeSpot(minD,maxD){ for(let k=0;k<80;k++){ const an=Math.random()*6.28
   if(Hq(x,z)<6||bldTop(x,z)>-1e8||Math.hypot(x-PL.base.x,z-PL.base.z)<600||twOut(x,z)>-200) continue; if(Math.abs(x)<WH&&Math.abs(z)<WH&&x<coastX(z)+120) continue; return [x,z]; } return null; }
 function freeCluster(M){ const p=freeSpot(M.lvl>=2?3000:1800,4600); if(!p) return; const pool=[['truck','apc','apc','tank'],['tank','apc','truck','aa','apc'],['tank','tank','aa','sam','apc','aa']][M.lvl]; const n=3+(M.lvl>=2?1:0)+(Math.random()<.4?1:0);
  for(let i=0;i<n;i++){ const t=pool[(Math.random()*pool.length)|0]; const u=spawnUnit(t,'e',p[0]+(Math.random()-.5)*70,p[1]+(Math.random()-.5)*70,{yaw:Math.random()*6.28}); u.parked=true; } }
-function invSite(M){ if(typeof TWBASE==='undefined') return null; const o=M.def.start||{x:ME.pos.x,z:ME.pos.z}; let best=null;
- for(const b of TWBASE){ const ds=Math.hypot(b.x-o.x,b.z-o.z); for(let a=0;a<24;a++){ const an=a/24*6.283, dx=Math.cos(an), dz=Math.sin(an);
-  for(let d=400;d<=9000;d+=200){ if(Hq(b.x+dx*d,b.z+dz*d)<-1){ if(d<250) break; const sc=ds+d*.8; if(!best||sc<best.sc) best={sc,b,dx,dz,d:d-100}; break; } } } }
- return best; }
+function invSite(M){ if(typeof TWBASE==='undefined') return null; const o=M.def.start||{x:ME.pos.x,z:ME.pos.z};
+ for(const minD of [2600,1800,800,250]){ let best=null;
+  for(const b of TWBASE){ const ds=Math.hypot(b.x-o.x,b.z-o.z); for(let a=0;a<24;a++){ const an=a/24*6.283, dx=Math.cos(an), dz=Math.sin(an);
+   for(let d=400;d<=12000;d+=200){ if(Hq(b.x+dx*d,b.z+dz*d)<-1){ if(d>=minD+100&&d<=minD+4500){ const sc=ds+Math.abs(d-3500)*.8; if(!best||sc<best.sc) best={sc,b,dx,dz,d:d-100}; } break; } } } }
+  if(best) return best; }
+ return null; }
 function invInit(M){ const s=invSite(M); if(!s){ M.inv=false; M.ecnt=6; return; } const b=s.b, dx=s.dx, dz=s.dz, px=-dz, pz=dx;
  M.ib=b; M.dir=[dx,dz]; M.beach=[b.x+dx*s.d,b.z+dz*s.d]; M.bh=100; M.iw=0; M.nw=3; M.iT=18; M.q=[]; M.iDone=false;
  const put=(t,x,z)=>{ if(Hq(x,z)<1) return; const u=spawnUnit(t,'f',x,z,{yaw:Math.atan2(-dx,-dz)+(Math.random()-.5)*.5}); u.parked=true; u.hp=u.maxhp=u.hp*.55; };
