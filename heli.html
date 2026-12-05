@@ -876,6 +876,7 @@ function makeTank(c){ const g=new T.Group(), D=DARKM(0x2b2c28);
 function makeInf(c){ const g=new T.Group(), sk=0xc9a27a;
  rbox(.55,.95,.32,.1,c,0,1.0,0,g); rbox(.2,.7,.22,.05,c,-.17,.35,0,g); rbox(.2,.7,.22,.05,c,.17,.35,0,g);
  ell(.19,.21,.2,sk,0,1.7,0,g,8); ell(.24,.14,.24,0x39422d,0,1.82,0,g,8); rbox(.09,.09,1.0,.02,0x222222,.22,1.2,-.45,g); g.scale.setScalar(1.35); return g; }
+function makeSquad(c,n){ const g=new T.Group(); for(let i=0;i<n;i++){ const s=makeInf(c); s.position.set((i%4-1.5)*3.2+(Math.random()-.5)*1.2,0,((i/4)|0)*3.4-1.7+(Math.random()-.5)*1.2); g.add(s); } return g; }
 function makeAPC(c,w8){ const g=new T.Group(), D=DARKM(0x2b2c28);
  rbox(2.9,1.45,6.6,.6,c,0,1.55,.1,g); rbox(2.5,.7,2.2,.3,c,0,1.1,-3.3,g);
  const zs=w8?[-2.7,-1.6,-.5,.6,1.7,2.8]:[-2.2,-.7,.8,2.3]; for(const s of [-1,1]) for(const z of zs) cyl(.62,.62,.5,TRK,s*1.5,.62,z,0,Math.PI/2,g,14);
@@ -1092,7 +1093,7 @@ const UT={
  fboat:{hp:170,name:'巡邏艇',r:7,spd:10,arm:{gun:.6,rkt:1,hf:1}},
  fsam:{hp:160,name:'天弓防空飛彈車',r:5,spd:0,arm:{gun:.4,rkt:.8,hf:1}},
  fheli:{hp:210,name:'友軍阿帕契',r:7,spd:52,arm:{gun:1,rkt:1,hf:1},air:1},
- inf:{hp:14,name:'敵軍步兵',score:40,r:1.2,spd:3.2,arm:{gun:1.2,rkt:1,hf:1}},
+ inf:{hp:80,name:'敵軍步兵班',score:120,r:5,spd:3.2,arm:{gun:1.2,rkt:1,hf:1}},
  finf:{hp:18,name:'我軍步兵',r:1.2,spd:0,arm:{gun:1,rkt:1,hf:1}},
  target:{hp:40,name:'靶車',score:80,r:4,spd:0,arm:{gun:1,rkt:1,hf:1}},
  bunker:{hp:90,name:'碉堡靶',score:100,r:5,spd:0,arm:{gun:.4,rkt:1,hf:1}},
@@ -1104,7 +1105,7 @@ function buildUnitModel(type,side){
   case 'tank': return makeTank(c); case 'ftank': return makeTank(FCOL); case 'apc': return makeAPC(c); case 'truck': return makeTruck(c);
   case 'aa': return makeAA(c); case 'sam': return makeSAM(c); case 'boat': return makeBoat(0x5d6670); case 'aaboat': return makeBoat(0x55606a,true);
   case 'fsam': return makeSAM(0x4f6a45); case 'cm32': return makeAPC(0x55634a,true); case 'fboat': return makeBoat(0x6b7d90,true,1.25); case 'fheli': return acModel(window.FAC||ACT);
-  case 'heli': return makeApache(0x6b6354,true); case 'uh60': return makeBlackhawk(); case 'inf': return makeInf(0x6f5a44); case 'finf': return makeInf(0x4f6a3c); case 'target': return makeTarget(); case 'bunker': return makeBunker();
+  case 'heli': return makeApache(0x6b6354,true); case 'uh60': return makeBlackhawk(); case 'inf': return makeSquad(0x6f5a44,SET.q?4:8); case 'finf': return makeSquad(0x4f6a3c,SET.q?3:6); case 'target': return makeTarget(); case 'bunker': return makeBunker();
  } return new T.Group(); }
 const UNITS=new Map(); let UID=1;
 function shadowize(m){ if(!USE_SH) return; m.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } }); const d=m.userData.disc; if(d) d.castShadow=false; }
@@ -1524,7 +1525,7 @@ function aiUnit(u,dt){
  const gR={tank:1300,ftank:1300,apc:600,cm32:700,fboat:1500,aaboat:900,inf:380,finf:380}[type]; const mg=type==='apc'||type==='cm32'||type==='inf'||type==='finf';
  if(gR&&u.cd<=0){ const en=nearestUnit(u.pos,u.side==='e'?'f':'e',gR,x=>!x.air);
   if(en&&(!airT||type==='ftank'||Math.random()<.5)){ aimTurret(u,en[0].pos,dt*20); const from=top.clone(); const to=en[0].pos.clone(); to.y+=1.5; to.x+=(Math.random()-.5)*6; to.z+=(Math.random()-.5)*6;
-   visTracer(mg?(u.side==='e'?'eGun':'fGun'):'shell',from,to.clone().sub(from)); PEND.push({t:en[1]/900,unit:en[0].id,v:mg?(type==='inf'||type==='finf'?3:6):(u.side==='f'?14:20)*(en[0].type==='ftank'?.5:1)}); u.cd=mg?(type==='inf'||type==='finf'?2.2:1.5):4+Math.random()*2; u.hold=(type==='ftank'||u.parked)?0:1.2; return; } }
+   visTracer(mg?(u.side==='e'?'eGun':'fGun'):'shell',from,to.clone().sub(from)); PEND.push({t:en[1]/900,unit:en[0].id,v:mg?(type==='inf'||type==='finf'?9:6):(u.side==='f'?14:20)*(en[0].type==='ftank'?.5:1)}); u.cd=mg?(type==='inf'||type==='finf'?2.2:1.5):4+Math.random()*2; u.hold=(type==='ftank'||u.parked)?0:1.2; return; } }
  if(!airT) { if(u.model.userData.tur&&!gR) u.model.userData.tur.rotation.y*=.98; return; }
  aimTurret(u,airT.pos,dt);
  if(!los(top,airT.pos)){ u.lock=0; return; }
@@ -1945,16 +1946,16 @@ function invInit(M){ const s=invSite(M); if(!s){ M.inv=false; M.ecnt=6; return; 
  say('指揮所','情報顯示敵軍將從 '+Math.round(s.d)+' 公尺外的海灘登陸，目標是'+b.n+'！灘頭和基地都有我軍步兵與戰車防守，請空中支援！'); }
 function invWave(M){ const k=M.iw++; const nb=10; const dx=M.dir[0], dz=M.dir[1], px=-dz, pz=dx;
  for(let i=0;i<nb;i++){ const o=(i-(nb-1)/2)*80, ex=M.beach[0]+px*o, ez=M.beach[1]+pz*o, sx=ex+dx*520, sz=ez+dz*520;
-  const u=spawnUnit('boat','e',sx,sz,{yaw:Math.atan2(-(ex+dx*30-sx),-(ez+dz*30-sz)),path:[[ex+dx*30,ez+dz*30]],tag:'invboat'}); u.spd=10; u.k=k; u.si=i; u.off=o; u.hp=u.maxhp=1100; u.score=400; }
- say('指揮所','第 '+M.iw+'/'+M.nw+' 波：10 艘敵軍登陸艇出現在海上，每艘載 10 輛戰車和 40 名步兵！'); sfx('bad'); }
-function invArrive(M,u){ if(u.tag==='invboat'){ u.parked=true; const sc=SET.q?.3:1, nt=Math.max(2,Math.round(10*sc)), ni=Math.max(6,Math.round(40*sc));
+  const u=spawnUnit('boat','e',sx,sz,{yaw:Math.atan2(-(ex+dx*30-sx),-(ez+dz*30-sz)),path:[[ex+dx*30,ez+dz*30]],tag:'invboat'}); u.spd=10; u.k=k; u.si=i; u.off=o; u.hp*=7; u.maxhp=u.hp; u.hp=u.maxhp=1100; u.score=400; }
+ say('指揮所','第 '+M.iw+'/'+M.nw+' 波：10 艘敵軍登陸艇出現在海上，每艘載 10 輛戰車和 5 個步兵班！'); sfx('bad'); }
+function invArrive(M,u){ if(u.tag==='invboat'){ u.parked=true; const sc=SET.q?.3:1, nt=Math.max(2,Math.round(10*sc)), ni=SET.q?2:5;
   const dx=M.dir[0], dz=M.dir[1], px=-dz, pz=dx, P=[[M.beach[0],M.beach[1]],[M.ib.x+dx*40,M.ib.z+dz*40]]; M.q=M.q||[];
   for(let j=0;j<nt;j++) M.q.push(['tank',M.beach[0]-dx*(12+(j>>2)*12)+px*(u.off+(j%4-1.5)*14),M.beach[1]-dz*(12+(j>>2)*12)+pz*(u.off+(j%4-1.5)*14),P]);
-  for(let j=0;j<ni;j++) M.q.push(['inf',M.beach[0]-dx*(14+(j>>3)*5)+px*(u.off+(j%8-3.5)*4),M.beach[1]-dz*(14+(j>>3)*5)+pz*(u.off+(j%8-3.5)*4),P]);
+  for(let j=0;j<ni;j++) M.q.push(['inf',M.beach[0]-dx*(34+(j>>2)*9)+px*(u.off+(j%4-1.5)*11),M.beach[1]-dz*(34+(j>>2)*9)+pz*(u.off+(j%4-1.5)*11),P]);
   if(!M.said){ M.said=1; say('海岸守備隊','敵軍大批搶灘上岸！戰車和步兵正往基地推進！'); sfx('bad'); } return; }
  if(u.goal==='base'){ const d={tank:14,apc:9,inf:4}[u.type]||5; M.bh=Math.max(0,M.bh-d); removeUnit(u); say('基地','敵軍衝進基地了！基地耐久剩 '+M.bh+'%'); sfx('bad'); } }
 function invTick(M,dt){ if(M.over) return;
- if(M.q&&M.q.length){ M.qa=(M.qa||0)+dt*10; while(M.qa>=1&&M.q.length){ M.qa--; const j=M.q.shift(); const v=spawnUnit(j[0],'e',j[1],j[2],{yaw:Math.atan2(M.dir[0],M.dir[1])+Math.PI,path:j[3].slice()}); v.goal='base'; if(j[0]==='tank'){ v.hp*=1.5; v.maxhp=v.hp; } } }
+ if(M.q&&M.q.length){ M.qa=(M.qa||0)+dt*10; while(M.qa>=1&&M.q.length){ M.qa--; const j=M.q.shift(); const v=spawnUnit(j[0],'e',j[1],j[2],{yaw:Math.atan2(M.dir[0],M.dir[1])+Math.PI,path:j[3].slice()}); v.goal='base'; if(j[0]==='tank'){ v.hp*=1.5; v.maxhp=v.hp; } else { v.hp*=1.3; v.maxhp=v.hp; } } }
  if(M.iw<M.nw){ M.iT-=dt; if(M.iT<=0||(M.iw>0&&M.iT<35&&enemiesLeft()===0&&!M.q.length)){ invWave(M); M.iT=120; } }
  M.marks=[[M.ib.x,M.ib.z,'基地'],[M.beach[0],M.beach[1],'灘頭']];
  M.obj=[['擊退登陸 第 '+M.iw+'/'+M.nw+' 波（敵軍剩 '+enemiesLeft()+'）',M.iw>=M.nw&&enemiesLeft()===0&&!M.q.length],['基地耐久 '+M.bh+'%',false],['擊毀敵軍：'+ME.kills,false]];
