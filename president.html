@@ -272,6 +272,34 @@ button:not([disabled]):active{transform:translateY(1px) scale(.98)}
 .fov{background:rgba(255,255,255,.04);border:1px solid rgba(232,187,95,.25);border-radius:6px;padding:8px 10px;margin:0 0 10px}.fov-h{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:.9rem}.fov-h span{color:var(--brass)}
 .fov-r{display:grid;grid-template-columns:5.5em 1fr auto;gap:8px;align-items:center;font-size:.8rem;margin:3px 0}.fov-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fov-r small{color:var(--muted);white-space:nowrap}
 .fbar{display:flex;height:9px;background:rgba(0,0,0,.35);border-radius:5px;overflow:hidden}.fbar i{display:block;height:100%;transition:width .5s}.fbar .c{background:#6fae8a}.fbar .m{background:#d3a64f}
+#wmap .waves{animation:wvmv 14s linear infinite}@keyframes wvmv{to{transform:translate(26px,13px)}}
+#wmap .uni .plate rect{fill:rgba(14,24,26,.78);stroke:rgba(255,255,255,.18);stroke-width:.6}#wmap .uni .plate .pn{fill:#f3efe2;font:700 5.6px var(--f-ui,sans-serif);text-anchor:middle}#wmap .uni .plate .pi{fill:#ffd77a;font:600 5px var(--f-ui,sans-serif);text-anchor:middle}
+#wmap .uni.theirs .plate rect{fill:rgba(60,14,12,.8)}#wmap .uni .sym{filter:drop-shadow(0 1.2px .8px rgba(0,0,0,.55))}
+#wmap .uni .bob{animation:bobu 1.8s ease-in-out infinite}@keyframes bobu{0%,100%{transform:translate(-10px,-22px)}50%{transform:translate(-10px,-23.4px)}}
+#wmap .uni .ctr circle{fill:#2f6d4f;stroke:#0b1210;stroke-width:1}#wmap .uni .ctr.theirs circle{fill:#9a2f27}#wmap .uni .ctr text{fill:#fff;font:700 6.6px var(--f-num);text-anchor:middle;dominant-baseline:central}
+#wmap .uni .ctr.drag{cursor:grab}#wmap .uni .ctr.drag:hover circle{stroke:#ffd77a;stroke-width:1.6}
+#wmap path.arrg{stroke:#241706;stroke-width:9;opacity:.85;stroke-linecap:round}#wmap path.arrg.theirs{stroke:#2e0907}
+#wmap path.arr{stroke-width:5;stroke-dasharray:none;animation:arrp 1.6s ease-in-out infinite;stroke-linecap:round}#wmap path.arr.ours{stroke:#f4cf45}#wmap path.arr.theirs{stroke:#e5473b}
+@keyframes arrp{0%,100%{opacity:.82}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#wmap .waves,#wmap .uni .bob,#wmap .arr{animation:none}}
+.rail{position:fixed;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:7px;z-index:35}.rail.l{left:5px}.rail.r{right:5px}
+.rail button{width:46px;height:50px;border-radius:10px;background:linear-gradient(#34413e,#232d2b);border:1px solid rgba(232,187,95,.4);color:#f1ead6;font-size:20px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;box-shadow:0 3px 8px rgba(0,0,0,.4);transition:transform .12s,border-color .12s}
+.rail button small{font-size:9.5px;color:#d8cfae;letter-spacing:.04em}.rail button:hover{transform:translateY(-2px);border-color:#ffd77a}.rail button.on{background:linear-gradient(#6b5720,#463812);border-color:#ffd77a;box-shadow:0 0 12px rgba(255,215,122,.5)}
+@media (min-width:1180px){.rail{display:flex}body{padding-left:58px;padding-right:58px}}
+.ttree{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}.tcol{background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:8px;padding:10px 8px;display:flex;flex-direction:column;align-items:stretch}.tcol h5{margin:0 0 8px;text-align:center;font-family:var(--f-display)}
+.tnode{position:relative;overflow:hidden;border-radius:8px;padding:8px 8px 8px 34px;min-height:64px;background:linear-gradient(#323c3a,#262e2c);border:1px solid #55605c;text-align:left;display:flex;flex-direction:column;gap:2px;color:var(--paper)}
+.tnode .rn{position:absolute;left:0;top:0;bottom:0;width:26px;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:700 12px var(--f-display);color:#e8d9a8}.tnode .ti{position:absolute;right:6px;top:4px;font-size:18px;opacity:.9}
+.tnode b{font-size:.82rem;padding-right:24px}.tnode small{font-size:.68rem;color:#aab4ae;line-height:1.25}.tnode .tc{margin-top:auto;font:700 .68rem var(--f-num);color:#ffd77a}
+.tnode.avail{border-color:#e8bb5f;box-shadow:0 0 0 1px rgba(232,187,95,.25) inset}.tnode.avail:not(:disabled):hover{filter:brightness(1.15)}.tnode.done{background:linear-gradient(#8a7430,#6a5a22);border-color:#e8bb5f;color:#fff6d8}.tnode.done small{color:#f0e2b0}.tnode.done .tc{color:#fff}
+.tnode.act{border:2px solid #6fd08a}.tnode.locked{opacity:.42;filter:grayscale(.5)}.tnode .tp{position:absolute;left:0;bottom:0;height:3px;background:#6fd08a}
+.tl{width:3px;height:12px;background:#44504c;align-self:center;border-radius:2px}.tl.lit{background:#e8bb5f}
+.dip{display:grid;grid-template-columns:minmax(170px,.8fr) 2fr;gap:12px;margin:8px 0;border:1px solid var(--line);background:rgba(0,0,0,.16);border-radius:8px;padding:10px}
+.dlist-l{display:flex;flex-direction:column;gap:5px;max-height:420px;overflow:auto;padding-right:4px}.dl{display:flex;align-items:center;gap:8px;text-align:left;padding:7px 9px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid #3d4845;color:var(--paper)}.dl b{flex:1;font-size:.86rem;font-weight:600}.dl.on{background:rgba(232,187,95,.18);border-color:#e8bb5f}.dl.dead{opacity:.45}
+.swatch.big{width:34px;height:34px;border-radius:6px;border:1px solid rgba(255,255,255,.3)}.dd{display:flex;flex-direction:column;gap:9px}.dh{display:flex;align-items:center;gap:10px}.dh h4{margin:0;font-size:1.1rem}.dh .pill{margin-left:auto}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.dbox{background:rgba(255,255,255,.05);border:1px solid #3d4845;border-radius:7px;padding:6px 9px;display:flex;flex-direction:column;gap:1px}.dbox small{color:var(--muted);font-size:.7rem}.dbox b{font-size:.95rem}
+.dlist{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.82rem}.dlist small{display:block;color:var(--muted)}
+@media (max-width:640px){.dip{grid-template-columns:1fr}.dlist-l{max-height:190px;flex-direction:row;flex-wrap:wrap}.dl{flex:1 1 46%}}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips2 span{background:rgba(255,255,255,.07);border:1px solid #3f4a47;border-radius:999px;padding:2px 9px;font-size:.76rem}
 .autosub{display:flex;gap:8px;align-items:flex-start;font-size:.8rem;color:var(--muted);margin:6px 0;line-height:1.4}.autosub input{margin-top:3px}
 .pban small{display:block;font-size:.4em;letter-spacing:.15em;color:var(--brass);margin-top:4px;white-space:normal;max-width:80vw}.pban.gold{color:#ffe08a}.pban.bad{color:#ff9a8d}
 @keyframes pban{0%{opacity:0;transform:translate(-50%,16px) scale(.6)}12%{opacity:1;transform:translate(-50%,0) scale(1.12)}22%,78%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-14px) scale(1)}}
@@ -457,6 +485,8 @@ body{margin:0}
     </div>
   </div>
 </header>
+<nav class="rail l" aria-label="快速功能"><button type="button" data-tab="map" title="世界地圖">🌍<small>地圖</small></button><button type="button" data-tab="world" title="外交">🤝<small>外交</small></button><button type="button" data-tab="focus" title="國策樹">🎯<small>國策</small></button><button type="button" data-tab="gov" title="內政">📜<small>內政</small></button><button type="button" data-tab="cabinet" title="內閣與國會">🏛<small>內閣</small></button></nav>
+<nav class="rail r" aria-label="快速功能"><button type="button" data-tab="ind" title="工業與科研">🔬<small>科研</small></button><button type="button" data-tab="army" title="陸軍編制">🪖<small>陸軍</small></button><button type="button" data-rail="facBtn" title="建工廠">🏭<small>建廠</small></button><button type="button" data-rail="paperBtn" title="看報紙">📰<small>報紙</small></button><button type="button" data-rail="sndBtn" title="音樂／音效">🎵<small>音效</small></button><button type="button" data-rail="menuBtn" title="存檔／選單">💾<small>選單</small></button></nav>
 <div class="news" id="newsbar"><div class="news-in"><b>🌐 世界新聞</b><div class="ntrack"><span id="newsT"></span></div></div></div>
 <div class="warband" id="warband" hidden><div class="warband-in"><b>⚔ 戰爭狀態</b><span id="warband-t"></span><button class="ghost" type="button" data-tab="map">前往世界地圖</button></div></div>
 
@@ -1600,7 +1630,13 @@ function auStep(t){const i=AU.step,s=i%8,bar=Math.floor(i/8);
     if(s===7){noise(M,t,.08,.1,2500);noise(M,t+sp/3,.08,.12,2500);noise(M,t+sp*2/3,.08,.14,2500);}
     if([0,1,2,4,5,6].includes(s))tone(M,ch[0]-12,t,sp*(s===2||s===6?1.6:.6),{type:"sawtooth",vol:.075,att:.01,rel:.12,cut:520});
     if(cyc>0&&(s===0||s===4||s===6&&prand(bar,cyc)<.5)){const n=ch[(s/2+bar)%3]+12;tone(M,n,t,sp*(s===6?2:3.6),{type:"sawtooth",vol:.045,att:.06,rel:.4,cut:1500,q:2});tone(M,n-12,t,sp*3.6,{type:"square",vol:.018,att:.06,rel:.4,cut:900});}
-  }}
+  }
+  try{const sc=state&&state.W&&state.W.sc;
+    if(sc==="w"&&s%4===0)tone(M,ch[0]+(s?7:0),t,sp*3,{type:"square",vol:.018,att:.02,rel:.3,cut:1400}); // 二戰：軍號
+    else if(sc==="g"&&s===0&&bar%2===0)tone(M,ch[2]+12,t,sp*6,{type:"triangle",vol:.03,att:.3,rel:1}); // 一戰：弦樂
+    else if(sc==="c"&&(s===2||s===6))noise(M,t,.05,.07,6000); // 冷戰：電子節拍
+    else if(sc==="m"&&s===0)tone(M,ch[0]+24,t,sp*6,{type:"sine",vol:.025,att:.5,rel:1.2}); // 現代：合成鋪底
+  }catch(_){}}
 function sfx(k){if(!AU.ctx||AU.mode==="mute"||AU.ctx.state!=="running")return;const S=AU.sfx,t=AU.ctx.currentTime+.01;
   if(k==="click")tone(S,88,t,.05,{type:"triangle",vol:.05,att:.002,rel:.04});
   else if(k==="turn"){drum(S,t,70,.5,1.2);[72,79,84].forEach((m,i)=>tone(S,m,t+i*.09,1.6,{type:"sine",vol:.09,att:.005,rel:1.4}));}
@@ -1614,17 +1650,23 @@ function sfx(k){if(!AU.ctx||AU.mode==="mute"||AU.ctx.state!=="running")return;co
   else if(k==="lose"){drum(S,t,45,.8,1.4);noise(S,t,.4,.3,500);[55,50].forEach((m,i)=>tone(S,m,t+i*.2,.9,{type:"sawtooth",vol:.06,att:.02,rel:.7,cut:800}));}
   else if(k==="focus"){[67,71,74,79].forEach((m,i)=>tone(S,m,t+i*.1,.8,{type:"triangle",vol:.08,att:.005,rel:.7}));tone(S,86,t+.45,1.2,{type:"sine",vol:.05,rel:1});}
   else if(k==="sub"){[76,83].forEach((m,i)=>tone(S,m,t+i*.1,.45,{type:"sine",vol:.07,att:.003,rel:.4}));}
+  else if(k==="cannon"){drum(S,t,60,.7,.8);noise(S,t,.25,.3,600);}
+  else if(k==="rifle"){[0,.07,.15,.2].forEach(d=>noise(S,t+d,.05,.2,3500));}
+  else if(k==="air"){noise(S,t,.9,.12,1800);tone(S,90,t,.9,{type:"sawtooth",vol:.04,att:.3,rel:.5,cut:700});drum(S,t+.8,50,.6,.8);}
+  else if(k==="tab")tone(S,76,t,.07,{type:"triangle",vol:.04,att:.002,rel:.06});
+  else if(k==="tech"){[72,79,84].forEach((m,i)=>tone(S,m,t+i*.06,.25,{type:"square",vol:.03,att:.004,rel:.2,cut:2500}));}
   else if(k==="bad")[57,53,50].forEach((m,i)=>tone(S,m,t+i*.28,.7,{type:"sawtooth",vol:.06,att:.02,rel:.5,cut:900}));}
 function audioHook(){if(!state){AU.lastP=AU.lastLog=undefined;return;}const p=state.pending,key=p?p.kind+(p.ev||p.title||p.k||p.tag||""):null,first=AU.lastLog===undefined;
   const l=state.log&&state.log[0]?state.log[0].text:"";
   if(!first){if(key&&key!==AU.lastP){if(p.kind==="aioff")sfx("letter");else if(p.kind==="msg"&&/開戰|宣戰|攻擊/.test((p.stamp||"")+(p.title||"")))sfx("war");else if(p.kind==="event"||p.kind==="msg")sfx("page");}
-    if(l&&l!==AU.lastLog){const NL2=[];for(const e of state.log){if(e.text===AU.lastLog||NL2.length>=8)break;NL2.push(e.text);}for(const l of NL2.reverse()){if(/投降/.test(l)&&state.W&&l.includes(tagName(state.W.me)))sfx("win");else if(/領土失守/.test(l)){sfx("lose");banner("💥 領土失守",l.replace(/^.*?，/,""),2);}else if(/接收佔領區|攻佔|奪下|登陸/.test(l)){sfx("capture");if(/接收佔領區/.test(l))banner("🏭 繳獲工廠",l.replace(/^.*?的 ?/,""),1);}else if(/座.{2,4}完工/.test(l)){sfx("build");banner("🏗 工廠完工",l.replace(/（.*$/,""),1);}else if(/小國策完成/.test(l)){sfx("sub");banner("✅ 小國策完成",l.replace(/^.*?：/,""));}else if(/國策完成/.test(l)){sfx("focus");banner("🎉 國策完成",l.replace(/^.*?：/,""),1);}else if(/工業里程碑/.test(l)){sfx("focus");banner("🏭 工業里程碑",l.replace(/^.*?：/,""),1);}else if(/達成成就/.test(l))sfx("ach");}}
+    if(l&&l!==AU.lastLog){const NL2=[];for(const e of state.log){if(e.text===AU.lastLog||NL2.length>=8)break;NL2.push(e.text);}for(const l of NL2.reverse()){if(/轟炸|空襲|空軍/.test(l))sfx("air");else if(/砲|炮|海戰|擊沉/.test(l))sfx("cannon");else if(/擊退|交戰|戰鬥|反攻/.test(l))sfx("rifle");else if(/投降/.test(l)&&state.W&&l.includes(tagName(state.W.me)))sfx("win");else if(/領土失守/.test(l)){sfx("lose");banner("💥 領土失守",l.replace(/^.*?，/,""),2);}else if(/接收佔領區|攻佔|奪下|登陸/.test(l)){sfx("capture");if(/接收佔領區/.test(l))banner("🏭 繳獲工廠",l.replace(/^.*?的 ?/,""),1);}else if(/座.{2,4}完工/.test(l)){sfx("build");banner("🏗 工廠完工",l.replace(/（.*$/,""),1);}else if(/小國策完成/.test(l)){sfx("sub");banner("✅ 小國策完成",l.replace(/^.*?：/,""));}else if(/國策完成/.test(l)){sfx("focus");banner("🎉 國策完成",l.replace(/^.*?：/,""),1);}else if(/工業里程碑/.test(l)){sfx("focus");banner("🏭 工業里程碑",l.replace(/^.*?：/,""),1);}else if(/達成成就/.test(l))sfx("ach");}}
     if(state.over&&!AU.overDone){AU.overDone=1;sfx(/worldgov|chalwin|full/.test(state.over)?"win":"bad");}}
   if(!state.over)AU.overDone=0;AU.lastP=key;AU.lastLog=l;}
 function banner(t,sub,k){if(!state||state.over)return;try{document.querySelectorAll(".pban").forEach(x=>x.remove());const d=document.createElement("div");d.className="pban"+(k===2?" bad":k===1?" gold":"");d.innerHTML=`${t}<small>${sub||""}</small>`;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}catch(_){}}
 function flashMap(ids,col){ui.flash={ids:(ids||[]).slice(0,40),col:col||"gold",until:Date.now()+2400};try{paintMap();}catch(_){}setTimeout(()=>{if(ui.flash&&ui.flash.until<=Date.now()){ui.flash=null;try{paintMap();}catch(_){}}},2500);}
 function showSeason(){if(!state||state.over)return;try{const d=document.createElement("div");d.className="season";d.innerHTML=`${dateStr()}<small>${myEnemies().length?"戰時":"新的一季"}</small>`;document.body.appendChild(d);setTimeout(()=>d.remove(),2300);}catch(_){}}
 document.addEventListener("pointerdown",()=>auInit(),true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tab],.tnode[data-tech],[data-rail]");if(!b)return;sfx(b.matches(".tnode")?"tech":"tab");},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#paperBtn");if(b&&state&&!state.pending)openPaper(0);});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;
   if(b.id==="sndBtn"){AU.mode=AU.mode==="music"?"sfx":AU.mode==="sfx"?"mute":"music";try{localStorage.setItem("lanzhou-audio",AU.mode);}catch(_){}auInit();auGains();auLabel();return;}
@@ -2268,6 +2310,7 @@ const TECHS=[
  ["電子",[["radar","雷達網",6,"全軍戰力 +5%"],["ew","電子作戰",10,"敵軍戰力 −8%"],["cyber","網路戰部隊",12,"敵軍戰力再 −6%"]]],
  ["海軍",[["amph","兩棲突擊艦",8,"兩棲登陸成功率 +10%"],["carrier","航空母艦",12,"東線戰力 +15%、登陸 +10%"],["aegis","神盾艦隊",12,"東線戰力再 +10%"]]],
  ["民生",[["g5","5G 通訊網",6,"經濟 +4",{econ:4}],["med","精準醫療",8,"穩定 +4、支持率 +3",{stability:4,approval:3}],["quantum","量子電腦",12,"經濟 +6、每季政治點數 +1",{econ:6}]]]];
+const TCI={步兵:"🔫",裝甲:"🛞",空軍:"✈️",工業:"🏭",電子:"📡",海軍:"⚓",民生:"🏙"},TIC={inf1:"💣",inf2:"🔫",inf3:"🦺",inf4:"🦾",tank1:"🛞",tank2:"🚜",tank3:"🤖",jet:"✈️",stealth:"🛩",swarm:"🐝",auto:"⚙️",smart:"🧠",print3d:"🖨",radar:"📡",ew:"📶",cyber:"💻",amph:"🚢",carrier:"⚓",aegis:"🛡",g5:"📱",med:"💉",quantum:"⚛️"};
 const TBY={};TECHS.forEach(([c,l])=>l.forEach((t,i)=>TBY[t[0]]={id:t[0],n:t[1],t:t[2],d:t[3],fx:t[4],prev:i?l[i-1][0]:null}));
 const LAWS={econ:{title:"經濟法",opts:[["civil","民用經濟","民用工廠收入 +20%，軍工產出 ×0.7"],["partial","部分動員","軍工與民生平衡"],["war","戰時經濟","軍工產出 ×1.5，稅收 −20%，穩定每季 −1（需開戰中、威脅 ≥70 或戰爭支持 ≥60%）"]]},
  cons:{title:"徵兵法",opts:[["vol","志願役","人力每季 +0.6 萬，支持率每季 +0.3"],["limited","有限徵兵","人力每季 +1.2 萬"],["total","全民徵兵","人力每季 +2.4 萬，經濟與支持率每季 −0.4（需開戰中、威脅 ≥60 或戰爭支持 ≥50%）"]]}};
@@ -2658,7 +2701,7 @@ function renderInner(){
   $("#warband").hidden=!state.war;
   if(state.war){const W=state.W,cp=W.prog[W.me];$("#warband-t").textContent=`交戰國：${myEnemies().map(tagName).join("、")}・組織度 ${Math.round(W.org)}・戰爭支持 ${Math.round(W.sup)}・首都${cp&&cp.by!==W.me?`告急 ${Math.round(cp.v)}%`:"安全"}`;}
   $("#tab-map").classList.toggle("alert",!!state.war);$("#tab-map").textContent=state.war?"世界地圖 ⚔":"世界地圖";
-  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===ui.tab));
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===ui.tab));document.querySelectorAll(".rail [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===ui.tab));
   ["focus","gov","cabinet","world","ind","army","map"].forEach(k=>$("#p-"+k).hidden=k!==ui.tab);
   const rows=[["approval","支持率",easy()?45:50],["econ","經濟"],["stability","穩定"],["military","軍力"],["prestige","聲望"],["tension","緊張度",null,true]];
   $("#stats").innerHTML=rows.map(([k,l,mark,inv])=>{const v=Math.round(s[k]);const g=inv?100-v:v;
@@ -2785,11 +2828,21 @@ function worldWarsCard(){const W=state.W,me=W.me,L=Object.entries(W.war).map(([k
 function humTradeCard(){if(!state.hs)return"";const W=state.W,me=W.me,dis=state.pending?"disabled":"";return state.hs.tags.filter(t=>t!==me&&alive(t)).map(o=>{const hn=esc(state.hs.names[hsIdx(o)]),war=atWar(me,o),tr=tagRes(o),pv=Object.keys(W.own).filter(x=>W.own[x]===o&&x!==o);
   return `<div class="nbr" style="border-color:#ff9de2;grid-column:1/-1"><h5>👤 和玩家「${hn}」（${tagName(o)}）交易</h5>${war?`<p class="hint" style="color:var(--seal)">⚔ 你們正在交戰，不能交易。先簽和約吧！</p>`:`<p class="hint" style="margin:0 0 6px">出價後，${hn} 會在他的回合（或同時行動時下一季）決定要不要；不同意會全額退款。</p>
   <div class="waracts"><button class="btn" type="button" data-act="resbuy" data-s="${o}" ${tr.o+tr.st+tr.x>.2?dis:"disabled"}>🛢 買資源${tr.o+tr.st+tr.x>.2?"":"（對方沒有資源）"}</button><button class="btn" type="button" data-act="harms" data-s="${o}" ${state.stats.treasury>=20?dis:"disabled"}>🪖 買軍火</button><button class="btn" type="button" data-act="hland" data-s="${o}" ${pv.length?dis:"disabled"}>🗺 買土地</button><button class="ghost" type="button" data-act="hgift" data-s="${o}" ${state.stats.treasury>=50?dis:"disabled"}>💰 送 50 億</button>${!sameFac(o,me)?`<button class="ghost" type="button" data-act="hally" data-s="${o}" ${dis}>🤝 邀請結盟</button>`:""}${!pactWith(o)?`<button class="ghost" type="button" data-act="pact" data-s="${o}" ${state.pp>=20?dis:"disabled"}>📜 互不侵犯（20 點）</button>`:""}${!(W.trade||{})[o]?`<button class="ghost" type="button" data-act="trade" data-s="${o}" ${state.pp>=15?dis:"disabled"}>📦 貿易協定（15 點）</button>`:""}</div>`}</div>`;}).join("");}
+function dipPane(list){const W=state.W,me=W.me,sel=list.includes(ui.dsel)?ui.dsel:(list.find(alive)||list[0]);ui.dsel=sel;
+  const stOf=t=>{const war=atWar(me,t),r=W.rel[t]||0,al=alive(t);return !al?["已投降","muted","🏳"]:war?["交戰中","seal","⚔"]:sameFac(t,me)?["同陣營","good","🤝"]:r>=40?["友好","good","😊"]:r<=-30?["敵視","seal","😠"]:["中立","muted","☮"];};
+  const L=list.map(t=>{const st=stOf(t);return `<button type="button" class="dl${t===sel?" on":""}${alive(t)?"":" dead"}" data-dsel="${t}"><span class="swatch" style="background:${colorOf(t)}"></span><b>${tagName(t)}</b><i title="${st[0]}">${st[2]}</i></button>`;}).join("");
+  const t=sel,al=alive(t),st=stOf(t),r=W.rel[t]||0,mf=facOf(t),prov=Object.keys(W.own).filter(x=>W.own[x]===t).length,ens=enemies(t).filter(alive),alls=(mf&&W.fac[mf]?W.fac[mf]:[]).filter(x=>x!==t&&alive(x));
+  const D=al?`<div class="dh"><span class="swatch big" style="background:${colorOf(t)}"></span><div><h4>${tagName(t)}</h4><div class="dir">${govOf(t)}${mf?"・"+mf:""}${t===rival()?"・主要對手":""}</div></div><span class="pill" style="color:var(--${st[1]})">${st[2]} ${st[0]}</span></div>
+   <div class="dgrid"><div class="dbox"><small>陸軍</small><b>≈${Math.round(divs(t))} 師</b></div><div class="dbox"><small>領土</small><b>${prov} 塊</b></div><div class="dbox"><small>部隊素質</small><b>×${qual(t).toFixed(2)}</b></div><div class="dbox"><small>與我國關係</small><b style="color:${r>=40?"var(--good)":r<=-30?"var(--seal)":"inherit"}">${r}</b></div></div>
+   <div class="mrow"><span>關係</span><div class="bar"><i style="width:${clamp((r+100)/2,0,100)}%;background:${r>=40?"#6fae8a":r<=-30?"#c0453a":"#b8a050"}"></i></div><span class="num">${r}</span></div>
+   <div class="dlist"><div><small>🤝 盟友</small><b>${alls.length?alls.slice(0,6).map(tagName).join("、"):"沒有盟友"}</b></div><div><small>⚔ 敵人</small><b>${ens.length?ens.slice(0,6).map(tagName).join("、"):"沒有敵人"}</b></div></div>
+   <button class="btn" type="button" data-act="selc" data-s="${t}">在地圖上查看・外交／宣戰</button>`:`<div class="dh"><h4>${tagName(t)}</h4><span class="pill">🏳 已投降</span></div><p class="hint">這個國家已經被併吞了。</p>`;
+  return `<div class="dip" style="grid-column:1/-1"><div class="dlist-l">${L}</div><div class="dd">${D}</div></div>`;}
 function renderWorld(){const W=state.W,me=W.me,f=state.flags,S=scn();
   const list=[...new Set([rival(),S.play[me][13],...Object.keys(S.play)])].filter(t=>t!==me),mf=facOf(me);
   $("#nbrs").innerHTML=allyCard()+humTradeCard()+worldWarsCard()+`<div class="nbr" style="border-color:var(--brass)"><h5>我國陣營</h5><div class="dir">${mf||"沒有加入陣營"}</div><div style="font-size:.85rem">${mf?W.fac[mf].filter(alive).map(tagName).join("、"):"在地圖上點其他國家，可以申請加入他們的陣營，或成立自己的陣營。"}</div></div>`+
-   list.map(t=>{const war=atWar(me,t),r=W.rel[t]||0,al=alive(t);const st=!al?["已投降","muted"]:war?["交戰中","seal"]:sameFac(t,me)?["同陣營","good"]:r>=40?["友好","good"]:r<=-30?["敵視","seal"]:["中立","muted"];
-    return `<div class="nbr"><h5><span class="swatch" style="background:${colorOf(t)}"></span>${tagName(t)}</h5><div class="dir">${govOf(t)}・${facOf(t)||"無陣營"}${t===rival()?"・主要對手":""}</div><div style="font-size:.85rem">${al?`陸軍約 ${Math.round(divs(t))} 師・關係 ${r}`:"已經投降"}</div><span class="pill" style="color:var(--${st[1]})">${st[0]}</span>${al?`<button class="ghost sm" type="button" data-act="selc" data-s="${t}" style="width:max-content">在地圖上查看</button>`:""}</div>`;}).join("");
+   dipPane(list);
+  $("#nbrs").querySelectorAll("[data-dsel]").forEach(b=>b.onclick=()=>{ui.dsel=b.dataset.dsel;renderWorld();});
   $("#decs-world").innerHTML=DECS.filter(d=>d.tab==="world").map(decCard).join("");
   {const pk=Object.keys(W.pact||{}).filter(t=>pactWith(t)&&alive(t)),tr=Object.keys(W.trade||{}).filter(t=>alive(t)&&!atWar(me,t));
    $("#nbrs").insertAdjacentHTML("afterbegin",`<div class="nbr" style="border-color:var(--brass)"><h5>📜 條約</h5><div style="font-size:.85rem">互不侵犯：${pk.length?pk.map(t=>`${tagName(t)}（${W.pact[t]-state.turn} 季）`).join("、"):"無"}</div><div style="font-size:.85rem">貿易協定：${tr.length?tr.map(tagName).join("、")+`（每季 +${Math.round(tradeInc())} 億）`:"無"}</div><div class="dir">在地圖上點國家就能簽約、買省份、採購軍備。</div></div>`);}
@@ -2822,23 +2875,29 @@ function renderInd(){const I=state.ind,L=state.laws,R=state.res,dis=state.pendin
    h+=`<h3 style="margin-top:20px">生產線</h3><p class="hint">像鋼鐵雄心一樣，把軍工廠分配到不同生產線。沒分配的軍工廠都生產步兵裝備。生產線要開一陣子效率才會到 100%，來回調整會掉效率。戰爭中戰車和戰機會損耗。</p><div class="plines">${LN.map(([k,n,d,fx,st])=>`<div class="pline"><div><b>${n}</b><small>${d}</small></div><div class="pl-r"><span class="num">${fx}</span><small>${st}</small></div><div class="stepper sm2">${k==="inf"?`<span>${PL.inf} 座</span>`:`<button type="button" data-pl="${k}:-1" ${PL[k]<=0?"disabled":""} aria-label="減少">−</button><span>${PL[k]} 座${PL[k]>0?`・效率 ${Math.round((effL()[k]||1)*100)}%`:""}</span><button type="button" data-pl="${k}:1" ${PL.inf<=0?"disabled":""} aria-label="增加">＋</button>`}</div></div>`).join("")}</div>`;}
   h+=`<h3 style="margin-top:20px">科技研究</h3><p class="hint">研究不花錢，只花時間。同時可以研究 ${slotsN()} 項${state.flags.tech?"":"（完成「科技島計畫」多 1 個研究槽）"}。</p>
    <div class="slots">${R.slots.map((x,i)=>x?`<div class="slot on">研究槽 ${i+1}：<b>${TBY[x.id].n}</b>・剩 ${x.left} 季</div>`:`<div class="slot">研究槽 ${i+1}：空著，從下面選一項</div>`).join("")}</div>
-   <div class="techs">${TECHS.map(([c,l])=>`<div class="tcat"><h5>${c}</h5>${l.map(([id])=>{const t=TBY[id],st=techState(t);
-     return `<button class="tbtn ${st}" type="button" data-tech="${id}" ${st!=="avail"||!R.slots.some(x=>!x)||state.pending?"disabled":""}><b>${st==="done"?"✓ ":""}${t.n}</b><small>${t.d}・${t.t} 季</small></button>`;}).join("")}</div>`).join("")}</div>`;
+   <div class="ttree">${TECHS.map(([c,l])=>`<div class="tcol"><h5>${TCI[c]||""} ${c}</h5>${l.map(([id],i)=>{const t=TBY[id],st=techState(t),sl=R.slots.find(x=>x&&x.id===id),pct=sl?Math.round((1-sl.left/t.t)*100):0;
+     return (i?`<span class="tl ${st==="locked"?"":"lit"}"></span>`:"")+`<button class="tnode tbtn ${st}" type="button" data-tech="${id}" ${st!=="avail"||!R.slots.some(x=>!x)||state.pending?"disabled":""}><span class="rn">${["I","II","III","IV"][i]}</span><span class="ti">${TIC[id]||"🔬"}</span><b>${st==="done"?"✓ ":""}${t.n}</b><small>${t.d}</small><span class="tc">${st==="done"?"完成":st==="act"?"剩 "+sl.left+" 季":t.t+" 季"}</span>${sl?`<i class="tp" style="width:${pct}%"></i>`:""}</button>`;}).join("")}</div>`).join("")}</div>`;
   $("#p-ind").innerHTML=h;}
 
 /* ================= world map render ================= */
 function placeSel(){const g=$(".wgrid"),b=$(".wbox");if(!g||!b)return;const fl=!!ui.big||document.fullscreenElement===b;if(fl&&g.parentNode!==b)b.appendChild(g);else if(!fl&&g.parentNode===b)b.after(g);g.classList.toggle("float",fl);g.classList.toggle("mini",fl&&!!ui.selMin);}
 document.addEventListener("fullscreenchange",placeSel);
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-rail]");if(t){const b=document.getElementById(t.dataset.rail);if(b&&!b.hidden)b.click();}});
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#selMin");if(t){ui.selMin=!ui.selMin;placeSel();}});
 function applyBig(){document.body.classList.toggle("bigmap",!!ui.big&&ui.tab==="map");placeSel();const b=$("#bigBtn");if(b)b.textContent=ui.big?"⛶ 還原大小":"⛶ 放大地圖";if($("#wmap").dataset.built)paintLabels();}
-function setVB(){if(ui.vb)ui.vb=clampVB(ui.vb);const v=ui.vb;$("#wmap").setAttribute("viewBox",v.map(x=>x.toFixed(1)).join(" "));paintLabels();}
+function setVB(){if(ui.vb)ui.vb=clampVB(ui.vb);const v=ui.vb;$("#wmap").setAttribute("viewBox",v.map(x=>x.toFixed(1)).join(" "));paintLabels();clearTimeout(ui._pt);ui._pt=setTimeout(()=>{try{if(state&&state.W&&$("#wmap").dataset.built)paintMap();}catch(_){}},120);}
 function mapAR(){const e=document.getElementById("wmap"),r=e&&e.getBoundingClientRect();return r&&r.width>50&&r.height>20?r.height/r.width:.5;}
 function clampVB(v){const ar=mapAR(),w=clamp(v[2],50,1000),h=w*ar;return [clamp(v[0],-40,1040-w),h>540?250-h/2:clamp(v[1],-20,520-h),w,h];}
 function zoomAt(f,cx,cy){const [x,y,w,h]=ui.vb,nw=clamp(w*f,50,1000),nh=nw*mapAR();ui.vb=clampVB([cx-(cx-x)*nw/w,cy-(cy-y)*nh/h,nw,nh]);setVB();}
 function centerOn(s,w){const g=GBY[s];if(!g)return;w=w||300;ui.vb=clampVB([g.c[0]-w/2,g.c[1]-w*mapAR()/2,w,w*mapAR()]);if($("#wmap").dataset.built)setVB();}
 window.addEventListener("resize",()=>{try{if(state&&ui.vb&&$("#wmap").dataset.built)setVB();}catch(_){}});
 function buildMap(){const svg=$("#wmap");
-  svg.innerHTML=`<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.2" height="5" fill="rgba(255,70,50,.7)"/></pattern><marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7dffa0"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff6a55"/></marker></defs><rect x="-60" y="-40" width="1120" height="580" fill="var(--sea)"/>`+GEO.map(g=>`<path data-s="${g.id}" d="${g.d}"><title>${g.n}</title></path>`).join("")+`<g id="wover"></g><g id="wlab"></g>`;
+  svg.innerHTML=`<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.2" height="5" fill="rgba(255,70,50,.7)"/></pattern><marker id="ahg" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10L3 5z" fill="#f4cf45" stroke="#3a2a08" stroke-width="1.4" stroke-linejoin="round"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10L3 5z" fill="#e5473b" stroke="#3a0d09" stroke-width="1.4" stroke-linejoin="round"/></marker>
+  <pattern id="wavep" width="26" height="13" patternUnits="userSpaceOnUse"><path d="M0 6.5Q6.5 2 13 6.5T26 6.5" fill="none" stroke="rgba(255,255,255,.09)" stroke-width=".8"/><path d="M-6 12Q0.5 8 7 12T20 12T33 12" fill="none" stroke="rgba(255,255,255,.05)" stroke-width=".7"/></pattern>
+  <radialGradient id="seag" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="rgba(120,190,210,.16)"/><stop offset="1" stop-color="rgba(2,10,24,.38)"/></radialGradient>
+  <linearGradient id="liteg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#808080" stop-opacity=".0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+  <symbol id="sold" viewBox="0 0 18 20" overflow="visible"><ellipse cx="9" cy="18" rx="6.5" ry="2.1" fill="rgba(0,0,0,.38)"/><rect x="3" y="8.6" width="2.6" height="6" rx="1.3" fill="var(--uc2)"/><rect x="12.4" y="8.6" width="2.6" height="6" rx="1.3" fill="var(--uc2)"/><rect x="5" y="8.2" width="8" height="8" rx="2.4" fill="var(--uc)"/><rect x="5" y="12.2" width="8" height="1.2" fill="rgba(0,0,0,.25)"/><path d="M14.2 3.6L15.6 4.2L12.6 15.2L11.6 14.8z" fill="#2a2a2a"/><circle cx="9" cy="6" r="3.7" fill="var(--uc)"/><path d="M4.7 6.4Q9 2.2 13.3 6.4Q9 5 4.7 6.4z" fill="rgba(255,255,255,.28)"/><rect x="4.4" y="6.2" width="9.2" height="1.1" rx=".55" fill="var(--uc2)"/></symbol>
+  <symbol id="tank" viewBox="0 0 18 20" overflow="visible"><ellipse cx="9" cy="17.6" rx="8" ry="2.2" fill="rgba(0,0,0,.38)"/><rect x="1.6" y="10.6" width="14.8" height="5.6" rx="2.8" fill="#2d312e"/><rect x="3" y="7.6" width="12" height="6.4" rx="1.8" fill="var(--uc)"/><rect x="3" y="12" width="12" height="1.3" fill="rgba(0,0,0,.25)"/><rect x="5.6" y="3.8" width="6.8" height="5" rx="2" fill="var(--uc2)"/><rect x="11.4" y="5" width="6.2" height="1.7" rx=".8" fill="#262826"/><circle cx="9" cy="6.3" r="1.1" fill="rgba(255,255,255,.35)"/></symbol></defs><rect x="-84" y="-60" width="1170" height="620" fill="var(--sea)"/><rect class="waves" x="-84" y="-60" width="1170" height="620" fill="url(#wavep)" pointer-events="none"/><rect x="-84" y="-60" width="1170" height="620" fill="url(#seag)" pointer-events="none"/><g id="wsh" transform="translate(1.3 2)" pointer-events="none" fill="rgba(3,14,20,.5)">${GEO.map(g=>`<path d="${g.d}"/>`).join("")}</g>`+GEO.map(g=>`<path data-s="${g.id}" d="${g.d}"><title>${g.n}</title></path>`).join("")+`<rect id="lite" x="-84" y="-60" width="1170" height="620" fill="url(#liteg)" pointer-events="none" style="mix-blend-mode:soft-light"/><g id="wover"></g><g id="wlab"></g>`;
   svg.dataset.built="1";let drag=null;
   const pt=e=>{const r=svg.getBoundingClientRect();return {x:ui.vb[0]+(e.clientX-r.left)/r.width*ui.vb[2],y:ui.vb[1]+(e.clientY-r.top)/r.height*ui.vb[3]};};
   svg.addEventListener("wheel",e=>{e.preventDefault();const p=pt(e);zoomAt(e.deltaY>0?1.25:.8,p.x,p.y);},{passive:false});
@@ -2858,6 +2917,13 @@ function buildMap(){const svg=$("#wmap");
     const el=document.elementFromPoint(e.clientX,e.clientY),p=el&&el.closest&&el.closest("path[data-s]");if(p&&state&&ui.fpick){const x=p.dataset.s,F=ui.fpick;if(state.W.own[x]===state.W.me){const i=F.sel.indexOf(x);if(i>=0)F.sel.splice(i,1);else if(facRoom(x)-0<=0)toast(`這塊地已蓋滿（上限 ${facCap(x)} 座）`);else F.sel.push(x);}else toast("只能蓋在自己的領土上");render();return;}if(p&&state){ui.ws=p.dataset.s;if(ui.selMin){ui.selMin=false;placeSel();}paintMap();renderSel();nmDom($("#wsel"));}};
   svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",()=>{drag=null;});
   setVB();}
+function unitG(x,c,z,k,num,hp,e){const our=k==="ours",tk=hashS(x)%3===0,sym=tk?"tank":"sold",uc=our?(tk?"#56804a":"#5f9150"):(tk?"#9a463d":"#b4574c"),uc2=our?"#3f6a36":"#7d3028",nm=(GBY[x]&&GBY[x].n)||"",F=((state.W.fp||{})[x]),fo=state.forts&&state.forts[x]||0;
+  const pw=Math.max(34,10+nm.length*6.6),ic=(F&&(F.civ+F.mil)?`🏭${F.civ+F.mil} `:"")+(fo?`🛡${fo} `:"")+(our&&state.W.sc!=="g"?"✈":"");
+  const hc=hp>.6?"#7fe08a":hp>.3?"#f1c14f":"#e8574a";
+  return `<g class="uni ${k}" transform="translate(${(c[0]).toFixed(1)},${(c[1]).toFixed(1)}) scale(${(z*1.7).toFixed(4)})" pointer-events="none"><g class="plate" transform="translate(${(-pw/2).toFixed(1)},-31)"><rect width="${pw.toFixed(1)}" height="${ic?15:10.5}" rx="3"/><text x="${(pw/2).toFixed(1)}" y="6.2" class="pn">${nm}</text>${ic?`<text x="${(pw/2).toFixed(1)}" y="12.6" class="pi">${ic.trim()}</text>`:""}</g>
+    <g class="sym${our?" bob":""}" transform="translate(-10,-22)" style="--uc:${uc};--uc2:${uc2}"><use href="#${sym}" width="20" height="22"/></g>
+    <rect x="-9" y="1" width="18" height="2.8" rx="1.4" fill="rgba(0,0,0,.65)"/><rect x="-9" y="1" width="${(18*hp).toFixed(1)}" height="2.8" rx="1.4" fill="${hc}"/>
+    <g class="ctr ${k}${our?" drag":""}" data-e="${e}" style="pointer-events:${our?"auto":"none"}"><circle cx="11" cy="-20" r="6" /><text x="11" y="-19.6">${num}</text></g></g>`;}
 function paintMap(){const W=state.W,me=W.me,en=new Set(myEnemies()),dip=ui.mm==="dip";
   document.querySelectorAll("#wmap path[data-s]").forEach(p=>{const s=p.dataset.s,o=W.own[s];let fill=colorOf(o);
     if(ui.mm==="res"){const pr=provRes(s),k3=r3();const best=[["o",pr.o],["st",pr.st],[k3,pr.x]].sort((a,b)=>b[1]-a[1])[0];fill=best[1]>.05?RN[best[0]][2]:"#46504d";p.setAttribute("fill-opacity",best[1]>.05?Math.min(1,.45+best[1]*.6).toFixed(2):"1");}else p.removeAttribute("fill-opacity");
@@ -2883,9 +2949,10 @@ function paintMap(){const W=state.W,me=W.me,en=new Set(myEnemies()),dip=ui.mm===
     for(const e of ens)for(const [a,b] of fronts(me,e)){if(!GBY[a]||!GBY[b])continue;const k=a<b?a+"|"+b:b+"|"+a;if(!fr.has(k))fr.set(k,[a,b]);if(!mine.has(a))mine.set(a,e);theirs.set(b,e);}
     let n=0;for(const [a,b] of fr.values()){if(n++>40)break;const A=GBY[a].c,Bc=GBY[b].c;ov+=`<text x="${(A[0]+Bc[0])/2}" y="${(A[1]+Bc[1])/2}" class="fxm" font-size="${(4*z).toFixed(1)}">✖</text>`;}
     const mk=[...mine.keys()].slice(0,14),fc={};for(const x of mine.keys()){const e=mine.get(x);fc[e]=(fc[e]||0)+1;}
-    for(const x of mk){const c=GBY[x].c,e=mine.get(x),per=Math.max(0,Math.round(divsOn(e)/Math.max(1,fc[e])));ov+=`<g class="ctr ours drag" data-e="${e}" transform="translate(${c[0]-7*z},${c[1]+3*z}) scale(${z})"><rect width="14" height="9" rx="1.5"/><text x="7" y="5">${per}</text></g>`;}
+    const hpO=clamp((W.org||100)/100,.08,1);
+    for(const x of mk){const c=GBY[x].c,e=mine.get(x),per=Math.max(0,Math.round(divsOn(e)/Math.max(1,fc[e])));ov+=unitG(x,c,z,"ours",per,hpO,e);}
     const tk=[...theirs.keys()].slice(0,14);for(const x of tk){const e=theirs.get(x),c=GBY[x].c,cnt=fronts(e,me).length||1,pe=Math.max(1,Math.round(divs(e)/cnt));
-      ov+=`<g class="ctr theirs" transform="translate(${c[0]-7*z},${c[1]+3*z}) scale(${z})"><rect width="14" height="9" rx="1.5"/><text x="7" y="5">${easy()||W.intel[e]===state.turn?pe:"?"}</text></g>`;}}
+      ov+=unitG(x,c,z,"theirs",easy()||W.intel[e]===state.turn?pe:"?",clamp((W.dv[e]??divs(e))/Math.max(1,base(e)[0]),.1,1),e);}}
   for(const r of (W.rep||[]))ov+=arrow(r.our,"ours")+arrow(r.their,"theirs");
   if(ui.capUntil&&Date.now()<ui.capUntil)for(const r of (W.rep||[]))for(const [x,c] of [[r.our,"ours"],[r.their,"theirs"]])if(x&&x.fell&&GBY[x.tgt])ov+=`<path class="cap ${c}" d="${GBY[x.tgt].d}"/>`;
   $("#wover").innerHTML=ov;paintLabels();}
@@ -2909,6 +2976,7 @@ function renderSel(){const W=state.W,me=W.me,s=ui.ws||me,o=W.own[s],g=GBY[s],el=
   let h=`<div class="selh"><span class="swatch" style="background:${colorOf(o)}"></span><h4>${g.n}</h4></div>
    <div class="dir">${o!==s?`由 ${tagName(o)} 控制・`:""}${govOf(o)}・${fac||"無陣營"}${W.subj[o]?`・${tagName(W.subj[o])}的附庸`:""}${o===rival()?"・主要對手":""}</div>
    ${!isMe&&!isHum(o)?aiFocLine(o):""}${!isMe&&!isHum(o)?(()=>{const P=persInfo(o);return `<div class="dir" title="${P[3]}">個性：${P[2]} ${P[1]}（${P[3]}）<br>記憶：${memTxt(o)}${grudge(o)>=3?" 😡":""}</div>`;})():""}
+   ${(()=>{const fx=(W.fp||{})[s],pr=provRes(s),k3=r3(),best=[["o",pr.o],["st",pr.st],[k3,pr.x]].sort((a,b)=>b[1]-a[1])[0];return `<div class="chips2"><span title="估計人口">👥 ${Math.max(.2,g.a/42).toFixed(1)} 百萬</span><span title="工廠／上限">🏭 ${fx?(fx.civ||0)+(fx.mil||0):0}/${facCap(s)}</span><span title="工事">🛡 ${state.forts[s]||0}</span>${best[1]>.3?`<span title="主要資源">${RN[best[0]][1]} ${RN[best[0]][0]||""}</span>`:""}</div>`;})()}
    <div class="kv"><span>陸軍</span><b>${exact?dv:"~"+dv} 師</b><span>部隊素質</span><b>×${qual(o).toFixed(2)}</b>
    <span>與我國關係</span><b style="color:${isMe?"inherit":rel>=40?"var(--good)":rel<=-30?"var(--seal)":"inherit"}">${isMe?"—":rel}</b><span>狀態</span><b>${isMe?"本國":war?"交戰中":sameFac(o,me)?"同陣營":"和平"}</b>
    ${war&&dlv()>=0&&supplyMul(s)<1?`<span>補給</span><b style="color:${supplyMul(s)<.8?"var(--seal)":"var(--warn)"}">${Math.round(supplyMul(s)*100)}%</b>`:""}${P?`<span>佔領進度</span><b style="color:${P.by===me||(P.c||{})[me]?"var(--good)":atWar(P.by,me)?"var(--seal)":"#8cc8ff"}">${progTxt(P)}</b>`:""}${(W.fp||{})[s]?`<span>🏭 工廠</span><b>民用 ${W.fp[s].civ||0}・軍工 ${W.fp[s].mil||0}（上限 ${facCap(s)}）</b>`:""}${isMe&&!W.core.includes(s)&&heldPop()>0?`<span>佔領區人口</span><b>每季 +${r1(occMp()*Math.min(4,.3+g.a/500)/heldPop())} 萬人力</b>`:""}${isMe&&state.forts[s]?`<span>工事</span><b>Lv${state.forts[s]}</b>`:""}</div>`+factsHtml(s);
