@@ -1054,17 +1054,17 @@ function musStep(i,t,sd){ const st=MUS.st, bar=(i>>4)&3, s=i&15, loop=(i>>6), ch
   const hot=MUS.hot>.5;
   if(s===0) tri.forEach(m=>mNote(m-12,t,b*4,.04,'sawtooth',800,.5,.3));
   if(s%2===0) mNote(root+((s>>1)%4===3?12:(s===6||s===14)?7:0),t,sd*1.6,.15,'sawtooth',hot?520:380,.05,.008);
-  if(s%4===0||(hot&&s===10)) mDrum('k',t,.42); if(s===4||s===12) mDrum('s',t,.22); mDrum('h',t,s%2?.03:.06);
+  if(s%4===0||(hot&&s===10)) mDrum('k',t,.42); if(s===4||s===12) mDrum('s',t,.22); if(SET.q||s%2===0) mDrum('h',t,s%2?.03:.06);
   if(bar===3&&s>=12) mDrum('s',t,.1+.04*(s-12)); if(bar===3&&s===8) mDrum('t',t,.3);
   if([0,3,6,8,11,14].includes(s)) tri.forEach(m=>mNote(m,t,sd*.9,hot?.05:.035,'sawtooth',hot?2200:1500,.3,.006));
   if(hot||loop%2===1) MOT.forEach(n=>{ if(n[0]===(i&63)){ mNote(n[1],t,n[2]*sd*.92,.085,'sawtooth',1500,.6,.04); mNote(n[1]-12,t,n[2]*sd*.92,.06,'square',700,.4,.04); } });
  } }
 function musTick(){ const c=AU.ctx; if(!c||c.state!=='running') return; if(!SET.music){ MUS.next=0; return; }
- const now=c.currentTime; if(MUS.next<now) MUS.next=now+.06;
- while(MUS.next<now+.3){ if((MUS.step&15)===0&&MUS.want!==MUS.st){ MUS.st=MUS.want; MUS.step=0; }
+ const now=c.currentTime; if(MUS.next<now-.5) MUS.next=now+.06; else if(MUS.next<now) MUS.next=Math.max(MUS.next,now-.05);
+ while(MUS.next<now+1.1){ if((MUS.step&15)===0&&MUS.want!==MUS.st){ MUS.st=MUS.want; MUS.step=0; }
   const bpm=MUS.st==='title'?76:MUS.st==='cruise'?96:(MUS.hot>.5?138:128), sd=60/bpm/4;
   if(now>=MUS.mute) musStep(MUS.step,MUS.next,sd); MUS.next+=sd; MUS.step++; } }
-function musStart(){ if(MUS.iv) return; MUS.iv=setInterval(musTick,90); }
+function musStart(){ if(MUS.iv) return; MUS.iv=setInterval(musTick,60); }
 // 依遊戲狀況決定音樂：選單＝主題曲、巡航＝輕、交戰＝緊張、被飛彈鎖定或受傷＝更激烈
 let musHold=0;
 function musState(dt){ COMBO.t-=dt; if(COMBO.t<=0) COMBO.n=0;
