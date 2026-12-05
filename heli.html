@@ -2002,11 +2002,11 @@ function invReinf(M,nt,ni,air,why){ const dx=M.dir[0], dz=M.dir[1], px=-dz, pz=d
  if(air){ const t=now(); for(let i=0;i<air;i++){ const u=spawnUnit('fheli','f',bx+px*(i?60:-60),bz+pz*(i?60:-60),{alt:60,yaw:Math.PI/2}); u.sup=t+300; } }
  say('指揮所',why+'：增援部隊從基地出發，'+(nt?nt+' 輛戰車、':'')+(ni?ni+' 個步兵班':'')+(air?'、'+air+' 架支援機':'')+' 正趕往灘頭！'); sfx('good',.6); }
 function invMines(M){ if(!M.mines||!M.mines.length) return; for(let i=M.mines.length-1;i>=0;i--){ const m=M.mines[i]; const en=nearestUnit(V3(m.x,Hq(m.x,m.z),m.z),'e',14,x=>!x.air&&x.type!=='boat'&&x.type!=='aaboat'); if(en){ boom(V3(m.x,Hq(m.x,m.z)+1,m.z),1.3); for(const u of UNITS.values()) if(u.alive&&u.side==='e'&&!u.air&&Math.hypot(u.pos.x-m.x,u.pos.z-m.z)<16) dmgUnit(u,u.type==='tank'?170:120,null,'support'); scene.remove(m.m); M.mines.splice(i,1); } } }
-function invWave(M){ const k=M.iw++; M.waveOn=true; M.k0=ME.kills; M.sp0=0; const nb=10; const dx=M.dir[0], dz=M.dir[1], px=-dz, pz=dx;
- for(let i=0;i<nb;i++){ const o=(i-(nb-1)/2)*80, ex=M.beach[0]+px*o, ez=M.beach[1]+pz*o, sx=ex+dx*520, sz=ez+dz*520;
-  const u=spawnUnit('boat','e',sx,sz,{yaw:Math.atan2(-(ex+dx*30-sx),-(ez+dz*30-sz)),path:[[ex+dx*30,ez+dz*30]],tag:'invboat'}); u.spd=10; u.k=k; u.si=i; u.off=o; u.hp*=7; u.maxhp=u.hp; u.hp=u.maxhp=1100; u.score=400; }
+function invWave(M){ const k=M.iw++; M.waveOn=true; M.go=0; M.k0=ME.kills; M.sp0=0; const nb=10; const dx=M.dir[0], dz=M.dir[1], px=-dz, pz=dx;
+ for(let i=0;i<nb;i++){ const o=(i-(nb-1)/2)*80, ex=M.beach[0]+px*o, ez=M.beach[1]+pz*o, sx=ex+dx*2300, sz=ez+dz*2300;
+  const u=spawnUnit('boat','e',sx,sz,{yaw:Math.atan2(-(ex+dx*30-sx),-(ez+dz*30-sz)),tag:'invboat'}); u.parked=true; u.stage=[ex+dx*30,ez+dz*30]; u.stageT=22+i*1.2; u.spd=18; u.k=k; u.si=i; u.off=o; u.hp*=7; u.maxhp=u.hp; u.hp=u.maxhp=1100; u.score=400; }
  { const ne=SET.q?1+(k>0?1:0):2+k; for(let i=0;i<ne;i++){ const e=spawnUnit('ejet','e',M.beach[0]+dx*5200+px*(i-(ne-1)/2)*140,M.beach[1]+dz*5200+pz*(i-(ne-1)/2)*140,{alt:240+i*20,goal:[M.ib.x,M.ib.z],yaw:Math.atan2(dx,dz)}); e.hp*=1; } }
- say('指揮所','第 '+M.iw+'/'+M.nw+' 波：10 艘敵軍登陸艇出現在海上，每艘載 10 輛戰車和 5 個步兵班，還有敵軍戰機護航！'); sfx('bad'); }
+ say('指揮所','第 '+M.iw+'/'+M.nw+' 波：10 艘敵軍登陸艦群在外海集結，稍後將駛向灘頭，每艘載 10 輛戰車和 5 個步兵班，還有敵軍戰機護航！'); sfx('bad'); }
 function invArrive(M,u){ if(u.side==='f'){ u.parked=true; return; } if(u.tag==='invboat'){ u.parked=true; const sc=SET.q?.3:1, nt=Math.max(2,Math.round(10*sc)), ni=SET.q?2:5;
   const dx=M.dir[0], dz=M.dir[1], px=-dz, pz=dx, lane=u.si%3, mx=(M.beach[0]+M.ib.x)/2, mz=(M.beach[1]+M.ib.z)/2, fo=(lane===1?1:lane===2?-1:0)*1700, P=lane?[[M.beach[0],M.beach[1]],[mx+px*fo,mz+pz*fo],[M.ib.x+dx*40,M.ib.z+dz*40]]:[[M.beach[0],M.beach[1]],[M.ib.x+dx*40,M.ib.z+dz*40]]; M.q=M.q||[];
   for(let j=0;j<nt;j++) M.q.push(['tank',M.beach[0]-dx*(12+(j>>2)*12)+px*(u.off+(j%4-1.5)*14),M.beach[1]-dz*(12+(j>>2)*12)+pz*(u.off+(j%4-1.5)*14),P]);
@@ -2015,6 +2015,7 @@ function invArrive(M,u){ if(u.side==='f'){ u.parked=true; return; } if(u.tag==='
  if(u.goal==='base'){ const d={tank:14,apc:9,inf:4}[u.type]||5; M.bh=Math.max(0,M.bh-d); removeUnit(u); say('基地','敵軍衝進基地了！基地耐久剩 '+M.bh+'%'); sfx('bad'); } }
 function invTick(M,dt){ if(M.over) return;
  invMines(M);
+ for(const u of UNITS.values()){ if(u.stageT>0&&u.alive){ u.stageT-=dt; if(u.stageT<=0){ u.stageT=0; u.parked=false; u.path=[u.stage]; u.pi=0; if(!M.go){ M.go=1; say('海岸守備隊','敵軍登陸艦群開始駛向灘頭了！'); sfx('bad'); } } } }
  if(M.waveOn){ M.rT=(M.rT===undefined?60:M.rT)-dt; if(M.rT<=0){ M.rT=75; invReinf(M,1,SET.q?1:2,0,'戰況吃緊'); } }
  if(M.bh<=50&&!M.r50){ M.r50=1; invReinf(M,3,SET.q?2:4,3,'基地告急'); }
  if(M.bh<=25&&!M.r25){ M.r25=1; invReinf(M,3,SET.q?2:4,3,'基地危急'); }
