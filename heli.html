@@ -457,16 +457,29 @@ const sun=new T.DirectionalLight(0xfff0d6,USE_PBR?.95:.72); sun.position.copy(SU
 if(USE_SH){ sun.castShadow=true; const R=SET.q>=2?420:320, sh=sun.shadow; sh.mapSize.set(SET.q>=2?2048:1024,SET.q>=2?2048:1024); const c=sh.camera; c.left=-R; c.right=R; c.top=R; c.bottom=-R; c.near=50; c.far=2000; sh.bias=-.0004; sh.normalBias=.5; }
 function updSun(f){ const gx=Math.round(f.x/2)*2, gz=Math.round(f.z/2)*2, gy=Math.max(Hq(gx,gz),0); sun.target.position.set(gx,gy,gz); sun.position.set(gx+SUNDIR.x*900,gy+SUNDIR.y*900,gz+SUNDIR.z*900); sun.target.updateMatrixWorld(); }
 // 天空：漸層＋太陽光暈（可換時間、天氣）
-const SKYU={sd:{value:SUNDIR.clone()},hor:{value:new T.Color(.714,.827,.902)},top:{value:new T.Color(.2,.42,.76)},sc:{value:new T.Color(1,.85,.6)},si:{value:1},star:{value:0}};
+const SKYU={sd:{value:SUNDIR.clone()},hor:{value:new T.Color(.714,.827,.902)},top:{value:new T.Color(.2,.42,.76)},sc:{value:new T.Color(1,.85,.6)},si:{value:1},star:{value:0},t:{value:0},cp:{value:new T.Vector2()},cv:{value:.4},cl:{value:new T.Color(1,1,1)},cs:{value:new T.Color(.62,.7,.8)}};
+const SKYFS='varying vec3 vP; uniform vec3 sd,hor,top,sc,cl,cs; uniform float si,star,t,cv; uniform vec2 cp; const int OCT='+(SET.q?4:3)+';'
++' float h3(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }'
++' float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }'
++' float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y); }'
++' float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<OCT;i++){ s+=a*vn(p); p=p*2.03+17.1; a*=.5; } return s; }'
++' void main(){ vec3 n=normalize(vP); float h=clamp(n.y,0.,1.); vec3 c=mix(hor,top,pow(h,.5)); float s=max(dot(n,normalize(sd)),0.);'
++' float cm=0.; vec3 cc=vec3(0.);'
++' if(n.y>0.){ vec2 uv=n.xz/(n.y*.85+.1)*.9+cp+vec2(t*.010,t*.004); float d=fbm(uv); float dl=fbm(uv+normalize(sd.xz+.001)*.09); cm=smoothstep(1.02-cv*.95,1.12-cv*.7,d)*smoothstep(.0,.16,n.y);'
++'  float lit=clamp(.55+(d-dl)*3.2,0.,1.); float thick=smoothstep(.45,.85,d); cc=mix(cl,cs,thick*.65*(1.-lit*.5)); cc=mix(cs,cc,lit*.7+.3); cc+=sc*pow(s,6.)*(1.-thick)*.35*si; }'
++' c=mix(c,cc,cm*.93); float sunk=1.-cm*.9; c+=sc*(pow(s,700.)*2.2*sunk+pow(s,28.)*.32*(1.-cm*.5)+pow(s,4.)*.09)*si;'
++' if(star>0.){ vec3 q=floor(n*220.); float r=h3(q); c+=vec3(1.)*step(.9965,r)*star*(1.-cm)*smoothstep(.02,.25,n.y)*(.5+.5*h3(q+3.)); }'
++' if(n.y<0.) c=hor*.95; gl_FragColor=vec4(c,1.); }';
 const skyDome=new T.Mesh(new T.SphereGeometry(20000,24,12),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:SKYU,
  vertexShader:'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
- fragmentShader:'varying vec3 vP; uniform vec3 sd,hor,top,sc; uniform float si,star; float h3(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); } void main(){ vec3 n=normalize(vP); float h=clamp(n.y,0.,1.); vec3 c=mix(hor,top,pow(h,.5)); float s=max(dot(n,normalize(sd)),0.); c+=sc*(pow(s,700.)*2.2+pow(s,28.)*.32+pow(s,4.)*.09)*si; if(star>0.){ vec3 q=floor(n*220.); float r=h3(q); c+=vec3(1.)*step(.9965,r)*star*smoothstep(.02,.25,n.y)*(.5+.5*h3(q+3.)); } if(n.y<0.) c=hor*.95; gl_FragColor=vec4(c,1.); }'}));
+ fragmentShader:SKYFS}));
 skyDome.renderOrder=-10; skyDome.frustumCulled=false; scene.add(skyDome);
 const ENVS={
  day:{sd:[-.55,.62,.42],hor:[.714,.827,.902],top:[.2,.42,.76],sc:[1,.85,.6],si:1,sun:0xfff0d6,sunI:.95,hemiS:0xcfe6ff,hemiG:0x5d6b4a,hemiI:.5,star:0,fog:0xb6d3e6,env:['#3f78c8','#8cbbe6','#dbe9f3','#8d9a7a','#4a5638'],pk:1},
  dusk:{sd:[-.88,.17,.3],hor:[1,.6,.36],top:[.18,.26,.5],sc:[1,.6,.3],si:1.3,sun:0xff9a55,sunI:.8,hemiS:0xffb98a,hemiG:0x3e3a46,hemiI:.42,star:.15,fog:0xd8a078,env:['#2c3f75','#9a7a8a','#ffb070','#6b5a4a','#2f2a26'],pk:.75},
  night:{sd:[.3,.6,-.4],hor:[.06,.09,.17],top:[.01,.02,.07],sc:[.6,.7,1],si:.55,sun:0x9bb3ff,sunI:.34,hemiS:0x3a4c80,hemiG:0x151a26,hemiI:.36,star:1,fog:0x0b1326,env:['#050a1a','#0d1a38','#1a2a50','#10141c','#080a10'],pk:.32}};
-const WEAS={clear:{k:1,fn:1500,ff:0,g:0,rain:0},cloudy:{k:.5,fn:900,ff:8500,g:.35,rain:0},fog:{k:.3,fn:60,ff:2600,g:.6,rain:0},rain:{k:.3,fn:250,ff:5200,g:.5,rain:1}};
+const WEAS={clear:{k:1,fn:1500,ff:0,g:0,rain:0,cv:.5},cloudy:{k:.5,fn:900,ff:8500,g:.35,rain:0,cv:.72},fog:{k:.3,fn:60,ff:2600,g:.6,rain:0,cv:.82},rain:{k:.3,fn:250,ff:5200,g:.5,rain:1,cv:.95}};
+const CLC={day:[[1,1,1],[.62,.7,.8]],dusk:[[1,.66,.42],[.46,.3,.4]],night:[[.2,.24,.38],[.05,.07,.14]]};
 const CURENV={t:'day',w:'clear'}; let HEMI_BASE=.5, FLASH=0;
 // 夜間探照燈（機鼻）
 const NL=new T.SpotLight(0xfff2d8,0,800,.4,.55,1.1); scene.add(NL); scene.add(NL.target);
@@ -477,13 +490,13 @@ const RAINGEO=new T.BufferGeometry(); RAINGEO.setAttribute('position',new T.Buff
 const RAIN=new T.LineSegments(RAINGEO,new T.LineBasicMaterial({color:0xaec4d8,transparent:true,opacity:.35,fog:false,depthWrite:false})); RAIN.visible=false; RAIN.frustumCulled=false; RAIN.renderOrder=8; scene.add(RAIN);
 function updRain(dt){ if(!RAIN.visible) return; RAIN.position.copy(camera.position); for(let i=0;i<RN;i++){ let y=RAIN_Y[i]-62*dt; if(y<-30) y+=90; RAIN_Y[i]=y; RAIN_P[i*6+1]=y; RAIN_P[i*6+4]=y+2.2; } RAINGEO.attributes.position.needsUpdate=true; }
 let thT=12;
-function envTick(dt){ if(FLASH>0){ FLASH-=dt; hemi.intensity=HEMI_BASE+Math.max(0,FLASH)*6; if(FLASH<=0) hemi.intensity=HEMI_BASE; }
+function envTick(dt){ SKYU.t.value+=dt; if(window.WATU) WATU.time.value=SKYU.t.value; SKYU.cp.value.set(camera.position.x*.00004,camera.position.z*.00004); if(FLASH>0){ FLASH-=dt; hemi.intensity=HEMI_BASE+Math.max(0,FLASH)*6; if(FLASH<=0) hemi.intensity=HEMI_BASE; }
  if(CURENV.w==='rain'&&mode==='game'){ thT-=dt; if(thT<=0){ thT=14+Math.random()*30; FLASH=.22; setTimeout(()=>{ if(AU.ctx&&CURENV.w==='rain'){ nz(.08,6000,1500,'highpass',.4); nz(2.8,380,40,'lowpass',.8,0,.8); tone(48,1.6,.4,'sine',24); } },300+Math.random()*1800); } } }
 function envName(){ return ({day:'白天',dusk:'黃昏',night:'夜晚'})[CURENV.t]+'・'+({clear:'晴',cloudy:'多雲',fog:'起霧',rain:'下雨'})[CURENV.w]; }
 function applyEnv(t,w){ const E=ENVS[t]||ENVS.day, W=WEAS[w]||WEAS.clear; CURENV.t=ENVS[t]?t:'day'; CURENV.w=WEAS[w]?w:'clear';
  SUNDIR.set(E.sd[0],E.sd[1],E.sd[2]).normalize(); SKYU.sd.value.copy(SUNDIR);
  const gray=new T.Color(.55,.58,.62).multiplyScalar(CURENV.t==='night'?.12:CURENV.t==='dusk'?.55:1);
- SKYU.hor.value.setRGB(E.hor[0],E.hor[1],E.hor[2]).lerp(gray,W.g); SKYU.top.value.setRGB(E.top[0],E.top[1],E.top[2]).lerp(gray,W.g*.9); SKYU.sc.value.setRGB(E.sc[0],E.sc[1],E.sc[2]); SKYU.si.value=E.si*(1-W.g*.85); SKYU.star.value=E.star*(1-W.g);
+ SKYU.hor.value.setRGB(E.hor[0],E.hor[1],E.hor[2]).lerp(gray,W.g); SKYU.top.value.setRGB(E.top[0],E.top[1],E.top[2]).lerp(gray,W.g*.9); SKYU.sc.value.setRGB(E.sc[0],E.sc[1],E.sc[2]); SKYU.si.value=E.si*(1-W.g*.85); if(window.WATU) WATU.lum.value=CURENV.t==='night'?.16:CURENV.t==='dusk'?.62:1; { const cc=CLC[CURENV.t]||CLC.day, dk=1-W.g*.45; SKYU.cv.value=W.cv; SKYU.cl.value.setRGB(cc[0][0],cc[0][1],cc[0][2]).lerp(gray,W.g*.6); SKYU.cs.value.setRGB(cc[1][0]*dk,cc[1][1]*dk,cc[1][2]*dk); } SKYU.star.value=E.star*(1-W.g);
  const fc=new T.Color(E.fog).lerp(gray,W.g*.8); scene.fog.color.copy(fc); scene.background=fc.clone(); scene.fog.near=W.fn; scene.fog.far=W.ff||(SET.q?12500:8000);
  sun.color.set(E.sun); sun.intensity=(USE_PBR?E.sunI:E.sunI*.76)*W.k; hemi.color.set(E.hemiS); hemi.groundColor.set(E.hemiG); HEMI_BASE=hemi.intensity=(USE_PBR?E.hemiI:E.hemiI*1.24)*(1+W.g*.35);
  NL.intensity=CURENV.t==='night'?2.4:CURENV.t==='dusk'?.5:0; RAIN.visible=!!W.rain; PARTK=E.pk; FLASH=0; thT=8;
@@ -567,8 +580,22 @@ function buildTerrain(){
  const terr=new T.Mesh(geo,new T.MeshLambertMaterial({map:tex})); terr.receiveShadow=USE_SH; scene.add(terr);
  // 海
  const wgeo=new T.PlaneGeometry(160000,160000); wgeo.rotateX(-Math.PI/2);
- const water=new T.Mesh(wgeo,USE_PBR?new T.MeshStandardMaterial({color:0x1f5f80,roughness:.32,metalness:0,transparent:true,opacity:.88,envMapIntensity:.4}):new T.MeshPhongMaterial({color:0x2d6f8f,transparent:true,opacity:.82,shininess:90,specular:0x9fc8dd}));
- water.position.set(-2000,0,30000); water.renderOrder=1; scene.add(water);
+ const WATU=T.UniformsUtils.merge([T.UniformsLib.fog,{hor:{value:SKYU.hor.value},top:{value:SKYU.top.value},sd:{value:SKYU.sd.value},sc:{value:SKYU.sc.value},si:SKYU.si,time:{value:0},lum:{value:1},deepC:{value:new T.Color(.07,.31,.42)},shalC:{value:new T.Color(.2,.62,.66)},hmap:{value:new T.DataTexture(new Uint8Array([0]),1,1,T.LuminanceFormat)},box:{value:new T.Vector4(0,0,0,0)}}]);
+WATU.si={value:1}; WATU.hmap.value.needsUpdate=true;
+const WATM=new T.ShaderMaterial({uniforms:WATU,transparent:true,fog:true,
+ vertexShader:'varying vec3 vW;\n#include <fog_pars_vertex>\nvoid main(){ vec4 wp=modelMatrix*vec4(position,1.); vW=wp.xyz; vec4 mvPosition=viewMatrix*wp; gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}',
+ fragmentShader:'uniform vec3 hor,top,sd,sc,deepC,shalC; uniform float time,si,lum; uniform sampler2D hmap; uniform vec4 box; varying vec3 vW;\n#include <fog_pars_fragment>\n'
+ +'float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y); }'
+ +' float wh(vec2 p){ return vn(p*.045+vec2(time*.07,time*.03))*.6+vn(p*.11-vec2(time*.05,-time*.09))*.3+vn(p*.31+vec2(time*.12,time*.1))*.12; }'
+ +' void main(){ vec3 V=normalize(cameraPosition-vW); float dist=length(cameraPosition-vW); vec2 p=vW.xz; float e=1.5; float h0=wh(p), hx=wh(p+vec2(e,0.)), hz=wh(p+vec2(0.,e));'
+ +' vec3 N=normalize(vec3(-(hx-h0)*50.,1.,-(hz-h0)*50.)); N=normalize(mix(N,vec3(0.,1.,0.),smoothstep(600.,3500.,dist)));'
+ +' float fr=pow(1.-max(dot(N,V),0.),3.2); vec2 uv=(p-box.xy)*box.zw; float depth=40.; if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.) depth=-(texture2D(hmap,uv).r*80.-40.);'
+ +' float sh=smoothstep(35.,0.,depth); vec3 base=mix(deepC,shalC,sh*.9)*lum; vec3 sky=mix(hor,top,.3); vec3 col=mix(base,sky,clamp(fr*.9+.06,0.,1.));'
+ +' vec3 R=reflect(-V,N); float sp=max(dot(R,normalize(sd)),0.); col+=sc*(pow(sp,140.)*3.+pow(sp,16.)*.16)*si*(1.-.8*smoothstep(1500.,6000.,dist));'
+ +' float fm=smoothstep(3.4,0.,depth)*(.5+.5*sin(depth*2.6-time*1.4+vn(p*.07)*6.)); fm=max(fm,smoothstep(1.3,0.,depth)); fm=clamp(fm*(.7+.5*vn(p*.2)),0.,1.);'
+ +' col=mix(col,vec3(.93,.96,1.)*max(lum,.25),fm*.85*(1.-smoothstep(3000.,9000.,dist)*.7)); gl_FragColor=vec4(col,mix(.97,.5,sh*.85));\n#include <fog_fragment>\n}'});
+window.WATU=WATU; const water=new T.Mesh(wgeo,WATM);
+water.position.set(-2000,0,30000); water.renderOrder=1; scene.add(water);
  // 地圖小圖
  MAPC=document.createElement('canvas'); MAPC.width=MAPC.height=900; MAPC.getContext('2d').drawImage(cv,(WH-AREA-200)/WS*TS,(WH-AREA-200)/WS*TS,(AREA*2+400)/WS*TS,(AREA*2+400)/WS*TS,0,0,900,900);
 }
@@ -2797,7 +2824,11 @@ function drawMapTW(){
   kenting:S('墾丁・鵝鑾鼻上空',LX(120.85)-700,LZ(21.90)-900,0,200) }); }
 
 /* ---------- 建立 ---------- */
-function buildTaiwan(){ const t=[performance.now()]; const L=n=>{ t.push(performance.now()); console.log("TW",n,Math.round(t[t.length-1]-t[t.length-2])); }; twBuildTerrain(); L("terrain"); twBuildRoads(); L("roads"); twBuildCities(); L("cities"); twBuildLandmarks(); twBuildActors(); L("actors"); }
+function twWaterMap(){ const x0=-26000,x1=22000,z0=-12000,z1=72000,C=160, nx=Math.ceil((x1-x0)/C), nz=Math.ceil((z1-z0)/C), d=new Uint8Array(nx*nz);
+ for(let j=0;j<nz;j++) for(let i=0;i<nx;i++){ const h=Hq(x0+(i+.5)*C,z0+(j+.5)*C); d[j*nx+i]=Math.max(0,Math.min(255,Math.round((h+40)/80*255))); }
+ const tx=new T.DataTexture(d,nx,nz,T.LuminanceFormat,T.UnsignedByteType); tx.minFilter=tx.magFilter=T.LinearFilter; tx.wrapS=tx.wrapT=T.ClampToEdgeWrapping; tx.needsUpdate=true; tx.generateMipmaps=false;
+ WATU.hmap.value=tx; WATU.box.value.set(x0,z0,1/(nx*C),1/(nz*C)); }
+function buildTaiwan(){ const t=[performance.now()]; const L=n=>{ t.push(performance.now()); console.log("TW",n,Math.round(t[t.length-1]-t[t.length-2])); }; twBuildTerrain(); L("terrain"); twBuildRoads(); L("roads"); twBuildCities(); L("cities"); twBuildLandmarks(); twBuildActors(); L("actors"); twWaterMap(); L("water"); }
 
 /* ---------- 夜景、顯示距離、天氣、造訪紀錄 ---------- */
 let _twN='',_twAcc=0,_twWT=0,_twWW='';
