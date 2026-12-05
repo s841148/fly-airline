@@ -1227,9 +1227,9 @@ function jetStep(dt,fwd,turn,lift){ const A=ACS[ACT]; const fx=-Math.sin(ME.yaw)
 function jetGround(dt,lift,fl2,gy2,bt2,water){ const A=ACS[ACT]; const low=ME.pos.y-1.55<fl2+.06;
  if(ME.landed){ ME.pos.y=fl2+1.55; if(water){ crashMe('掉進海裡了'); return true; } if(!inBasePad(ME.pos)&&ME.spd>8&&bt2>gy2+2){ crashMe('撞到建築了'); return true; } return false; }
  if(!low) return false;
- const vs=-ME.vel.y, onPad=inBasePad(ME.pos);
+ const vs=-ME.vel.y, onPad=inBasePad(ME.pos)||(typeof twOnRoad==='function'&&twOnRoad(ME.pos.x,ME.pos.z));
  if(water&&ME.pos.y<2){ crashMe('掉進海裡了'); return true; }
- if(onPad&&ME.spd<=A.vland*1.12&&vs<12&&Math.abs(ME.pitch)<.5&&bt2<=gy2+2&&ME.gear&&ME.gearT>.7){ ME.landed=true; ME.pos.y=fl2+1.55; ME.vel.y=0; ME.pitch=0; ME.roll=0; sfx('clank',.6); say('塔台','降落成功！可以滑行到停機坪補給。'); if(typeof unlockAch==='function') unlockAch('jet'); return false; }
+ if(onPad&&ME.spd<=A.vland*1.12&&vs<12&&Math.abs(ME.pitch)<.5&&bt2<=gy2+2&&ME.gear&&ME.gearT>.7){ ME.landed=true; ME.pos.y=fl2+1.55; ME.vel.y=0; ME.pitch=0; ME.roll=0; sfx('clank',.6); say('塔台',inBasePad(ME.pos)?'降落成功！可以滑行到停機坪補給。':'迫降成功！飛機平安停在道路上。'); if(typeof unlockAch==='function') unlockAch('jet'); return false; }
  if(onPad&&ME.spd<=A.vland*1.12&&vs<12&&Math.abs(ME.pitch)<.5&&!(ME.gear&&ME.gearT>.7)){ crashMe('沒放起落架！機腹著地摔機了'); return true; }
  crashMe(onPad?'降落太快，衝出跑道了':(bt2>gy2+2?'撞到大樓了':'戰機撞地了')); return true; }
 function updMe(dt){
@@ -2692,6 +2692,10 @@ function twFleetBuild(b){ b.fl={}; const g=new T.Group(); g.position.set(b.x,b.y
   const l=labelSprite(ACS[id].name.split(' ')[1]||ACS[id].name,'#bfe6ff'); l.scale.set(22,5.5,1); l.position.set(px+4,17,88); g.add(l); });
  scene.add(g); b.fg=g; }
 function twFleetSlot(b,id){ const i=Object.keys(ACS).indexOf(id); return {x:b.x-80+i*32,z:b.z+76,wx:b.x-80+i*32+9,wz:b.z+102}; }
+function twOnRoad(x,z){ if(typeof TWNET==='undefined'||!TWGRID.size) return false; const cx=Math.floor(x/400), cz=Math.floor(z/400);
+ for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++){ const L=TWGRID.get((cx+i)*100003+cz+j); if(!L) continue;
+  for(const e of L){ const R=TWNET[e[0]], a=R.pts[e[1]], b=R.pts[e[1]+1]; if(!b) continue; const dx=b[0]-a[0], dz=b[1]-a[1], l2=dx*dx+dz*dz||1; let t=((x-a[0])*dx+(z-a[1])*dz)/l2; t=t<0?0:t>1?1:t; if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<R.w*.5+1.5) return true; } }
+ return false; }
 function twFleetTick(){ const cam=camera.position;
  for(const b of TWBASE){ if(!b.y&&b.y!==0) continue; const d=Math.hypot(b.x-cam.x,b.z-cam.z);
   if(d<3200&&!b.fg) twFleetBuild(b);
@@ -2799,6 +2803,7 @@ function twEnvTick(dt){
  DSAVE.st.cities=DSAVE.st.cities||{}; DSAVE.st.air=DSAVE.st.air||{};
  const gy=Math.max(Hq(ME.pos.x,ME.pos.z),0);
  for(const c of TWCITY) if(!DSAVE.st.cities[c.n]&&Math.hypot(ME.pos.x-c.x,ME.pos.z-c.z)<c.r*.9&&ME.pos.y-gy<900){ DSAVE.st.cities[c.n]=1; saveDaily(); toast('📍 抵達 '+c.n+'（'+Object.keys(DSAVE.st.cities).length+'/'+TWCITY.length+'）　'+(TWSTORY[c.n]||''),'good'); if(Object.keys(DSAVE.st.cities).length>=TWCITY.length) unlockAch('tour'); }
+ if(ME.landed&&!ME.dead&&twOnRoad(ME.pos.x,ME.pos.z)){ if(!ME.onRd){ ME.onRd=1; if(!DSAVE.st.road){ DSAVE.st.road=1; saveDaily(); } toast('🛣️ 迫降在道路上，平安落地！','good'); } } else ME.onRd=0;
  if(ME.landed) for(const a of TWAIR) if(!DSAVE.st.air[a.n]&&Math.abs(ME.pos.x-a.x)<50&&Math.abs(ME.pos.z-a.z)<a.len/2+50){ DSAVE.st.air[a.n]=1; saveDaily(); toast('🛬 降落 '+a.n+'（'+Object.keys(DSAVE.st.air).length+'/'+TWAIR.length+'）','good'); if(Object.keys(DSAVE.st.air).length>=TWAIR.length) unlockAch('air4'); }
  // 依地點變天氣（自由模式選「依地點」）
  if(MS.def.free&&FREEC.weather==='auto'){ if(MS.t<1.5) _twWW=''; const h=Hq(ME.pos.x,ME.pos.z), P=TWR[0][1]; let rx=P[0][0]; for(let i=0;i<P.length-1;i++){ if(ME.pos.z>=P[i][1]&&ME.pos.z<=P[i+1][1]){ rx=P[i][0]+(P[i+1][0]-P[i][0])*(ME.pos.z-P[i][1])/(P[i+1][1]-P[i][1]); break; } }
@@ -2807,6 +2812,7 @@ function twEnvTick(dt){
 }
 const TWSTORY={台北:'台北盆地的天際線，101 就在眼前。',基隆:'雨港基隆，港邊的夜市很有名。',新竹:'新竹的風很大，科學園區燈火通明。',苗栗:'苗栗山城，客家菜很好吃。',台中:'台中是座大城市，草悟道一帶很熱鬧。',彰化:'彰化的扇形車庫和大佛很有名。',南投:'南投在群山懷抱中，再往東就是日月潭。',斗六:'雲林斗六，田野一望無際。',嘉義:'嘉義的火雞肉飯，還有阿里山小火車的起點。',台南:'古都台南，小吃和古蹟一樣多。',高雄:'高雄港邊的 85 大樓，是南台灣的地標。',屏東:'屏東平原，再往南就是墾丁。',宜蘭:'蘭陽平原，龜山島就在外海。',花蓮:'花蓮背山面海，太魯閣峽谷在西邊。',台東:'台東的天空特別藍，慢慢來的城市。',恆春:'恆春半島，南端有鵝鑾鼻燈塔。'};
 ACHS.push(['tour','🗺️','環島飛行員','飛過全台灣 16 座城市',()=>Object.keys(DSAVE.st.cities||{}).length>=16]);
+ACHS.push(['road','🛣️','道路迫降','在道路上平安降落（直升機或戰機都可以）',()=>!!(DSAVE.st&&DSAVE.st.road)]);
 ACHS.push(['air4','🛬','四大機場','降落在松山、清泉崗、高雄、花蓮四座機場',()=>Object.keys(DSAVE.st.air||{}).length>=4]);
 ACHS.push(['trip','🎒','出差達人','完成一次全島出差',()=>(DSAVE.st.trips||0)>=1]);
 ACHS.push(['hero','🏙️','全島守護者','完成四個全島任務',()=>['t1','t2','t3','t4'].every(k=>PROG.stars[k])]);
