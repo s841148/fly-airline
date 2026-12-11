@@ -2730,7 +2730,7 @@ function vehicleCamera(v, dt, lookX, lookY, sAbs, car) {
   VIEW.visible = false;
   camVehicle(v, car);
   P.x = v.x; P.z = v.z; P.yaw = v.yaw + P.lookYaw; P.moving = sAbs > 0.5;
-  $('speedo').innerHTML = Math.round(sAbs * 3.6) + '<small>km/h' + (v.police ? (v.siren ? ' · 🚨警笛開' : ' · H 警笛') : '') + '</small><small>🔧 車況 ' + Math.round(v.hp) + '%　' + (RADIO.idx ? STATIONS[RADIO.idx].name : (IS_TOUCH ? '📻 電台' : 'N 電台')) + '</small>';
+  $('speedo').innerHTML = Math.round(sAbs * 3.6) + '<small>km/h' + (v.police ? (v.siren ? ' · 🚨警笛開' : ' · H 警笛') : '') + '</small><small>🔧 車況 ' + Math.round(v.hp) + '%　' + (RADIO.idx ? STATIONS[RADIO.idx].name : (IS_TOUCH ? '📻 電台' : 'N 電台')) + '</small>' + (S.gta ? gtaFuelTxt(v) : '');
 }
 function shakeOff() { return P.shake > 0 ? rand(-1, 1) * P.shake * 0.03 : 0; }
 function hurtPlayer(dmg, fx, fz) {
@@ -4250,7 +4250,8 @@ const RADIO = {
       `路況報導，${pick(EDGES).name || '台灣大道'}和${pick(EDGES).name || '文心路'}一帶車多，請用路人多加小心。`,
       `交通部提醒，酒後不開車，呼氣酒精濃度超過每公升零點一五毫克就會被開罰。`,
       `一中街夜市${S.time >= 17 * 60 ? '現在正在營業，人潮眾多' : '傍晚五點開始營業'}，歡迎民眾前往品嚐台中小吃。`,
-      `氣象報導，台中今天${pick(['晴朗', '多雲', '晴時多雲'])}，氣溫${randi(19, 29)}度。`,
+      `氣象報導，台中現在${S.gta ? WXN[G3.wx] : pick(['晴朗', '多雲', '晴時多雲'])}，氣溫${randi(19, 29)}度。`,
+      ...(S.gta && S.news && S.news[0] ? ['新聞快報：' + S.news[0].t.replace(/^\S+\s*/, '')] : []),
       `大墩車業週年慶，二手小轎車只要十八萬，歡迎參觀。`,
       `警方呼籲，看到可疑人士請撥打一一零報案。`,
     ];
@@ -6559,7 +6560,7 @@ function gtamBody() {
   h += card('r:1', '🏁', '街頭賽事：市區環線', '5 個檢查點，開自己的車或借跑車', '開始', true);
   h += card('r:2', '🏁', '街頭賽事：長途競速', '8 個檢查點，更難也更賺', '開始', true);
   h += card('bribe', '💵', '收買警察', W.stars ? '花 ' + fmtMoney(4000 * W.stars) + ' 讓通緝少一顆星' : '目前沒有通緝', '付錢', !!W.stars);
-  h += `</div><h4>💼 支線</h4><p class="phnote">・拿槍走進超商，在櫃檯按 E 搶劫店員（通緝 2 星）<br>・開贓車到車行後門，按 E 賣掉</p><h4>📊 紀錄</h4><p class="phnote">隱藏包裹 ${pk}/24　完成任務 ${Object.keys(d).length}　搶案 ${S.gst.heists}　擊倒 ${S.gst.kills}　被捕 ${S.gst.busted}　重傷 ${S.gst.wasted}</p>`;
+  h += `</div><h4>💼 支線</h4><p class="phnote">・拿槍走進超商，在櫃檯按 E 搶劫店員（通緝 2 星）<br>・開贓車到車行後門，按 E 賣掉</p><h4>📊 紀錄</h4><p class="phnote">駕駛 ${Math.floor((S.sk||{}).drv||0)}　射擊 ${Math.floor((S.sk||{}).shoot||0)}　隱藏包裹 ${pk}/24　完成任務 ${Object.keys(d).length}　搶案 ${S.gst.heists}　擊倒 ${S.gst.kills}　被捕 ${S.gst.busted}　重傷 ${S.gst.wasted}</p>`;
   return h;
 }
 function gtamClick(id) {
@@ -6571,7 +6572,7 @@ function gtamClick(id) {
 /* ---------- 支線：搶超商、賣贓車 ---------- */
 const GMS = { rob: {} };
 function gtaInteracts() {
-  const L = []; if (!S.gta) return L; L.push(...g2StrangerInteracts());
+  const L = []; if (!S.gta) return L; L.push(...g2StrangerInteracts(), ...g3Interacts());
   if (P.mode === 'vehicle' && P.veh && !P.veh.police && !S.onDuty) { const sp = gmDropPoint(); if (dist(P.x, P.z, sp.x, sp.z) < 12) L.push({ x: sp.x, z: sp.z, r: 12, veh: true, label: '噴漆廠：換牌＋甩掉通緝（$800）', act: g2Spray }); }
   if (P.mode === 'vehicle' && !(P.veh && P.veh.stolen)) return L;
   const d = SITES.dealer;
@@ -6647,7 +6648,7 @@ let G2SPEC = null;
 function gtaApplyVmods() {
   if (!G2SPEC) { G2SPEC = {}; for (const k in VEH_SPECS) G2SPEC[k] = { max: VEH_SPECS[k].max, acc: VEH_SPECS[k].acc }; }
   const e = (S.vmods && S.vmods.eng) || 0;
-  for (const k in VEH_SPECS) if (!/police|ambu|fire|taxi/.test(k)) { VEH_SPECS[k].max = G2SPEC[k].max * (1 + 0.07 * e); VEH_SPECS[k].acc = G2SPEC[k].acc * (1 + 0.09 * e); }
+  for (const k in VEH_SPECS) if (!/police|ambu|fire|taxi/.test(k)) { const dk = 1 + 0.0015 * ((S.sk && S.sk.drv) || 0); VEH_SPECS[k].max = G2SPEC[k].max * (1 + 0.07 * e) * dk; VEH_SPECS[k].acc = G2SPEC[k].acc * (1 + 0.09 * e) * dk; }
 }
 const _dvOrig = damageVeh;
 damageVeh = function (v, a, x, z) { if (S.gta && S.vmods && S.vmods.arm && typeof P !== 'undefined' && P.veh === v) a *= Math.pow(0.68, S.vmods.arm); return _dvOrig(v, a, x, z); };
@@ -6802,7 +6803,7 @@ function gmM10() {
 function gtaPost(dt) {
   if (!S.gta) return; g2InitPk(); gtaFlyTick(dt); gtaGrenTick(dt); g2PkTick(dt); g2StrangerTick(dt);
   if (MIS.cur && MIS.cur.gid) MIS.cur._t = (MIS.cur._t || 0) + dt;
-  gtaAssist(dt);
+  gtaAssist(dt); g3Tick(dt);
 }
 /* ---------- 武器輪盤（圓盤） ---------- */
 function gtaRadial() {
@@ -6810,6 +6811,87 @@ function gtaRadial() {
   bx.style.cssText = 'position:relative;width:340px;height:340px;margin:8px auto;display:block';
   bs.forEach((b, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; b.style.cssText = `position:absolute;left:50%;top:50%;width:112px;min-height:46px;font-size:12px;padding:4px;transform:translate(-50%,-50%) translate(${Math.cos(a) * R}px,${Math.sin(a) * R}px);border-radius:50%`; });
   if (last) last.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70px;font-size:12px;padding:4px';
+}
+
+/* ================= GTA 模式 3：天氣、油量與加油站、修車、電台與簡訊、技能 ================= */
+const G3 = { wx: 'clear', wxT: 200, stations: [], rain: null, flash: 0, bolt: 0, djT: 60, smsT: 120, init: false, lowWarn: false };
+const WXN = { clear: '晴朗', cloudy: '多雲', rain: '下雨', storm: '雷雨', fog: '大霧' };
+const WXI = { clear: '☀️', cloudy: '☁️', rain: '🌧️', storm: '⛈️', fog: '🌫️' };
+function g3Init() {
+  if (G3.init) return; G3.init = true;
+  const pos = new Float32Array(900 * 3); for (let i = 0; i < 900; i++) { pos[i * 3] = rand(-22, 22); pos[i * 3 + 1] = rand(0, 20); pos[i * 3 + 2] = rand(-22, 22); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  G3.rain = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xaac8ee, size: 0.14, transparent: true, opacity: 0.65, depthWrite: false })); G3.rain.frustumCulled = false; G3.rain.visible = false; scene.add(G3.rain);
+  // 加油站
+  const bl = BLOCKS.filter(b => b.type === 'mid' || b.type === 'res').sort((a, b) => a.cx - b.cx); const n = Math.min(6, bl.length);
+  for (let i = 0; i < n; i++) {
+    const b = bl[Math.floor((i + 0.5) * bl.length / n)]; const r = nearestRoad(b.cx, b.cz); if (!r) continue; const alongX = r.a[1] === r.b[1];
+    const x = r.px + (alongX ? 0 : 13), z = r.pz + (alongX ? 13 : 0); const gr = new THREE.Group(); gr.position.set(x, 0, z);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(alongX ? 12 : 7, 0.4, alongX ? 7 : 12), new THREE.MeshLambertMaterial({ color: 0xe8e8e8 })); roof.position.y = 4.6; gr.add(roof);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(alongX ? 12.2 : 7.2, 0.5, alongX ? 7.2 : 12.2), new THREE.MeshLambertMaterial({ color: 0xd62828 })); band.position.y = 4.3; gr.add(band);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.4, 0.3), new THREE.MeshLambertMaterial({ color: 0x999999 })); p.position.set(sx * (alongX ? 5.5 : 3), 2.2, sz * (alongX ? 3 : 5.5)); gr.add(p); }
+    for (const s of [-1, 1]) { const pump = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.4, 0.6), new THREE.MeshLambertMaterial({ color: 0x2a6fd6 })); pump.position.set(alongX ? s * 2.5 : 0, 0.7, alongX ? 0 : s * 2.5); gr.add(pump); }
+    scene.add(gr); G3.stations.push({ x: r.px + (alongX ? 0 : 6), z: r.pz + (alongX ? 6 : 0), n: '麥麥加油站 ' + (i + 1) });
+  }
+}
+function g3Weather(dt) {
+  G3.wxT -= dt; if (G3.wxT <= 0) { G3.wxT = rand(240, 520); const w = [['clear', 40], ['cloudy', 25], ['rain', 20], ['storm', 8], ['fog', 7]]; let r = Math.random() * 100, k = 'clear'; for (const [a, b] of w) { if ((r -= b) <= 0) { k = a; break; } } if (k !== G3.wx) { G3.wx = k; radio('🌤️ 天氣轉為' + WXN[k] + (k === 'storm' ? '，路上很滑，小心雷擊與積水。' : k === 'fog' ? '，能見度很低。' : '。'), 'info'); if (!S.onDuty) pushMsg('氣象局', '台中地區現在' + WXN[k] + '，外出請注意安全。'); } }
+  const rainy = G3.wx === 'rain' || G3.wx === 'storm'; G3.rain.visible = rainy;
+  if (rainy) { const a = G3.rain.geometry.attributes.position, sp = G3.wx === 'storm' ? 38 : 28; for (let i = 0; i < 900; i++) { let y = a.getY(i) - sp * dt; if (y < 0) y += 20; a.setY(i, y); } a.needsUpdate = true; G3.rain.position.set(camera.position.x, camera.position.y - 6, camera.position.z); }
+  if (G3.wx === 'storm') { G3.bolt -= dt; if (G3.bolt <= 0) { G3.bolt = rand(6, 16); G3.flash = 0.25; setTimeout(() => AU.noiseBurst && AU.noiseBurst(1.4, 0.5, 140, 0.4), rand(200, 1400)); } }
+  if (G3.flash > 0) G3.flash -= dt;
+  if (W.stars && (G3.wx === 'fog' || G3.wx === 'storm')) W.lost += dt * 0.4;
+  if (rainy && P.mode === 'vehicle' && P.veh && Math.abs(P.veh.speed) > 22) P.veh.yaw += Math.sin(performance.now() / 140) * 0.0035 * (Math.abs(P.veh.speed) / 30); // 路面濕滑
+}
+function gtaWeatherSky() {
+  if (!S.gta) return; const k = G3.wx, bg = scene.background; if (!bg || !bg.lerp) return;
+  const cfg = { clear: [0, 1, 1], cloudy: [0.35, 1, 0.9], rain: [0.55, 0.6, 0.55], storm: [0.78, 0.5, 0.4], fog: [0.7, 0.1, 0.28] }[k];
+  const gray = new THREE.Color(k === 'fog' ? 0xc8ccd0 : k === 'storm' ? 0x2c313a : 0x8a929c); bg.lerp(gray, cfg[0] * (0.6 + 0.4 * (1 - nightFactor() * 0.7)));
+  if (G3.flash > 0) bg.lerp(new THREE.Color(0xffffff), 0.7); scene.fog.color.copy(bg); scene.fog.near *= cfg[1]; scene.fog.far *= cfg[2];
+}
+/* ---------- 油量 ---------- */
+function g3Fuel(dt) {
+  const v = P.mode === 'vehicle' ? P.veh : null; if (!v || v.police || v.fixed || S.onDuty) { G3.lowWarn = false; return; }
+  if (v.fuel == null) v.fuel = v.gm ? 90 : rand(45, 100);
+  v.fuel = Math.max(0, v.fuel - Math.abs(v.speed) * dt * 0.0024 * (v.key === 'sport' ? 1.5 : v.spec.kind === 'scooter' ? 0.6 : 1) - dt * 0.002);
+  if (v.fuel < 15 && !G3.lowWarn) { G3.lowWarn = true; radio('⛽ 油快沒了！地圖上有加油站。', 'warn'); }
+  if (v.fuel > 20) G3.lowWarn = false;
+  if (v.fuel <= 0) { v.speed *= Math.max(0, 1 - dt * 1.8); if (!v._dry) { v._dry = 1; radio('⛽ 沒油了！引擎熄火，只能靠滑行。', 'warn'); } } else v._dry = 0;
+}
+function gtaFuelTxt(v) { if (v.police || v.fixed || S.onDuty || v.fuel == null) return ''; return '<small>⛽ ' + Math.round(v.fuel) + '%' + (v.fuel < 15 ? ' ⚠️' : '') + '　' + WXI[G3.wx] + '</small>'; }
+function g3Interacts() {
+  const L = []; if (!S.gta || S.onDuty || P.mode !== 'vehicle' || !P.veh || P.veh.police || P.veh.fixed) return L; const v = P.veh;
+  for (const s of G3.stations) if (dist(P.x, P.z, s.x, s.z) < 14) {
+    const need = Math.ceil(100 - (v.fuel == null ? 100 : v.fuel)); if (need > 2) L.push({ x: s.x, z: s.z, r: 14, veh: true, label: '加油（補 ' + need + '%，' + fmtMoney(need * 12) + '）', act: () => { const c = need * 12; if (S.money < c) { radio('錢不夠加滿。', 'warn'); return; } S.money -= c; txn(-c, '加油'); v.fuel = 100; AU.good(); toast('good', '⛽ 加滿了', fmtMoney(c)); updateHUD(true); } });
+    if (v.hp < 99 || v.wreck) { const rc = Math.round((100 - v.hp) * 60 + (v.wreck ? 3000 : 0)); L.push({ x: s.x, z: s.z, r: 14, veh: true, label: '維修車輛（' + fmtMoney(rc) + '）', act: () => { if (S.money < rc) { radio('修理費不夠。', 'warn'); return; } S.money -= rc; txn(-rc, '修車'); fadeTo('🔧 修車中…', () => { restoreVeh(v); radio('車子修好了。', 'info'); updateHUD(true); }); } }); }
+    break;
+  }
+  return L;
+}
+/* ---------- 電台 DJ、簡訊 ---------- */
+const DJ = ['現在是大墩夜貓子時間，下一首送給正在路上的你。', '提醒各位聽眾，下雨天開車要保持車距喔。', '本台贊助商：麥麥超商，二十四小時不打烊！', '大墩車業，二手超跑分期零利率，歡迎來電。', '一中街新開的雞排店，排隊人潮繞三圈。', '路況回報：文心路與五權路口有人在競速，警方已經在注意了。', '下一首歌是聽眾點播，送給所有熬夜的人。'];
+function g3Radio(dt) {
+  if (!(RADIO.idx > 0) || !(P.mode === 'vehicle' || hasItem('earbud'))) return; G3.djT -= dt; if (G3.djT > 0) return; G3.djT = rand(70, 130);
+  radio('📻 ' + STATIONS[RADIO.idx].name + '：' + pick(DJ), 'radio');
+}
+function g3Sms(dt) {
+  if (S.onDuty || GTA.sw) return; G3.smsT -= dt; if (G3.smsT > 0) return; G3.smsT = rand(150, 320);
+  const nx = typeof gmNext === 'function' ? gmNext() : null; const ks = ['a', 'b', 'c'].filter(k => k !== S.char); const f = CHARS[pick(ks)];
+  const pool = [
+    () => nx ? ['阿龍', '有空來找我，有新的工作：「' + nx.title + '」。手機的聯絡人裡有。'] : null,
+    () => ['阿龍', pick(['警察最近查得很緊，小心點。', '黑市有新貨，需要的話去 3 號倉庫。', '聽說有人在偷偷收購贓車，車行後面可以賣。'])],
+    () => [f.name, pick(['晚上要不要一起吃宵夜？', '你最近有看到金龍會的人嗎？', '我今天在路上差點被撞飛，現在的人都怎麼開車的。', '借我一點錢，下週還你。'])],
+    () => ['麥邦銀行', '您的帳戶餘額為 ' + fmtMoney(S.money) + '，歡迎申辦投資理財。'],
+    () => ['麥麥超商', '今日優惠：咖啡第二杯半價，憑簡訊結帳。'],
+  ];
+  for (let i = 0; i < 4; i++) { const m = pick(pool)(); if (m) { pushMsg(m[0], m[1]); break; } }
+}
+/* ---------- 技能 ---------- */
+function gtaSkill(k, v) { S.sk = S.sk || { drv: 0, shoot: 0 }; const o = Math.floor(S.sk[k] / 5); S.sk[k] = Math.min(100, S.sk[k] + v); if (Math.floor(S.sk[k] / 5) !== o) { gtaApplyVmods(); gtaApplyMods(); toast('rank', '📈 技能提升：' + (k === 'drv' ? '駕駛' : '射擊') + ' ' + Math.floor(S.sk[k]) + '/100', ''); } }
+const _bgd = bgDamage; bgDamage = function (h, d) { if (S.gta) gtaSkill('shoot', 0.8); return _bgd(h, d); };
+function g3Tick(dt) {
+  if (!S.gta) return; g3Init(); g3Weather(dt); g3Fuel(dt); g3Radio(dt); g3Sms(dt);
+  if (P.mode === 'vehicle' && P.veh && Math.abs(P.veh.speed) > 20) gtaSkill('drv', dt * 0.04);
 }
 
 /* ================= GTA 模式：武器改裝、服裝髮型刺青、房產事業 ================= */
@@ -6829,7 +6911,7 @@ function gtaApplyMods() {
     D.noise = b.noise * (m.sup ? (k === 'pistol' ? 0.25 : 0.4) : 1);
     D.dmg = b.dmg * (m.scope && k === 'pistol' ? 1.15 : 1);
     D.range = b.range * (m.scope && k === 'shotgun' ? 1.4 : 1);
-    D.cd = b.cd * (m.fast ? (k === 'pistol' ? 0.7 : 0.75) : 1);
+    D.cd = b.cd * (m.fast ? (k === 'pistol' ? 0.7 : 0.75) : 1) * (1 - 0.0015 * ((S.sk && S.sk.shoot) || 0));
   }
 }
 function gwmBody() {
@@ -6899,7 +6981,7 @@ function gtasHeistNews() {
   if (!S.mk) return; const i = STOCKS.findIndex(s => s.c === '2881'); if (i < 0) return;
   S.mk[i].p = roundTick(S.mk[i].p * 0.9); S.news = S.news || []; S.news.unshift({ d: S.mkDay, t: '📉 麥邦金（2881）分行遭搶，股價重挫' });
 }
-function gtasInit() { S.gren = 3; S.vmods = { eng: 0, arm: 0 }; S.gpk = {}; G2.pkInit = false; for (const p of G2.pk) scene.remove(p.m); G2.pk = []; gtaApplyVmods(); S.wmods = {}; S.gcs = {}; S.props = {}; S.gpd = S.day; gtaApplyLook(); gtaApplyMods(); if (typeof initMarket === 'function') initMarket(); }
+function gtasInit() { S.sk = { drv: 0, shoot: 0 }; S.gren = 3; S.vmods = { eng: 0, arm: 0 }; S.gpk = {}; G2.pkInit = false; for (const p of G2.pk) scene.remove(p.m); G2.pk = []; gtaApplyVmods(); S.wmods = {}; S.gcs = {}; S.props = {}; S.gpd = S.day; gtaApplyLook(); gtaApplyMods(); if (typeof initMarket === 'function') initMarket(); }
 
 /* ---------- GTA5 式通緝導演：星級決定警力、距離、強度 ---------- */
 const WSTAR = [null,
@@ -9234,6 +9316,7 @@ function drawMapLabels(g, X, Z, sc, big) {
 }
 const ICONS = () => [
   [SITES.station, '👮', '大墩分局' + (S.job === 'police' ? '（我的工作地點）' : '')], [SITES.cga, '⚓', '海巡隊'], [SITES.tra, '🚉', '台中車站'], [SITES.hsr, '🚄', '高鐵台中站'], [SITES.home, '🏠', '我家'], [SITES.market, '🏮', '一中街夜市'], [SITES.dealer, '🚘', '車行'], [SITES.hospital, '🏥', '醫院'], [SITES.bank, '🏦', '銀行'],
+  ...(S.gta && typeof G3 !== 'undefined' ? G3.stations.map(s => [s, '⛽', s.n]) : []),
   ...(S.black && S.black.known ? [[{ x: -2940, z: -222 }, '📦', '3號倉庫']] : []),
   ...(SITES.taxi ? [[SITES.taxi, '🚕', '大墩計程車行' + (S.job === 'taxi' ? '（我的工作地點）' : '')]] : []), ...(SITES.fire ? [[SITES.fire, '🚒', '消防局' + (S.job === 'fire' ? '（我的工作地點）' : '')]] : []), ...(SITES.resto ? [[SITES.resto, '🍜', '麥麥牛肉麵' + (S.job === 'cook' ? '（我的工作地點）' : '')]] : []),
   ...SITES.stores.map(s => [s, '🏪', '超商' + (S.job === 'clerk' && S.jobSite === s.name ? '（我的工作地點）' : '')]), ...SITES.px.map(s => [{ x: s.cx, z: s.z1 }, '🛒', '全聯']),
@@ -9394,7 +9477,7 @@ function loop(now) {
     updateFX(dt); updateVehDamage(dt); updateNav(dt); updateAim(dt); updateGarbageMusic(); updateTrafficLaw(dt); updateTalk(dt); updateServices(dt); updateCrime(dt); updateSteal(dt); updateReport(dt); updateMarket(dt); updateFriends(dt); updateTrains(dt); updateJobs(dt); updateHome(dt); updateShops(dt); updateQuick(dt); updateBlack(dt); quickLeavers(dt);
   } else AU.update(false, 0, false);
   frame++;
-  updateSky();
+  updateSky(); gtaWeatherSky();
   updatePrompt();
   updateHUD(false);
   if (frame % 3 === 0) drawMini();
