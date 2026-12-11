@@ -2798,7 +2798,7 @@ const MIS = {
     if (msg) radio(msg, ok ? 'info' : 'warn');
     updateMissionUI();
   },
-  cancel() { if (!this.cur) return; if (S.gta) { this.end(false, '任務放棄了。'); return; } S.merit = Math.max(0, S.merit - 5); addLog('取消勤務：' + this.cur.title + '（考績 -5）'); this.end(false, '勤務指揮中心：收到，' + this.cur.title + ' 改派其他同仁。（考績 -5）'); },
+  cancel() { if (!this.cur) return; if (S.gta && this.cur.gid) { this.end(false, '任務放棄了。'); return; } S.merit = Math.max(0, S.merit - 5); addLog('取消勤務：' + this.cur.title + '（考績 -5）'); this.end(false, '勤務指揮中心：收到，' + this.cur.title + ' 改派其他同仁。（考績 -5）'); },
   update(dt) {
     if (this.cur) {
       const m = this.cur; m.t += dt; m.update && m.update(dt);
@@ -3274,7 +3274,7 @@ function toHospital(msg, hp, en) {
     if (W.stars) setTimeout(() => arrestPlayer('警察在醫院病床邊把你逮捕'), 1800);
   });
 }
-function playerDown() { if (S.gta) { gtaWasted(); toHospital('💀 WASTED　你被送到大墩醫院…', 60, 0); return; } toHospital('🚑 你受了重傷，被送到大墩醫院…', 60, 0); }
+function playerDown() { if (S.gta && !S.onDuty) { gtaWasted(); toHospital('💀 WASTED　你被送到大墩醫院…', 60, 0); return; } toHospital('🚑 你受了重傷，被送到大墩醫院…', 60, 0); }
 function collapse() { toHospital('😵 體力透支暈倒了，被送到大墩醫院…（記得回家睡覺）', 80, 45); }
 
 /* ---------- 睡覺 ---------- */
@@ -5317,7 +5317,7 @@ function clearWanted(msg) {
   W.cars = []; W.swat = null; wdClear(); updateWantedHUD();
 }
 function arrestPlayer(why) {
-  if (S.gta) { gtaBusted(why); return; }
+  if (S.gta && !S.onDuty) { gtaBusted(why); return; }
   if (!W.stars && !W.charges.length) return;
   const codes = W.charges.map(q => q.code); if (typeof bkHas === 'function' && bkHas()) { codes.push('gunPossess'); bkConfiscate(); } clearWanted();
   if (MIS.cur) MIS.end(false);
@@ -6189,10 +6189,10 @@ function modeSelect(copGo, gtaGo) {
   $('mdCop').onclick = () => { MODAL.close(); $('modal').style.zIndex = ''; copGo(); };
   $('mdGta').onclick = () => { MODAL.close(); $('modal').style.zIndex = ''; gtaGo(); };
 }
-function gtaStart() {
-  S = newState(); S.diff = +$('diffSel').value; applyChar('a'); gtaInit(); startGame(true);
-  setTimeout(() => MODAL.show(`<h2>🔫 GTA 模式</h2><p>你是 <b>林志明</b>。城裡還有兩個人：<b>王建國</b>、<b>黃雅婷</b>，你們三個會被捲進同一件事。</p>
-   <p style="font-size:13px;line-height:1.7"><b>Y</b> 切換主角　<b>Z</b> 特殊技能（集滿能量）<br><b>P／T</b> 手機：接任務、股市、房產<br>搶車、搶劫、槍戰都可以做，但警察會追你。</p>`, [['開始', 'g', () => MODAL.close()]]), 600);
+function gtaStart(k0) {
+  const k1 = k0 || 'a'; S = newState(); S.diff = +$('diffSel').value; applyChar(k1); gtaInit(); startGame(true);
+  setTimeout(() => MODAL.show(`<h2>🏙️ 台中日常生活</h2><p>你是 <b>${CHARS[k1].name}</b>。城裡還有另外兩個人，你們三個會被捲進同一件事。</p>
+   <p style="font-size:13px;line-height:1.7"><b>Y</b> 切換主角　<b>Z</b> 特殊技能（集滿能量）<br><b>P／T</b> 手機：接黑幫任務、搶案、股市、房產、改裝、服裝<br>你可以走黑道：搶車、搶劫、槍戰，警察會追你；<br>也可以走正途：手機「求職」考警察，到大墩分局打卡上班，巡邏、盤查、辦案。<br>兩邊都能玩：下班變壞人，上班抓壞人（執勤中不能切換主角或接黑幫任務）。</p>`, [['開始', 'g', () => MODAL.close()]]), 600);
 }
 function gtaInit() {
   S.gta = true; S.job = ''; S.gtaC = {}; S.gsp = 40; S.gst = { busted: 0, wasted: 0, kills: 0, cash: 0, heists: 0 }; S.gm = { done: {}, step: 0 };
@@ -6207,6 +6207,7 @@ function gtaLoad(k) { const o = S.gtaC[k]; for (const f of GSAVE) if (o[f] != nu
 /* ---------- 切換主角 ---------- */
 function gtaWheel() {
   if (!S.gta || !GAME.running || MODAL.open) return;
+  if (S.onDuty) { radio('執勤中不能切換主角，先下班。', 'info'); return; }
   if (MIS.cur && !MIS.cur.allowSwitch) { radio('任務中不能切換主角。', 'info'); return; }
   if (W.stars) { radio('通緝中不能切換主角，先甩掉警察。', 'info'); return; }
   const cards = ['a', 'b', 'c'].map(k => { const g = GPROT[k], c = k === S.char ? { money: S.money } : S.gtaC[k]; const here = k === S.char;
@@ -6531,6 +6532,7 @@ function gmStart(id) {
   if (!S.gta || MIS.cur || MODAL.open) { if (MIS.cur) radio('目前已經有任務在進行了。', 'info'); return; }
   const d = GM_STORY.find(m => m.id === id); if (!d) return;
   if (S.char !== d.who) { radio('這份工作要由 ' + CHARS[d.who].name + ' 來做，按 Y 切換主角。', 'info'); return; }
+  if (S.onDuty) { radio('執勤中不能接黑幫任務。', 'warn'); return; }
   if (W.stars) { radio('先甩掉警察再接任務。', 'info'); return; }
   if (P.inside) { radio('先走到外面再接任務。', 'info'); return; }
   const m = d.make(); if (!m) { radio('這附近放不下任務場景，換個地方再試。', 'warn'); return; }
@@ -8756,7 +8758,7 @@ function bgReload() {
 /* ---------- 被警察攔查才會發現 ---------- */
 function bkConfiscate() { S.guns = {}; S.held = null; BK.rt = 0; }
 function bkBusted(intro) {
-  if (S.gta) { gtaBusted('身上有槍被查獲'); return; }
+  if (S.gta && !S.onDuty) { gtaBusted('身上有槍被查獲'); return; }
   if (MIS.cur) MIS.end(false);
   clearWanted();
   P.anim = null; if (P.mode === 'vehicle') { P.veh.speed = 0; P.veh = null; P.mode = 'foot'; $('speedo').classList.add('hidden'); }
@@ -8842,8 +8844,8 @@ function updateHUD(force) {
   $('clock').textContent = fmtTime(S.time) + (isNight() ? ' 🌙' : ' ☀️');
   $('dateline').textContent = '第 ' + S.day + ' 天（週' + WEEK[weekday(S.day)] + '）' + (isWorkday(S.day) ? '' : ' 休假');
   const cop = S.job === 'police' && !S.dismissed;
-  const du = $('duty'); du.textContent = S.gta ? '🔫 ' + GPROT[S.char].nick : S.onDuty ? '執勤中' : S.working ? '工作中' : S.job && !S.dismissed ? '下班' : '無業'; du.className = 'duty ' + (S.onDuty || S.working ? 'on' : 'off');
-  $('rank').textContent = (S.name ? S.name + '・' : '') + (S.gta ? GPROT[S.char].title : S.dismissed ? '已免職' : S.job ? jobName() : '找工作中');
+  const du = $('duty'); du.textContent = S.onDuty ? '執勤中' : S.gta && !isCop() ? '🔫 ' + GPROT[S.char].nick : S.onDuty ? '執勤中' : S.working ? '工作中' : S.job && !S.dismissed ? '下班' : '無業'; du.className = 'duty ' + (S.onDuty || S.working ? 'on' : 'off');
+  $('rank').textContent = (S.name ? S.name + '・' : '') + (S.gta && !isCop() ? GPROT[S.char].title : S.dismissed ? '已免職' : S.job ? jobName() : '找工作中');
   const nx = RANKS[S.rank + 1]; $('merit').parentElement.style.display = cop ? '' : 'none';
   $('merit').textContent = S.merit + (nx ? ' / ' + nx.need + '（升' + nx.name + '）' : '（最高職等）');
   $('money').textContent = fmtMoney(S.money);
@@ -8891,7 +8893,7 @@ const MODAL = {
 function openPause() {
   if (!GAME.running || MODAL.open) return;
   const online = /^https?:$/.test(location.protocol);
-  MODAL.show(`<h2>⏸ 暫停</h2><p>${S.name || ''}・${S.gta ? GPROT[S.char].title : isCop() ? RANKS[S.rank].name + '・考績 ' + S.merit : '無業'}・存款 ${fmtMoney(S.money)}</p>`, [
+  MODAL.show(`<h2>⏸ 暫停</h2><p>${S.name || ''}・${S.gta && !isCop() ? GPROT[S.char].title : isCop() ? RANKS[S.rank].name + '・考績 ' + S.merit : '無業'}・存款 ${fmtMoney(S.money)}</p>`, [
     ['📱 手機', '', () => { MODAL.close(); openPhone(); }],
     ['▶ 繼續', 'g', () => { MODAL.close(); }],
     ['📋 考績與紀錄', '', showRecord],
@@ -9119,8 +9121,8 @@ function updateTime(dt) {
   const hr = Math.floor(S.time / 60);
   if (hr !== lastHour) {
     lastHour = hr;
-    if (hr === 7 && isWorkday(S.day) && !S.onDuty && !S.gta) radio('⏰ 07:00 了！08:00 前到大墩分局打卡上班（08:30 後算遲到）。', 'info');
-    if (hr === 8 && isWorkday(S.day) && !S.workedToday && !S.gta) radio('⏰ 08:00 上班時間到了，快去分局打卡！', 'warn');
+    if (hr === 7 && isWorkday(S.day) && !S.onDuty && (!S.gta || isCop())) radio('⏰ 07:00 了！08:00 前到大墩分局打卡上班（08:30 後算遲到）。', 'info');
+    if (hr === 8 && isWorkday(S.day) && !S.workedToday && (!S.gta || isCop())) radio('⏰ 08:00 上班時間到了，快去分局打卡！', 'warn');
     if (hr === 17 && S.onDuty) radio('📻 17:00 下班時間到了，可以回分局打卡下班（繼續上班算加班費）。', 'radio');
     if (hr === 17 && !S.onDuty) radio('🏮 一中街夜市開始營業了！', 'info');
     if (hr === 23 && !S.onDuty) radio('🌙 很晚了，回家睡覺吧（走到大墩華廈門口按 E）。', 'info');
@@ -9196,7 +9198,7 @@ function boot() {
   $('loading').classList.add('hidden'); $('introBtns').classList.remove('hidden');
   const sv = loadGame();
   if (!sv) $('bCont').classList.add('hidden');
-  $('bNew').onclick = () => { if (sv && !window.__autoChar && !confirm('要開始新的人生嗎？舊的存檔會被覆蓋。')) return; const go = k => { MODAL.close(); S = newState(); S.diff = +$('diffSel').value; applyChar(k); if (window.__testCop) { S.job = 'police'; } startGame(true); }; if (window.__autoChar) go(window.__autoChar); else modeSelect(() => charSelect(go), () => gtaStart()); };
+  $('bNew').onclick = () => { if (sv && !window.__autoChar && !confirm('要開始新的人生嗎？舊的存檔會被覆蓋。')) return; const go = k => { MODAL.close(); S = newState(); S.diff = +$('diffSel').value; applyChar(k); if (window.__testCop) { S.job = 'police'; } startGame(true); }; if (window.__autoChar) go(window.__autoChar); else charSelect(k => { MODAL.close(); gtaStart(k); }); };
   $('bCont').onclick = () => { S = sv; startGame(false); };
   requestAnimationFrame(loop);
 }
