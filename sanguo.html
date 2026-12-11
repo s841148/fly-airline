@@ -444,8 +444,8 @@ function renderTop(){
  const t=cs.reduce((a,c)=>({tr:a.tr+c.troops,go:a.go+c.gold,fo:a.fo+c.food}),{tr:0,go:0,fo:0});
  $('#top').innerHTML=`<span class="date">${G.year}年${G.month}月</span><span class="fac"><span class="sw" style="background:${f.color}"></span>${esc(G.gens[f.ruler].name)}<small class="gold">${fullTitle(G.player)}</small></span>
  <span class="st">城 <b>${cs.length}</b>　將 <b>${gensOf(G.player).length}</b>　兵 <b>${fmt(t.tr)}</b>　金 <b>${fmt(t.go)}</b>　糧 <b>${fmt(t.fo)}</b>　威望 <b>${fmt(f.prestige)}</b></span><span class="sp"></span>
- <button id="bD">外交</button><button id="bK">家族</button><button id="bG">武將</button><button id="bF">勢力</button><button id="bM">選單</button><button id="bE" class="pri" ${busy?'disabled':''}>結束回合</button>`;
- $('#bF').onclick=showFactions;$('#bG').onclick=showGens;$('#bM').onclick=showMenu;$('#bE').onclick=endTurn;$('#bD').onclick=()=>diplomacy();$('#bK').onclick=()=>familyView(fac(G.player).ruler);
+ <button id="bD">外交</button><button id="bK">家族</button><button id="bG">武將</button><button id="bF">勢力</button><button id="bA">軍師${G.adv?'●':''}</button><button id="bM">選單</button><button id="bE" class="pri" ${busy?'disabled':''}>結束回合</button>`;
+ $('#bF').onclick=showFactions;$('#bG').onclick=showGens;$('#bM').onclick=showMenu;$('#bA').onclick=()=>{if(!busy)advMenu()};$('#bE').onclick=endTurn;$('#bD').onclick=()=>diplomacy();$('#bK').onclick=()=>familyView(fac(G.player).ruler);
 }
 function clickCity(id){
  if(busy)return;
@@ -652,9 +652,12 @@ async function doAttack(from,to,ids,troops,afid){
  let win;
  if(tc.troops<=0&&!dg.length)win='att';
  else if(B.ps){
+  let rec=null,adv='';
+  if(G.adv&&B.ps==='def'){const pw=(B,s)=>B[s].units.reduce((a,u)=>a+u.t*(st(u.g,'ldr')*.6+st(u.g,'war')*.4),0)*(.6+B[s].train/250);const q=pw(B,'def')*(1+tc.def/900)/(pw(B,'att')+1);
+   rec=q>1.4?'auto':'grid';const a=advMan();adv=`<div class="prof">${a?face(a,48):''}<p><b>軍師：</b>${q>1.4?'我軍兵精城固，勝算頗大，可放心委任。':q>.8?'雙方勢均力敵，建議親自指揮，善用城門、火計與單挑。':'敵強我弱！建議親自指揮，據城門死守，伺機用火計與單挑扭轉。'}（守軍戰力為敵軍的 ${q.toFixed(1)} 倍）</p></div>`}
   const how=await modal(`<h2>${tc.name}攻防戰</h2><div class="row"><div>${B.att.units.map(u=>face(u.g,40)).join('')}</div><b style="font-size:22px">VS</b><div>${B.def.units.map(u=>face(u.g,40)).join('')}</div></div>
-   <p>攻：<b>${esc(fname(afid))}</b> ${fmt(troops)} 人　守：<b>${esc(fname(dfid))}</b> ${fmt(tc.troops)} 人・城防 ${fmt(tc.def)}</p><p class="dim">親自指揮：在格子戰場上調兵遣將、用計單挑。委任：由部下自行作戰，立即得出結果。</p>`,
-   [{t:'委任',v:'auto'},{t:'親自指揮',cls:'pri',v:'grid'}]);
+   <p>攻：<b>${esc(fname(afid))}</b> ${fmt(troops)} 人　守：<b>${esc(fname(dfid))}</b> ${fmt(tc.troops)} 人・城防 ${fmt(tc.def)}</p>${adv}<p class="dim">親自指揮：在格子戰場上調兵遣將、用計單挑。委任：由部下自行作戰，立即得出結果。</p>`,
+   [{t:'委任',cls:rec==='auto'?'pri':'',v:'auto'},{t:'親自指揮',cls:rec==='grid'?'pri':'',v:'grid'}]);
   if(how==='grid')win=await gridBattle(B);
   else{win=autoBattle(B);await modal(`<h2>${win===B.ps?'捷報':'敗報'}：${tc.name}</h2><div style="max-height:46vh;overflow:auto;font-size:14px" class="dim">${B.log.slice(-14).join('')}</div>`,[{t:'確定',cls:'pri'}])}
  }else win=autoBattle(B);
@@ -1053,7 +1056,9 @@ async function aiTurn(fid){
 
 // ===== 每月推進 =====
 async function endTurn(){
- if(busy||G.over)return;busy=true;mode=null;$('#hint').textContent='各國行動中……';renderTop();
+ if(busy||G.over)return;busy=true;mode=null;renderTop();
+ if(G.adv){try{await advisor()}catch(x){console.error(x)}}
+ $('#hint').textContent='各國行動中……';
  for(const f of G.factions){if(G.over)break;if(!f.alive||f.id===G.player)continue;await aiTurn(f.id)}
  if(G.over){busy=false;return}
  await monthEnd();busy=false;$('#hint').textContent='';
@@ -1208,6 +1213,7 @@ function showHelp(){return modal(`<h2>玩法說明</h2>
 <p><b>人事：</b>搜索可找到隱士與失落的寶物；登用延攬在野武將；褒賞與授予寶物提升忠誠。忠誠太低的武將會被他國挖角，擔任太守時甚至會起兵叛變。</p>
 <p><b>家族（十字軍之王風格）：</b>武將會結婚生子，孩子 16 歲成年後加入父親的勢力。可立繼承人、安排婚事、與他國聯姻。君主死去時由繼承人接位；若無血親繼承，人心浮動。</p>
 <p><b>外交：</b>贈禮改善關係，可締結同盟、停戰、聯姻，國力強大時可勸降小勢力；離間與引抜可瓦解敵國人才。</p>
+<p><b>軍師代理：</b>按上方「軍師」可請軍師處理內政，或開啟每月自動代理（按「結束回合」時，把閒置武將交給軍師）。糧不足、敵軍壓境、人心浮動時會先問你；敵軍來襲時會評估勝算、建議委任或親自指揮。</p>
 <p><b>戰場：</b>可親自指揮格子戰場：點部隊→點藍格移動→選行動。騎兵克弓兵、弓兵克槍兵、槍兵克騎兵；森林、山地減少受到的傷害。攻方要攻破城門、在 30 日內佔領本陣（旗幟）。計略：火計（森林中更強）、混亂（敵軍無法行動）、激勵（加強下次攻擊）。相鄰的敵將可單挑。</p>
 <p><b>爵位：</b>城池增加後可進位刺史、州牧、公、王，最後登基稱帝。</p>`,[{t:'了解',cls:'pri'}])}
 
@@ -1251,6 +1257,53 @@ async function newGameFlow(){
  if(G.opts.events&&key==='s190'&&r.name==='劉備')story('桃園結義','「念劉備、關羽、張飛，雖然異姓，既結為兄弟，則同心協力，救困扶危……不求同年同月同日生，只願同年同月同日死。」',[r,byName('關羽'),byName('張飛')],'起兵');
  else story(`${SCN[key].name}`,`${SCN[key].desc}<br><br>你是 <b>${esc(r.name)}</b>（${fullTitle(G.player)}），據守${citiesOf(G.player).map(c=>c.name).join('、')}。${r.spouse.length?`夫人 ${r.spouse.map(i=>esc(G.gens[i].name)).join('、')}。`:''}${f.heir!=null?`繼承人 ${esc(G.gens[f.heir].name)}。`:''}`,[r],'開始');
 }
+// ===== 軍師代理 =====
+const advMan=()=>gensOf(G.player).filter(g=>g.status==='active').sort((a,b)=>b.int-a.int)[0];
+function advAsk(title,body,btns){const a=advMan();return modal(`<h2>軍師獻策：${title}</h2><div class="prof">${a?face(a,64):''}<div>${a?`<small class="dim">軍師 ${esc(a.name)}</small><br>`:''}${body}</div></div>`,btns)}
+function advWork(c,g,mode,front,res){
+ const keep=mode==='war'?60:150;const R_=res[c.id]||(res[c.id]={});
+ const want=3000+c.size*3500+(front?5000:0);const lim=Math.floor(c.pop*.08);
+ const draft=()=>{if(lim<300||c.gold<keep+80)return false;let n=Math.min(lim,Math.round((400+st(g,'cha')*16)*(has(g,'名聲')?1.4:1)*(.9+R()*.2)));if((c.gold-keep)*8<n)n=Math.floor((c.gold-keep)*8);if(n<200)return false;
+  c.gold-=Math.round(n/8);c.train=Math.round((c.troops*c.train+n*20)/(c.troops+n));c.troops+=n;c.pop-=n;R_.draft=(R_.draft||0)+n;return true};
+ const train=()=>{if(c.train>=(mode==='war'?95:80))return false;const v=Math.round(4+st(g,'ldr')*.12);c.train=Math.min(100,c.train+v);R_.train=(R_.train||0)+v;return true};
+ const dev=ks=>{ks=ks.filter(k=>c[k]<c[k+'Max']).sort((a,b)=>c[a]/c[a+'Max']-c[b]/c[b+'Max']);const k=ks[0];if(!k||c.gold<keep+30)return false;
+  const s=k==='def'?'ldr':'pol',sk={agri:'屯田',comm:'商才',def:'築城'}[k];const v=Math.round((8+st(g,s)*.32)*(.85+R()*.3)*(has(g,sk)?1.5:1));c[k]=Math.min(c[k+'Max'],c[k]+v);c.gold-=30;R_[k]=(R_[k]||0)+v;return true};
+ let ok;
+ if(mode==='war')ok=(c.troops<want&&draft())||train()||dev(['def']);
+ else ok=(c.troops<want*.6&&draft())||(c.train<65&&train())||dev(['agri','comm','def'])||(c.troops<want&&draft());
+ if(ok){g.acted=true;g.merit+=4}return ok}
+async function advisor(){
+ const me=G.player,cs=citiesOf(me),res={},sum=[];let asks=0;const MAXQ=3;const mode={};
+ for(const c of cs){
+  const need=Math.max(1,Math.round(c.troops/150));
+  const thrC=ADJ[c.id].map(i=>G.cities[i]).filter(x=>x.owner!=null&&x.owner!==me&&!peace(me,x.owner)).sort((a,b)=>b.troops-a.troops)[0];
+  const threat=thrC&&thrC.troops>3000&&thrC.troops>c.troops*.8;mode[c.id]=threat?'war':'dev';
+  if(!threat)c.advThr=0;
+  else if(!c.advThr&&asks<MAXQ){c.advThr=1;asks++;
+   const v=await advAsk('敵軍壓境',`<b>${esc(fname(thrC.owner))}</b> 在 ${thrC.name} 屯兵 ${fmt(thrC.troops)}，而 <b>${c.name}</b> 只有 ${fmt(c.troops)} 兵、城防 ${fmt(c.def)}。<br>要讓武將優先徵兵、練兵、加固城防嗎？`,[{t:'照常發展',v:0},{t:'優先備戰',cls:'pri',v:1}]);
+   if(!v)mode[c.id]='dev'}
+  if(c.food<need*4+300&&c.gold>=700&&asks<MAXQ){asks++;
+   const v=await advAsk('糧草告急',`<b>${c.name}</b> 存糧只夠約 ${Math.floor(c.food/need)} 個月（每月耗糧 ${fmt(need)}），金 ${fmt(c.gold)}。要買糧嗎？<br><small class="dim">買糧 1000 花金 500。</small>`,[{t:'不用',v:0},{t:'買 1000',v:1},{t:'買 2000',cls:'pri',v:2,dis:c.gold<1200}]);
+   if(v){c.gold-=500*v;c.food+=1000*v;sum.push(`${c.name}：買糧 ${fmt(1000*v)}`)}}
+  const low=gensIn(c.id,me).filter(g=>!isRuler(g)&&g.loyal<50);
+  if(low.length&&c.gold>=low.length*100+300&&asks<MAXQ){asks++;
+   const v=await advAsk('人心浮動',`<b>${c.name}</b> 有 ${low.length} 位部下忠誠偏低：${low.map(g=>esc(g.name)+' '+g.loyal).join('、')}。<br>要褒賞他們嗎？（每人金 100，${c.name}有金 ${fmt(c.gold)}）`,[{t:'不用',v:0},{t:'褒賞',cls:'pri',v:1}]);
+   if(v){c.gold-=low.length*100;low.forEach(g=>{g.loyal=Math.min(100,g.loyal+Math.round(rint(8,14)*(tr(g,'貪財')?1.8:1)))});sum.push(`${c.name}：褒賞 ${low.length} 人`)}}
+ }
+ let n=0;
+ for(const c of cs){const front=ADJ[c.id].some(i=>G.cities[i].owner!==me&&!peace(me,G.cities[i].owner));
+  for(const g of avail(c).sort((a,b)=>b.pol-a.pol)){if(advWork(c,g,mode[c.id],front,res))n++;else break}}
+ const nm={draft:'徵兵',train:'訓練',agri:'開墾',comm:'商業',def:'城防'};
+ for(const c of cs){const r=res[c.id];if(r)sum.push(`${c.name}：`+Object.keys(r).map(k=>`${nm[k]} +${fmt(r[k])}`).join('、'))}
+ render();
+ if(sum.length)log(`軍師代為處理內政：${sum.join('；')}`);
+ await advAsk('內政完成',sum.length?`本月已處理 ${n} 項：<div class="dim" style="margin-top:6px;line-height:1.7">${sum.map(esc).join('<br>')}</div>`:'本月沒有需要處理的事務，或金錢不足。',[{t:'辛苦了',cls:'pri'}])
+}
+async function advMenu(){
+ const v=await modal(`<h2>軍師代理</h2><p>軍師會替<b>尚未行動</b>的武將處理內政（徵兵、訓練、開墾、商業、城防），有重要決定會先問你。敵軍來襲時也會評估勝算、給出建議。<br><small class="dim">不會自行出征、外交、登用或搜索。</small></p><p>每月自動代理：<b>${G.adv?'開（按「結束回合」時，把閒置武將交給軍師）':'關'}</b></p>`,[{t:'關閉',v:0},{t:G.adv?'關閉自動代理':'開啟自動代理',v:1},{t:'立即處理本月內政',cls:'pri',v:2}]);
+ if(v===1){G.adv=!G.adv;renderTop();toast(G.adv?'已開啟每月自動代理':'已關閉自動代理')}
+ else if(v===2&&!busy){busy=true;renderTop();try{await advisor()}finally{busy=false;renderTop()}}}
+
 function startTurn(){G.turn++;G.gens.forEach(g=>g.acted=false);render();toast(`<b class="serif">${G.year}年 ${G.month}月</b>`)}
 function customEditor(){
  const list=customs();const CAP=380;
