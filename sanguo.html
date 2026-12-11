@@ -1290,8 +1290,25 @@ async function advisor(){
    const v=await advAsk('人心浮動',`<b>${c.name}</b> 有 ${low.length} 位部下忠誠偏低：${low.map(g=>esc(g.name)+' '+g.loyal).join('、')}。<br>要褒賞他們嗎？（每人金 100，${c.name}有金 ${fmt(c.gold)}）`,[{t:'不用',v:0},{t:'褒賞',cls:'pri',v:1}]);
    if(v){c.gold-=low.length*100;low.forEach(g=>{g.loyal=Math.min(100,g.loyal+Math.round(rint(8,14)*(tr(g,'貪財')?1.8:1)))});sum.push(`${c.name}：褒賞 ${low.length} 人`)}}
  }
+ // 主動出擊：每月最多提議 2 次
+ let atk=0;
+ for(const c of [...cs].sort((a,b)=>b.troops-a.troops)){if(atk>=2||G.over)break;if(c.owner!==me)continue;
+  const gs=avail(c).sort((a,b)=>(b.ldr+b.war)-(a.ldr+a.war));if(gs.length<2||c.troops<4000||mode[c.id]==='war')continue;
+  const q=Math.round(c.troops*.7);if(c.food<q/20+600)continue;
+  const team=gs.slice(0,Math.min(4,gs.length-1));const myP=team.reduce((a,g)=>a+st(g,'ldr')*.6+st(g,'war')*.4,0)/team.length;
+  let bestT=null,bestR=0;
+  for(const i of ADJ[c.id]){const t=G.cities[i];if(t.owner===me)continue;
+   if(t.owner==null){if(q>=3000&&bestR<9){bestT=t;bestR=9}continue}
+   if(peace(me,t.owner))continue;
+   const tg=gensIn(i,t.owner);const tP=tg.length?tg.reduce((a,g)=>a+st(g,'ldr')*.6+st(g,'war')*.4,0)/tg.length:45;
+   const r=(q*myP*(.6+c.train/250))/(t.troops*tP*(.6+t.train/250)*(1+t.def/900)+1);if(r>1.5&&r>bestR){bestT=t;bestR=r}}
+  if(!bestT||asks>=MAXQ+2)continue;asks++;
+  const t=bestT;const ow=t.owner==null;
+  const v=await advAsk('建議出擊',ow?`<b>${t.name}</b> 是無主之地，可直接佔領。<br><b>${c.name}</b> 可派 ${team.map(g=>esc(g.name)).join('、')} 率兵 ${fmt(q)} 前往。`:`<b>${esc(fname(t.owner))}</b> 的 <b>${t.name}</b> 守軍 ${fmt(t.troops)}・城防 ${fmt(t.def)}，我軍從 <b>${c.name}</b> 出兵 ${fmt(q)}，由 ${team.map(g=>esc(g.name)).join('、')} 領軍，勝算約 ${bestR>3?'很高':bestR>2?'頗高':'稍佔上風'}。<br><small class="dim">軍糧需 ${fmt(q/20)}。出兵後可選委任或親自指揮。</small>`,[{t:'暫不出兵',v:0},{t:'出兵！',cls:'pri',v:1}]);
+  if(v){c.food-=Math.round(q/20);c.troops-=q;team.forEach(g=>g.acted=true);atk++;sum.push(`${c.name}：出兵攻 ${t.name}`);render();await doAttack(c.id,t.id,team.map(g=>g.id),q,me)}}
+ if(G.over)return;
  let n=0;
- for(const c of cs){const front=ADJ[c.id].some(i=>G.cities[i].owner!==me&&!peace(me,G.cities[i].owner));
+ for(const c of cs){if(c.owner!==me)continue;const front=ADJ[c.id].some(i=>G.cities[i].owner!==me&&!peace(me,G.cities[i].owner));
   for(const g of avail(c).sort((a,b)=>b.pol-a.pol)){if(advWork(c,g,mode[c.id],front,res))n++;else break}}
  const nm={draft:'徵兵',train:'訓練',agri:'開墾',comm:'商業',def:'城防'};
  for(const c of cs){const r=res[c.id];if(r)sum.push(`${c.name}：`+Object.keys(r).map(k=>`${nm[k]} +${fmt(r[k])}`).join('、'))}
@@ -1300,7 +1317,7 @@ async function advisor(){
  await advAsk('內政完成',sum.length?`本月已處理 ${n} 項：<div class="dim" style="margin-top:6px;line-height:1.7">${sum.map(esc).join('<br>')}</div>`:'本月沒有需要處理的事務，或金錢不足。',[{t:'辛苦了',cls:'pri'}])
 }
 async function advMenu(){
- const v=await modal(`<h2>軍師代理</h2><p>軍師會替<b>尚未行動</b>的武將處理內政（徵兵、訓練、開墾、商業、城防），有重要決定會先問你。敵軍來襲時也會評估勝算、給出建議。<br><small class="dim">不會自行出征、外交、登用或搜索。</small></p><p>每月自動代理：<b>${G.adv?'開（按「結束回合」時，把閒置武將交給軍師）':'關'}</b></p>`,[{t:'關閉',v:0},{t:G.adv?'關閉自動代理':'開啟自動代理',v:1},{t:'立即處理本月內政',cls:'pri',v:2}]);
+ const v=await modal(`<h2>軍師代理</h2><p>軍師會替<b>尚未行動</b>的武將處理內政（徵兵、訓練、開墾、商業、城防），有重要決定會先問你。敵軍來襲時也會評估勝算、給出建議。<br><small class="dim">遇到有把握的目標會建議出兵，經你同意才出征；不會自行外交、登用或搜索。</small></p><p>每月自動代理：<b>${G.adv?'開（按「結束回合」時，把閒置武將交給軍師）':'關'}</b></p>`,[{t:'關閉',v:0},{t:G.adv?'關閉自動代理':'開啟自動代理',v:1},{t:'立即處理本月內政',cls:'pri',v:2}]);
  if(v===1){G.adv=!G.adv;renderTop();toast(G.adv?'已開啟每月自動代理':'已關閉自動代理')}
  else if(v===2&&!busy){busy=true;renderTop();try{await advisor()}finally{busy=false;renderTop()}}}
 
