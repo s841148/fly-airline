@@ -672,6 +672,12 @@ IC('g_snp',P=>{P(0,7,'#3a4a2a',4,3);P(4,7,'#3a4a2a',6,2);P(10,7,BK,6,1);P(4,4,BK
 IC('g_sg',P=>{P(0,7,WD,4,3);P(4,6,BK,5,3);P(9,6,BK,7,1);P(9,7,MT,6,1);P(10,8,WD,4,1);P(6,9,BK,1,2);});
 IC('g_pst',P=>{P(3,5,BK,11,2);P(3,5,'#3a3a3e',11,1);P(3,7,BK,3,6);P(6,8,BK,3,1);P(8,7,BK,1,2);P(13,4,BK,1,1);});
 IC('g_gl',P=>{P(0,7,BK,2,2);P(2,6,BK,4,4);P(6,5,'#3a4a2a',9,4);P(6,5,'#4a5a3a',9,1);P(15,5,BK,1,4);P(4,10,BK,2,4);P(9,4,BK,2,1);});
+const cart=(P,pts,len,body,tip,w)=>{for(const [x,y] of pts){P(x,y+2,body,w,len);P(x,y,tip,w,2);P(x,y+len+2,'#6a5420',w,1);}};
+IC('a_p38',P=>cart(P,[[3,5],[7,4],[11,6]],4,'#c8a040','#b8b8b8',2));
+IC('a_mp40',P=>cart(P,[[2,4],[5,5],[8,4],[11,5]],4,'#d8b050','#8a5a2a',2));
+IC('a_k98',P=>cart(P,[[3,2],[7,3],[11,2]],8,'#c89a38','#a06028',2));
+IC('a_m82',P=>{P(5,1,'#d4aa44',5,11);P(5,0,'#3a3a40',5,3);P(5,12,'#6a5420',5,2);P(6,2,'#8a8a92',1,9);});
+IC('a_mg42',P=>{P(0,7,'#6a6a72',16,1);P(0,12,'#6a6a72',16,1);for(let x=1;x<15;x+=3){P(x,3,'#c89a38',2,8);P(x,2,'#a06028',2,2);P(x,10,'#6a5420',2,1);}});
 IC('a_pis',P=>{for(const [x,y] of [[3,6],[7,4],[11,7],[6,10]]){P(x,y,BR,2,4);P(x,y-1,'#b07a30',2,1);}});
 IC('a_rif',P=>{for(const [x,y] of [[3,3],[7,4],[11,3]]){P(x,y+2,BR,2,8);P(x,y,'#b07a30',2,2);}});
 IC('a_shl',P=>{for(const [x,y] of [[3,4],[8,5]]){P(x,y,'#c83a2a',4,7);P(x,y+7,BR,4,2);}});
@@ -686,8 +692,8 @@ IC('v_tank',P=>{P(1,9,'#4a5a2a',14,4);P(0,12,BK,16,3);for(let x=1;x<15;x+=3) P(x
 IC('v_plane',P=>{P(1,7,'#7a8a5a',14,3);P(6,3,'#6a7a4a',3,10);P(0,6,'#6a7a4a',2,5);P(14,8,'#3a3a3a',2,1);P(15,6,'#3a3a3a',1,5);P(9,7,'#9ad0f0',2,1);P(5,8,'#e8d040',1,1);});
 IC('v_heli',P=>{P(0,3,BK,16,1);P(7,4,MT,1,2);P(4,6,OL,7,5);P(5,7,'#9ad0f0',3,2);P(11,7,OL,4,2);P(14,5,OL,1,3);P(3,12,BK,9,1);P(5,11,BK,1,1);P(10,11,BK,1,1);});
 tile('sandbag',(g,r)=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const row=Math.floor(y/4),off=row%2?4:0;const edge=y%4===3||((x+off)%8===7);px(g,x,y,shade(edge?'#8a7448':'#b8a070',0.9+r()*0.15));}});
-tile('armory_side',(g,r)=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++) px(g,x,y,shade('#4a5a2a',0.88+r()*0.15));g.fillStyle='#2a3418';g.fillRect(0,0,16,1);g.fillRect(0,15,16,1);g.fillRect(0,0,1,16);g.fillRect(15,0,1,16);g.fillStyle='#e8d040';g.fillRect(3,6,10,1);g.fillRect(3,9,10,1);g.fillStyle='#f0f0e0';g.fillRect(6,7,1,2);g.fillRect(8,7,2,2);});
-tile('armory_top',(g,r)=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++) px(g,x,y,shade('#4a5a2a',0.88+r()*0.15));g.fillStyle='#2a3418';g.fillRect(0,7,16,2);g.fillStyle='#8a8a90';g.fillRect(2,6,2,4);g.fillRect(12,6,2,4);});
+tile('armory_side',(g,r)=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++) px(g,x,y,shade('#5c626c',0.9+r()*0.12));g.fillStyle='#2a2e36';g.fillRect(0,0,16,1);g.fillRect(0,15,16,1);g.fillRect(0,0,1,16);g.fillRect(15,0,1,16);g.fillStyle='#e8a020';for(let x=0;x<16;x+=4){g.fillRect(x,1,2,2);g.fillRect(x+2,3,2,1);}g.fillStyle='#3a3e46';g.fillRect(2,6,12,4);g.fillRect(2,11,12,3);g.fillStyle='#9aa0aa';g.fillRect(6,7,4,1);g.fillRect(6,12,4,1);g.fillStyle='#c83a2a';g.fillRect(12,7,1,2);});
+tile('armory_top',(g,r)=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++) px(g,x,y,shade('#6a707a',0.9+r()*0.12));g.fillStyle='#2a2e36';g.fillRect(0,0,16,1);g.fillRect(0,15,16,1);g.fillRect(0,0,1,16);g.fillRect(15,0,1,16);g.fillStyle='#3a3e46';g.fillRect(2,3,12,10);g.fillStyle='#e8a020';g.fillRect(3,4,4,1);g.fillRect(3,6,10,1);g.fillStyle='#9aa0aa';g.fillRect(9,8,4,3);g.fillRect(3,9,4,1);});
 }
 const BL=[];const B={};
 function defB(key,o){const id=BL.length;B[key]=id;o.key=key;o.id=id;if(o.tool!==undefined){o.btool=o.tool;delete o.tool;}if(o.solid===undefined) o.solid=true;if(!o.tex){const t=T[key.toLowerCase()];o.tex=[t,t,t];}BL.push(o);return id;}
@@ -846,7 +852,7 @@ defB('CHEESE_M',{n:'起司機',tex:tx3('cheese_top','cheese_side','cheese_side')
 defB('JAR_M',{n:'醃漬罐',tex:tx3('jar_top','jar_side','jar_top'),h:1,tool:'pick',fm:'jar',cut:true});
 defB('BED_FOOT',{n:'床',bed:true,tex:tx3('bed_foot','bed_icon','planks'),h:0.6,tool:'axe',use:'bed',half:0.56,snd:'wood',drop:'BED'});
 defB('SANDBAG',{n:'沙包',tex:tx3('sandbag'),h:1.2,tool:'shovel',snd:'grass'});
-defB('ARMORY',{n:'軍火箱',tex:tx3('armory_top','armory_side','armory_side'),h:2.5,tool:'axe',use:'armory',snd:'wood'});
+defB('ARMORY',{n:'現代武器工作台',tex:tx3('armory_top','armory_side','armory_side'),h:2.5,tool:'axe',use:'armory',snd:'wood'});
 // ---- 花崗岩、閃長岩、安山岩與拋光版 ----
 for(const [n,base,sp,pol] of [['granite',['#9a6b57','#a2725c','#92624e','#a87a64'],['#6e4636','#c89a84','#b58870'],'#a8765f'],['diorite',['#c9c5c2','#d2cecb','#bfbbb8','#d8d4d1'],['#7a7674','#a09c9a','#eeeae7'],'#d4d0cd'],['andesite',['#898989','#909090','#808080','#969696'],['#6a6a6a','#aaaaaa','#757575'],'#8e8e8e']]){
   tile(n,(g,r)=>{noiseFill(g,r,base);for(let k=0;k<22;k++){const x=Math.floor(r()*15),y=Math.floor(r()*15);g.fillStyle=sp[k%3];g.fillRect(x,y,1+Math.floor(r()*2),1+Math.floor(r()*2));}});
@@ -953,20 +959,21 @@ defI('I_BOUQUET',{n:'花束',ic:T.i_bouquet});defI('I_PENDANT',{n:'海之墜飾'
 
 // ---- 槍械與戰鬥模組：物品 ----
 // gun: dmg 傷害, cd 射擊間隔(秒), mag 彈匣, ammo 子彈, sp 散布, rec 後座, auto 連發, pel 彈丸數, rng 射程, rl 換彈秒數, zoom 瞄準倍率, boom 爆炸威力
-defI('G_BOLT',{n:'栓動步槍（二戰）',ic:T.g_bolt,stack:1,gun:{dmg:14,cd:1.1,mag:5,ammo:'A_RIF',sp:0.004,rec:0.06,rng:120,rl:2.6,zoom:0.45,snd:'rifle',era:2}});
-defI('G_SMG',{n:'衝鋒槍（二戰）',ic:T.g_smg,stack:1,gun:{dmg:4,cd:0.11,mag:32,ammo:'A_PIS',sp:0.035,rec:0.012,auto:1,rng:45,rl:2.2,zoom:0.8,snd:'smg',era:2}});
-defI('G_P38',{n:'手槍（二戰）',ic:T.g_p38,stack:1,gun:{dmg:5,cd:0.3,mag:8,ammo:'A_PIS',sp:0.02,rec:0.03,rng:35,rl:1.5,zoom:0.85,snd:'pistol',era:2}});
-defI('G_LMG',{n:'輕機槍（二戰）',ic:T.g_lmg,stack:1,gun:{dmg:6,cd:0.085,mag:50,ammo:'A_RIF',sp:0.05,rec:0.018,auto:1,rng:80,rl:4.2,zoom:0.8,snd:'lmg',era:2}});
-defI('G_BAZ',{n:'火箭筒（二戰）',ic:T.g_baz,stack:1,gun:{dmg:0,cd:1.5,mag:1,ammo:'A_RKT',sp:0.01,rec:0.08,rng:100,rl:3.2,zoom:0.75,boom:3,rocket:1,snd:'rocket',era:2}});
-defI('G_AR',{n:'突擊步槍',ic:T.g_ar,stack:1,gun:{dmg:6,cd:0.09,mag:30,ammo:'A_RIF',sp:0.022,rec:0.014,auto:1,rng:90,rl:2.3,zoom:0.7,snd:'ar',era:3}});
-defI('G_SNP',{n:'狙擊槍',ic:T.g_snp,stack:1,gun:{dmg:22,cd:1.4,mag:5,ammo:'A_RIF',sp:0.002,rec:0.09,rng:200,rl:3.0,zoom:0.18,scope:1,snd:'sniper',era:3}});
-defI('G_SG',{n:'霰彈槍',ic:T.g_sg,stack:1,gun:{dmg:3,cd:0.85,mag:6,ammo:'A_SHL',sp:0.09,rec:0.07,pel:8,rng:25,rl:3.4,zoom:0.85,snd:'shotgun',era:3}});
-defI('G_PST',{n:'手槍',ic:T.g_pst,stack:1,gun:{dmg:5,cd:0.22,mag:15,ammo:'A_PIS',sp:0.018,rec:0.025,rng:40,rl:1.4,zoom:0.85,snd:'pistol',era:3}});
-defI('G_GL',{n:'榴彈發射器',ic:T.g_gl,stack:1,gun:{dmg:0,cd:1.2,mag:1,ammo:'A_GRN',sp:0.01,rec:0.06,rng:60,rl:2.4,zoom:0.8,boom:2.2,lob:1,snd:'gl',era:3}});
-defI('A_PIS',{n:'手槍子彈',ic:T.a_pis,stack:64});defI('A_RIF',{n:'步槍子彈',ic:T.a_rif,stack:64});defI('A_SHL',{n:'霰彈',ic:T.a_shl,stack:32});defI('A_RKT',{n:'火箭彈',ic:T.a_rkt,stack:8});defI('A_GRN',{n:'40mm 榴彈',ic:T.a_grn,stack:16});
+defI('G_BOLT',{n:'Kar98k 毛瑟步槍（二戰）',ic:T.g_bolt,stack:1,gun:{dmg:14,cd:1.1,mag:5,ammo:'A_K98',sp:0.004,rec:0.06,rng:120,rl:2.6,zoom:0.45,snd:'rifle',era:2}});
+defI('G_SMG',{n:'MP40 衝鋒槍（二戰）',ic:T.g_smg,stack:1,gun:{dmg:4,cd:0.11,mag:32,ammo:'A_MP40',sp:0.035,rec:0.012,auto:1,rng:45,rl:2.2,zoom:0.8,snd:'smg',era:2}});
+defI('G_P38',{n:'華瑟 P38 手槍（二戰）',ic:T.g_p38,stack:1,gun:{dmg:5,cd:0.3,mag:8,ammo:'A_P38',sp:0.02,rec:0.03,rng:35,rl:1.5,zoom:0.85,snd:'pistol',era:2}});
+defI('G_LMG',{n:'MG42 通用機槍（二戰）',ic:T.g_lmg,stack:1,gun:{dmg:6,cd:0.085,mag:50,ammo:'A_MG42',sp:0.05,rec:0.018,auto:1,rng:80,rl:4.2,zoom:0.8,snd:'lmg',era:2}});
+defI('G_BAZ',{n:'M1 巴祖卡火箭筒（二戰）',ic:T.g_baz,stack:1,gun:{dmg:0,cd:1.5,mag:1,ammo:'A_RKT',sp:0.01,rec:0.08,rng:100,rl:3.2,zoom:0.75,boom:3,rocket:1,snd:'rocket',era:2}});
+defI('G_AR',{n:'T91 步槍',ic:T.g_ar,stack:1,gun:{dmg:6,cd:0.09,mag:30,ammo:'A_RIF',sp:0.022,rec:0.014,auto:1,rng:90,rl:2.3,zoom:0.7,snd:'ar',era:3}});
+defI('G_SNP',{n:'巴雷特 M82 狙擊槍',ic:T.g_snp,stack:1,gun:{dmg:22,cd:1.4,mag:5,ammo:'A_M82',sp:0.002,rec:0.09,rng:200,rl:3.0,zoom:0.18,scope:1,snd:'sniper',era:3}});
+defI('G_SG',{n:'雷明登 870 霰彈槍',ic:T.g_sg,stack:1,gun:{dmg:3,cd:0.85,mag:6,ammo:'A_SHL',sp:0.09,rec:0.07,pel:8,rng:25,rl:3.4,zoom:0.85,snd:'shotgun',era:3}});
+defI('G_PST',{n:'格洛克 17 手槍',ic:T.g_pst,stack:1,gun:{dmg:5,cd:0.22,mag:15,ammo:'A_PIS',sp:0.018,rec:0.025,rng:40,rl:1.4,zoom:0.85,snd:'pistol',era:3}});
+defI('G_GL',{n:'M79 榴彈發射器',ic:T.g_gl,stack:1,gun:{dmg:0,cd:1.2,mag:1,ammo:'A_GRN',sp:0.01,rec:0.06,rng:60,rl:2.4,zoom:0.8,boom:2.2,lob:1,snd:'gl',era:3}});
+defI('A_PIS',{n:'9×19mm 手槍彈（格洛克 17）',ic:T.a_pis,stack:64});defI('A_RIF',{n:'5.56mm 步槍彈（T91）',ic:T.a_rif,stack:64});defI('A_SHL',{n:'12 號霰彈（雷明登 870）',ic:T.a_shl,stack:32});defI('A_RKT',{n:'火箭彈（M1 巴祖卡）',ic:T.a_rkt,stack:8});defI('A_GRN',{n:'40mm 榴彈（M79）',ic:T.a_grn,stack:16});
+defI('A_P38',{n:'9mm 手槍彈（華瑟 P38）',ic:T.a_p38,stack:64});defI('A_MP40',{n:'9mm 衝鋒槍彈（MP40）',ic:T.a_mp40,stack:64});defI('A_K98',{n:'7.92mm 步槍彈（Kar98k）',ic:T.a_k98,stack:64});defI('A_MG42',{n:'7.92mm 機槍彈鏈（MG42）',ic:T.a_mg42,stack:64});defI('A_M82',{n:'.50 BMG 大口徑彈（M82）',ic:T.a_m82,stack:16});
 defI('W_BAYO',{n:'刺刀',ic:T.w_bayo,stack:1,tool:{type:'sword',tier:2,sp:1.5,dmg:7,dur:400}});
 defI('T_GREN',{n:'手榴彈',ic:T.t_gren,stack:16,thr:'gren'});defI('T_SMOKE',{n:'煙霧彈',ic:T.t_smoke,stack:16,thr:'smoke'});defI('T_FLASH',{n:'閃光彈',ic:T.t_flash,stack:16,thr:'flash'});
-defI('I_JEEP',{n:'吉普車',ic:T.v_jeep,stack:1,vehicle:'jeep'});defI('I_TANK',{n:'坦克',ic:T.v_tank,stack:1,vehicle:'tank'});defI('I_HELI',{n:'防彈直升機',ic:T.v_heli,stack:1,vehicle:'heli'});defI('I_PLANE',{n:'戰鬥機',ic:T.v_plane,stack:1,vehicle:'plane'});
+defI('I_JEEP',{n:'悍馬車',ic:T.v_jeep,stack:1,vehicle:'jeep'});defI('I_TANK',{n:'M1 戰車',ic:T.v_tank,stack:1,vehicle:'tank'});defI('I_HELI',{n:'黑鷹直升機',ic:T.v_heli,stack:1,vehicle:'heli'});defI('I_PLANE',{n:'F-16 戰鬥機',ic:T.v_plane,stack:1,vehicle:'plane'});
 const isItem=id=>id>=ITEM0;
 const DEF=id=>isItem(id)?ITL[id]:BL[id];
 const nameOf=id=>{const d=DEF(id);return d?d.n:'？';};
@@ -1780,7 +1787,7 @@ function renderUI(){if(!UI.kind) return;const k=UI.kind;let h='';
     return `<button class="trd ${can?'':'no'}" data-tr="${i}"><span class="ti">${icHTML(g,28)}<b>${t[1]}</b></span><small>${nameOf(g)}</small><span class="tarr">➜</span><span class="ti">${icHTML(o,28)}${t[3]>1?`<b>${t[3]}</b>`:''}</span><small>${nameOf(o)}</small></button>`;}).join('')}</div><p class="muted">點一下就交易。綠寶石可以挖礦（山裡）或賣東西給村民賺。</p>`;}
   else if(k==='armory'&&typeof armoryHTML==='function') h+=armoryHTML();
   else if(['npc','fshop','frel'].includes(k)&&typeof farmUI==='function') h+=farmUI(k);
-  const two=isTouch&&innerWidth>innerHeight&&k!=='creative';$('#mcBody').classList.toggle('two',two);h=two?`<div class="mc-maincol">${h}</div>`+invGrid():h+invGrid();$('#mcBody').innerHTML=h;$('#mcTitle').textContent={inv:'物品欄',table:'工作台',furnace:'熔爐',chest:'箱子',creative:'創造模式物品',ench:'附魔台',anvil:'鐵砧',trade:'村民交易',bag:'背包',hopper:'漏斗',cook:'煮鍋',share:'共用倉庫',ptrade:'玩家交易',armory:'軍火箱',npc:'鎮民',fshop:'商店',frel:'農場物語'}[k];
+  const two=isTouch&&innerWidth>innerHeight&&k!=='creative';$('#mcBody').classList.toggle('two',two);h=two?`<div class="mc-maincol">${h}</div>`+invGrid():h+invGrid();$('#mcBody').innerHTML=h;$('#mcTitle').textContent={inv:'物品欄',table:'工作台',furnace:'熔爐',chest:'箱子',creative:'創造模式物品',ench:'附魔台',anvil:'鐵砧',trade:'村民交易',bag:'背包',hopper:'漏斗',cook:'煮鍋',share:'共用倉庫',ptrade:'玩家交易',armory:'現代武器工作台',npc:'鎮民',fshop:'商店',frel:'農場物語'}[k];
   const dl=$('#mcDoll');if(dl) dl.appendChild(dollCanvas());renderCursor();$('#mcTip').hidden=true;}
 function renderCursor(e){const el=$('#mcCursor');if(!UI.cursor){el.hidden=true;return;}el.hidden=false;el.innerHTML=icHTML(UI.cursor.id)+(UI.cursor.n>1?`<b>${UI.cursor.n}</b>`:'');if(e){el.style.left=(e.clientX-16)+'px';el.style.top=(e.clientY-16)+'px';}}
 addEventListener('pointermove',e=>{if(UI.kind&&UI.cursor){const el=$('#mcCursor');el.style.left=(e.clientX-16)+'px';el.style.top=(e.clientY-16)+'px';}const t=$('#mcTip');if(t&&!t.hidden){t.style.left=Math.min(innerWidth-t.offsetWidth-4,e.clientX+14)+'px';t.style.top=Math.max(4,e.clientY-34)+'px';}});
@@ -2725,7 +2732,7 @@ function liquidTick(dt){if(typeof isHost==='function'&&!isHost()) {LIQ.q.clear()
 
 // ================= 多人連線（房間代碼）=================
 const DIMS=['over','nether','sky'];
-const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202611290900'};
+const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130100'};
 const QS=new URLSearchParams(location.search);
 function mkCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++) s+=A[Math.floor(Math.random()*A.length)];return s;}
 function peerOpts(){const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
@@ -3474,7 +3481,7 @@ function npcHTML(){const t=TOWN[UI.npc.i];const r=relOf(t.k);const h=hearts(t.k)
   x+=`</div><p class="muted">💰 農場資金：${W.fm.money.toLocaleString()} G　｜　按 J 打開「農場物語」手冊</p></div>`;return x;}
 function questOf(){const r=relOf('_q');if(r.day!==W.day){const pool=[['I_WHEAT',5],['I_EGG',3],['I_COAL',8],['I_IRON',3],['I_COD',2],['I_APPLE',3],['I_CARROT',5],['I_POTATO',5]];for(const k in FCROP) if(FCROP[k].s.includes(seasonNow())) pool.push(['I_'+k.toUpperCase(),k==='turnip'?5:2]);
     const [item,n]=pickR(pool);Object.assign(r,{day:W.day,item,n,reward:Math.max(100,fPrice(IT[item])*n*3),done:false});}return r;}
-function farmClick(a){if(a.startsWith('abuy:')){if(typeof armoryBuy==='function') armoryBuy(a.slice(5));return;}const t=UI.npc&&TOWN[UI.npc.i];
+function farmClick(a){if(a.startsWith('atab:')){UI.atab=+a.slice(5);renderUI();return;}if(a.startsWith('abuy:')){if(typeof armoryBuy==='function') armoryBuy(a.slice(5));return;}const t=UI.npc&&TOWN[UI.npc.i];
   if(a==='gift'&&t){const s=held();if(!s) return;const r=relOf(t.k);const id=s.id;
     if(id===IT.I_BOUQUET){if(!t.marry){UI.npcLine='花束？謝謝，但我們是好朋友喔！';}else if(hearts(t.k)<8) UI.npcLine='對不起…我們還不夠熟。（要 8 顆心）';else if(P.frel._married) UI.npcLine='你已經結婚了吧？';else{consumeHeld(1);P.frel._dating=t.k;addRel(t.k,100);UI.npcLine='給我的花束？！我好開心！💐（你們開始交往了）';playSnd('level');}renderUI();return;}
     if(id===IT.I_PENDANT){if(P.frel._dating!==t.k) UI.npcLine='這個…還太早了吧。（要先送花束交往）';else if(hearts(t.k)<10) UI.npcLine='我想再多了解你一點…（要 10 顆心）';else{consumeHeld(1);P.frel._married=t.k;P.frel._dating=null;addRel(t.k,500);UI.npcLine='……我願意！💍 以後每天早上，我都會幫你做早餐！';playSnd('level');toast(`💍 ${SET.name} 和 ${t.n} 結婚了！`);}renderUI();return;}
@@ -3740,7 +3747,7 @@ function tutCards(){const T=isTouch;const C=[];
   if(W.farm) C.push({h:'🌱 農場物語模組',ill:`<div class="tut-recipe" style="font-size:24px"><span>🚿</span>→<span>🌱</span>→<span>🥕</span>→<span>📦</span>→<span>💰</span></div>`,
     p:`① 家裡的箱子有工具和種子。② 用<b>鋤頭</b>把草地翻成田，種下種子。③ 每天用<b>澆水壺</b>澆水，作物每天早上長大（下雨不用澆）。④ 收成放進<b>出貨箱</b>，隔天早上變成錢。⑤ 沿著大馬路往東走是小鎮，對鎮民${T?'點一下':'按右鍵'}可以聊天、買東西、送禮。${T?'點畫面上方的<b>💰 金幣</b>':'按 <b>J</b>'}可以看農場手冊。`});
   if(W.guns) C.push({h:'🔫 槍械模組'+(W.war?'＋⚔️ 戰鬥模式':''),ill:`<div class="tut-recipe" style="font-size:24px"><span>🔫</span><span>🎯</span><span>🔄</span><span>💣</span><span>🚁</span></div>`,
-    p:(T?'拿著槍：<b>按住畫面或「使用」開槍</b>，<b>🎯</b> 瞄準（狙擊槍會開瞄準鏡），<b>🔄</b> 換彈。':'拿著槍：<b>左鍵開槍</b>（按住連發），<b>右鍵瞄準</b>（狙擊槍會開瞄準鏡），<b>R 換彈</b>。')+'子彈和槍可以在工作台做，或用<b>軍火箱</b>買。手榴彈、煙霧彈、閃光彈拿著按使用就會丟出去。吉普車、坦克、<b>防彈直升機</b>（有機槍，子彈打不穿）、<b>戰鬥機</b>（有機槍，加油門跑一段就會起飛）放在地上就能坐上去。'+(W.war?'<br>⚔️ 戰鬥模式：會出現<b>敵軍據點</b>（上方紅色標籤告訴你方向），打倒敵兵後站到旗子旁邊就能<b>佔領</b>；晚上可能有<b>敵軍夜襲</b>！':'')});
+    p:(T?'拿著槍：<b>按住畫面或「使用」開槍</b>，<b>🎯</b> 瞄準（狙擊槍會開瞄準鏡），<b>🔄</b> 換彈。':'拿著槍：<b>左鍵開槍</b>（按住連發），<b>右鍵瞄準</b>（狙擊槍會開瞄準鏡），<b>R 換彈</b>。')+'子彈和槍可以在工作台做，或用<b>現代武器工作台</b>買。手榴彈、煙霧彈、閃光彈拿著按使用就會丟出去。吉普車、坦克、<b>防彈直升機</b>（有機槍，子彈打不穿）、<b>戰鬥機</b>（有機槍，加油門跑一段就會起飛）放在地上就能坐上去。'+(W.war?'<br>⚔️ 戰鬥模式：會出現<b>敵軍據點</b>（上方紅色標籤告訴你方向），打倒敵兵後站到旗子旁邊就能<b>佔領</b>；晚上可能有<b>敵軍夜襲</b>！':'')});
   C.push({h:'找朋友一起玩、聊天',ill:T?tutPhone(['pause','chat','view'],[['⏸ 暫停 → 開放多人連線','left:8%;top:22%'],['💬 聊天　👁 換視角','left:8%;top:42%']]):tutPC([['Esc','left:10%;top:30%;width:44px;height:30px',1],['T','left:34%;top:30%;width:30px;height:30px',1],['F5','left:52%;top:30%;width:36px;height:30px',1],['H','left:72%;top:30%;width:30px;height:30px',1]],[['暫停','left:10%;top:12%'],['聊天','left:32%;top:12%'],['換視角','left:50%;top:12%'],['快捷鍵說明','left:66%;top:12%']]),
     p:`按<b>${T?'⏸':'Esc'}</b> 打開暫停選單，選「開放多人連線」會出現房間代碼，朋友輸入代碼就能進來一起玩（最多 4 人）。${T?'按 💬':'按 T'} 可以聊天。<br>想再看一次這個說明：暫停選單 →「📖 使用說明」。`});
   return C;}
@@ -3849,8 +3856,8 @@ FACE.msoldier=faceCanvas((g,f)=>{f('#c8905a',0,0,8,8);f('#6a6040',0,0,8,2);f('#2
 function soldierParts(t){const ww2=t==='soldier';const U=ww2?'#5a6248':'#8a7a5a',H=ww2?'#4a5040':'#6a6040';
   const L=[['body',[8,12,4],[0,18,0],U],['head',[8,8,8],[0,28,0],ww2?'#e8c098':'#c8905a',ww2?'soldier':'msoldier'],['helm',[9.4,3,9.4],[0,33,0],H],['brim',[10.4,0.8,10.4],[0,31.4,0],H],['aL',[4,12,4],[-6,18,0],U],['aR',[4,12,4],[6,18,0],U],['l0',[4,12,4],[-2,6,0],U],['l1',[4,12,4],[2,6,0],U],['gun',[1.4,1.8,13],[3,19,6],'#2a2a2a'],['stock',[1.6,3,4],[3,18,-1],ww2?'#6a4420':'#2a2a2a']];
   if(!ww2) L.push(['vest',[8.8,8,4.8],[0,19,0],'#4a4a32']);else L.push(['belt',[8.6,1.4,4.6],[0,12.6,0],'#3a2a1a']);return L;}
-MOBS.soldier={n:'二戰敵兵',hp:22,w:0.3,h:1.9,sp:2.2,hostile:true,dmg:0,soldier:'ww2',drops:[['A_RIF',1,4],['A_PIS',0,3],['G_BOLT',0,0,0.06],['G_SMG',0,0,0.04],['T_GREN',0,0,0.12]],xp:[8,8],snd:'hmm',parts:soldierParts('soldier')};
-MOBS.msoldier={n:'現代敵兵',hp:26,w:0.3,h:1.9,sp:2.5,hostile:true,dmg:0,soldier:'mod',drops:[['A_RIF',2,6],['A_SHL',0,2],['G_AR',0,0,0.05],['G_SG',0,0,0.04],['T_GREN',0,0,0.12],['T_SMOKE',0,0,0.08]],xp:[10,10],snd:'hmm',parts:soldierParts('msoldier')};
+MOBS.soldier={n:'二戰敵兵',hp:22,w:0.3,h:1.9,sp:2.2,hostile:true,dmg:0,soldier:'ww2',drops:[['A_K98',1,4],['A_MP40',0,3],['A_P38',0,2],['G_BOLT',0,0,0.06],['G_SMG',0,0,0.04],['T_GREN',0,0,0.12]],xp:[8,8],snd:'hmm',parts:soldierParts('soldier')};
+MOBS.msoldier={n:'現代敵兵',hp:26,w:0.3,h:1.9,sp:2.5,hostile:true,dmg:0,soldier:'mod',drops:[['A_RIF',2,6],['A_SHL',0,2],['A_PIS',0,3],['G_AR',0,0,0.05],['G_SG',0,0,0.04],['T_GREN',0,0,0.12],['T_SMOKE',0,0,0.08]],xp:[10,10],snd:'hmm',parts:soldierParts('msoldier')};
 
 // ================= 夥伴「娃況」模組 =================
 FACE.buddy=faceCanvas((g,f)=>{f('#3d4ac8',0,0,8,3);f('#f0c8a0',0,3,8,5);f('#111',2,4);f('#111',5,4);f('#c85050',3,6,2,1);f('#fff',3,1,2,1);});
@@ -3970,7 +3977,7 @@ function buddyAI(e,dt){const a=e.ai;const st=budSt();let mode=st.mode;e.work=Mat
   return true;}
 
 // ================= 自動偵測並修復 BUG =================
-const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202611290900'};
+const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130100'};
 function diagLog(msg){try{DIAG.log.push({t:new Date().toISOString().slice(0,19),v:DIAG.ver,m:String(msg).slice(0,200)});if(DIAG.log.length>40) DIAG.log.shift();localStorage.setItem('mmvox_buglog',JSON.stringify(DIAG.log));}catch(e){}}
 function diagFree(x,y,z){return !collides(x,y,z);}
 function selfCheck(manual){const fixed=[];if(!running) return fixed;
@@ -4119,7 +4126,7 @@ function buildBase(cx,cz,era){const y=surfaceY(cx,cz);const ww2=era===2;
   for(let a=-6;a<=6;a++)for(let b=-6;b<=6;b++){if(Math.max(Math.abs(a),Math.abs(b))!==6||Math.abs(a)<=1&&Math.abs(b)===6||Math.abs(b)<=1&&Math.abs(a)===6) continue;setB(cx+a,y,cz+b,B.SANDBAG);if((a+b)%2===0) setB(cx+a,y+1,cz+b,B.SANDBAG);}
   const tc=ww2?B.WOOL_GREEN:B.WOOL_BROWN;for(let a=-4;a<=-2;a++)for(let b=2;b<=5;b++){setB(cx+a,y+2,cz+b,tc);if(a!==-3){setB(cx+a,y,cz+b,b===2?0:tc);setB(cx+a,y+1,cz+b,b===2?0:tc);}}
   for(let k=0;k<5;k++) setB(cx,y+k,cz,B.FENCE);setB(cx+1,y+4,cz,ww2?B.WOOL_RED:B.WOOL_BLACK);setB(cx+2,y+4,cz,ww2?B.WOOL_RED:B.WOOL_BLACK);setB(cx+1,y+3,cz,ww2?B.WOOL_RED:B.WOOL_BLACK);setB(cx+2,y+3,cz,ww2?B.WOOL_RED:B.WOOL_BLACK);
-  setB(cx+3,y,cz-3,B.CHEST);const k='over:'+(cx+3)+','+y+','+(cz-3);const L=ww2?[['A_RIF',16],['A_PIS',24],['T_GREN',3],['I_BREAD',4]]:[['A_RIF',24],['A_SHL',8],['T_GREN',2],['T_SMOKE',2],['T_FLASH',2],['I_BREAD',4]];const C=W.cont[k]=Array(27).fill(null);L.forEach(([id,n],i)=>{if(IT[id]) C[i]={id:IT[id],n};});
+  setB(cx+3,y,cz-3,B.CHEST);const k='over:'+(cx+3)+','+y+','+(cz-3);const L=ww2?[['A_K98',16],['A_MP40',24],['A_P38',16],['T_GREN',3],['I_BREAD',4]]:[['A_RIF',24],['A_PIS',16],['A_SHL',8],['T_GREN',2],['T_SMOKE',2],['T_FLASH',2],['I_BREAD',4]];const C=W.cont[k]=Array(27).fill(null);L.forEach(([id,n],i)=>{if(IT[id]) C[i]={id:IT[id],n};});
   if(Math.random()<0.5){const gk=pickR(ww2?['G_SMG','G_BOLT','G_P38','G_LMG','G_BAZ']:['G_AR','G_SG','G_PST','G_SNP','G_GL']);C[10]={id:IT[gk],n:1};}
   setB(cx-3,y,cz-3,B.TORCH);setB(cx+3,y,cz+3,B.TORCH);return y;}
 const dirZH=(dx,dz)=>{const a=(Math.atan2(dx,-dz)*180/Math.PI+360)%360;return ['北','東北','東','東南','南','西南','西','西北'][Math.round(a/45)%8];};
@@ -4136,32 +4143,27 @@ function warHostTick(dt){const wd=warData();warT-=dt;if(warT>0) return;warT=0.5;
     const onFlag=pls.some(p=>Math.hypot(p.x-b.x,p.z-b.z)<4.5);const guards=alive.filter(m=>Math.hypot(m.x-b.x,m.z-b.z)<22).length;
     if(onFlag&&!guards){b.cap+=0.5;if(b.cap%2===0){const msg=`🚩 佔領中… ${Math.round(b.cap/8*100)}%`;toast(msg);if(NET.on) hostBcast({t:'wcap',msg});}}else if(b.cap>0&&!onFlag) b.cap=Math.max(0,b.cap-0.25);
     if(b.cap>=8){b.captured=true;for(const m of alive) m.dead=true;const y=b.y;for(const [dx,dy] of [[1,4],[2,4],[1,3],[2,3]]) setB(Math.floor(b.x)+dx,y+dy,Math.floor(b.z),B.WOOL_BLUE);setB(Math.floor(b.x)-1,y,Math.floor(b.z)+1,B.ARMORY);
-      const msg=`🏆 佔領了敵軍據點！旗子變成藍色，據點裡多了一個軍火箱可以買武器`;toast(msg);if(NET.on) hostBcast({t:'wcap',msg});if(W.farm) fmoney(1500);else spawnDrop(IT.I_EMERALD,6,b.x,y+1,b.z);playSnd('level');}}
+      const msg=`🏆 佔領了敵軍據點！旗子變成藍色，據點裡多了一個現代武器工作台，可以用材料做武器`;toast(msg);if(NET.on) hostBcast({t:'wcap',msg});if(W.farm) fmoney(1500);else spawnDrop(IT.I_EMERALD,6,b.x,y+1,b.z);playSnd('level');}}
   // 夜襲
   if(dayLight()<0.35&&wd.raid<=0){wd.raid=120;if(Math.random()<0.5){const p=pickR(pls);const a=rand(0,6.28),r=rand(28,36);const type=Math.random()<0.5?'soldier':'msoldier';let n=0;for(let k=0;k<3;k++){const x=p.x+Math.cos(a)*r+rand(-3,3),z=p.z+Math.sin(a)*r+rand(-3,3);if(!okSurf(x,z)[1]&&spawnSoldier(type,x,z,null)) n++;}
       if(n){const msg=`⚠️ 敵軍夜襲！${n} 個敵兵從${dirZH(Math.cos(a),Math.sin(a))}邊過來了`;toast(msg);if(NET.on) hostBcast({t:'wcap',msg});}}}
   // 太遠的敵兵消失
   for(const m of mobs()) if(MOBS[m.type].soldier&&!pls.some(p=>Math.hypot(p.x-m.x,p.z-m.z)<130)) m.dead=true;
   warBT-=0.5;if(NET.on&&warBT<=0){warBT=4;hostBcast({t:'wbases',b:wd.bases.map(b=>({x:b.x,z:b.z,era:b.era,captured:b.captured}))});}}
-// ---- 軍火箱（商店）----
-const ARMS=[['G_P38',600],['G_SMG',1500],['G_BOLT',1800],['G_LMG',3500],['G_BAZ',4000],['G_PST',700],['G_AR',2500],['G_SG',2000],['G_SNP',3800],['G_GL',3500],['A_PIS',40,16],['A_RIF',60,16],['A_SHL',60,8],['A_RKT',300,1],['A_GRN',200,2],['W_BAYO',300],['T_GREN',150],['T_SMOKE',120],['T_FLASH',120],['I_JEEP',3000],['I_PLANE',9000],['I_TANK',9000],['I_HELI',8000]];
-const armCur=()=>W.farm&&W.fm?'G':'綠寶石';
-const armPrice=p=>W.farm&&W.fm?p:Math.max(1,Math.round(p/250));
-const armMoney=()=>W.farm&&W.fm?W.fm.money:countItem(IT.I_EMERALD);
-function armoryHTML(){return `<div class="mc-lab">🪖 軍火箱｜你有 ${armMoney().toLocaleString()} ${armCur()}</div><div class="fm-shop">${ARMS.map(([k,p,n])=>{const pr=armPrice(p);return `<button class="fm-it ${armMoney()>=pr?'':'no'}" data-fm="abuy:${k}">${icHTML(IT[k],28)}<span>${nameOf(IT[k])}${n>1?' ×'+n:''}</span><b class="fm-p">${pr.toLocaleString()} ${armCur()}</b></button>`;}).join('')}</div><p class="muted">${W.farm?'用農場的錢買。':'用綠寶石買（可以跟村民交易拿到）。'}二戰槍和現代槍都可以在工作台自己做。</p>`;}
-function armoryBuy(k){const r=ARMS.find(a=>a[0]===k);if(!r) return;const pr=armPrice(r[1]);if(armMoney()<pr){uiMsg(`${armCur()}不夠`);return;}if(W.farm&&W.fm) fmoney(-pr);else takeItem(IT.I_EMERALD,pr);addOrDrop({id:IT[k],n:r[2]||1});playSnd('pop');renderUI();renderHotbar();}
+// ---- 現代武器工作台（用材料做槍、子彈、載具）----
+const BENCH=[
+ ['槍械',[['G_P38',1,[['I_IRON',3]]],['G_PST',1,[['I_IRON',4]]],['G_SMG',1,[['I_IRON',7]]],['G_SG',1,[['I_IRON',8]]],['G_BOLT',1,[['I_IRON',9]]],['G_AR',1,[['I_IRON',10]]],['G_GL',1,[['I_IRON',11]]],['G_BAZ',1,[['I_IRON',12]]],['G_LMG',1,[['I_IRON',14]]],['G_SNP',1,[['I_IRON',16]]]]],
+ ['子彈',[['A_P38',12,[['I_COPPER',1],['I_POWDER',1]]],['A_PIS',12,[['I_COPPER',1],['I_POWDER',1]]],['A_MP40',16,[['I_COPPER',1],['I_POWDER',1]]],['A_RIF',15,[['I_COPPER',2],['I_POWDER',2]]],['A_K98',10,[['I_COPPER',2],['I_POWDER',3]]],['A_MG42',25,[['I_COPPER',3],['I_POWDER',3]]],['A_SHL',8,[['I_COPPER',2],['I_POWDER',2]]],['A_M82',5,[['I_COPPER',4],['I_POWDER',5]]],['A_GRN',3,[['I_COPPER',3],['I_POWDER',6]]],['A_RKT',2,[['I_COPPER',4],['I_POWDER',8]]]]],
+ ['載具',[['I_JEEP',1,[['IRON_BLOCK',6]]],['I_HELI',1,[['IRON_BLOCK',10]]],['I_TANK',1,[['IRON_BLOCK',14]]],['I_PLANE',1,[['IRON_BLOCK',18]]]]],
+ ['配件',[['W_BAYO',1,[['I_IRON',2]]],['T_GREN',2,[['I_IRON',1],['I_POWDER',2]]],['T_SMOKE',2,[['I_IRON',1],['I_COAL',1]]],['T_FLASH',2,[['I_IRON',1],['I_GLOWDUST',1]]]]]];
+const benchId=k=>IT[k]!==undefined?IT[k]:B[k];
+function armoryHTML(){const t=UI.atab||0;const cat=BENCH[t];
+ return `<div class="mc-lab">🔧 現代武器工作台：用材料做槍械、子彈、載具</div><div class="tabs">${BENCH.map(([n],i)=>`<button class="tab" data-fm="atab:${i}" aria-pressed="${i===t}">${n}</button>`).join('')}</div><div class="fm-shop">${cat[1].map(([k,n,cost])=>{const ok=cost.every(([c,q])=>benchId(c)!==undefined&&countItem(benchId(c))>=q);return `<button class="fm-it ${ok?'':'no'}" data-fm="abuy:${k}">${icHTML(benchId(k),28)}<span>${nameOf(benchId(k))}${n>1?' ×'+n:''}</span><b class="fm-p" style="color:${ok?'#ffe060':'#ff9a8a'}">${cost.map(([c,q])=>nameOf(benchId(c))+' ×'+q).join('、')}</b></button>`;}).join('')}</div><p class="muted">槍體用鐵（槍越大用越多）；子彈用銅錠和火藥（口徑越大用越多銅，威力越大用越多火藥）；載具用鐵方塊。每種槍只能用自己的子彈。</p>`;}
+function armoryBuy(k){let r=null;for(const [,list] of BENCH){r=list.find(a=>a[0]===k);if(r) break;}if(!r) return;const cost=r[2];for(const [c,q] of cost){if(benchId(c)===undefined||countItem(benchId(c))<q){uiMsg('材料不夠');return;}}for(const [c,q] of cost) takeItem(benchId(c),q);addOrDrop({id:benchId(k),n:r[1]});playSnd('craft',0.7);renderUI();renderHotbar();}
 // ---- 合成表（槍械模組開著才看得到）----
 {const I=IT,Bk=B,PL=B.PLANKS;
-rs(['  I','III','PW '],{I:I.I_IRON,P:PL,W:I.I_POWDER},I.G_P38,1,'guns');rs([' I',' I','IP'],{I:I.I_IRON,P:I.I_POWDER},I.G_PST,1,'guns');
-rs(['III','PWI',' I '],{I:I.I_IRON,P:I.I_POWDER,W:PL},I.G_SMG,1,'guns');rs(['  I',' I ','PW '],{I:I.I_IRON,P:PL,W:I.I_POWDER},I.G_BOLT,1,'guns');
-rs(['III','IGI','P P'],{I:I.I_IRON,G:I.I_GOLD,P:PL},I.G_LMG,1,'guns');rs(['III','PTP'],{I:I.I_IRON,P:I.I_POWDER,T:B.TNT},I.G_BAZ,1,'guns');
-rs(['III','IRI',' I '],{I:I.I_IRON,R:I.I_REDSTONE||I.I_POWDER},I.G_AR,1,'guns');rs(['DII','IRI',' I '],{D:I.I_DIAMOND,I:I.I_IRON,R:I.I_REDSTONE||I.I_POWDER},I.G_SNP,1,'guns');
-rs(['III','PWP'],{I:I.I_IRON,P:PL,W:I.I_POWDER},I.G_SG,1,'guns');rs(['III','ITI',' I '],{I:I.I_IRON,T:B.TNT},I.G_GL,1,'guns');
-rs(['IP'],{I:I.I_COPPER||I.I_IRON,P:I.I_POWDER},I.A_PIS,12,'guns');rs(['I','P'],{I:I.I_COPPER||I.I_IRON,P:I.I_POWDER},I.A_RIF,12,'guns');rs(['R','P'],{R:I.I_PAPER,P:I.I_POWDER},I.A_SHL,6,'guns');
-rs(['I','T','P'],{I:I.I_IRON,T:B.TNT,P:I.I_POWDER},I.A_RKT,2,'guns');rs(['IT'],{I:I.I_IRON,T:B.TNT},I.A_GRN,3,'guns');rs(['I',' S'],{I:I.I_IRON,S:I.I_STICK},I.W_BAYO,1,'guns');
-rs(['I','T'],{I:I.I_IRON,T:I.I_POWDER},I.T_GREN,2,'guns');rs(['I','C'],{I:I.I_IRON,C:I.I_COAL},I.T_SMOKE,2,'guns');rs(['I','G'],{I:I.I_IRON,G:I.I_GLOWSTONE||I.I_GOLD},I.T_FLASH,2,'guns');
 rs(['S S','SSS'],{S:Bk.SAND},Bk.SANDBAG,4,'guns');rs(['PPP','PIP','PPP'],{P:PL,I:I.I_IRON},Bk.ARMORY,1,'guns');
-rs(['  I','III','O O'],{I:Bk.IRON_BLOCK||I.I_IRON,O:B.COAL_BLOCK||I.I_COAL},I.I_JEEP,1,'guns');rs(['III','IBI','OOO'],{I:Bk.IRON_BLOCK||I.I_IRON,B:B.TNT,O:Bk.OBSIDIAN||I.I_IRON},I.I_TANK,1,'guns');rs(['III',' G ','IRI'],{I:Bk.IRON_BLOCK||I.I_IRON,G:Bk.GLASS,R:I.I_REDSTONE||I.I_POWDER},I.I_HELI,1,'guns');rs(['  G','III','RIR'],{G:Bk.GLASS,I:Bk.IRON_BLOCK||I.I_IRON,R:I.I_REDSTONE||I.I_POWDER},I.I_PLANE,1,'guns');}
+}
 // ---- 載具：吉普車、坦克、直升機 ----
 function warVehMesh(type){const g=new THREE.Group();const M=c=>new THREE.MeshLambertMaterial({color:c});const box=(w,h,d,x,y,z,m,parent)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=true;(parent||g).add(b);return b;};
   const ol=M(0x5a6a3a),dk=M(0x2a2a2a),gl=M(0x9ad0f0),tn=M(0x4a5a2a);
@@ -4181,7 +4183,7 @@ function warVehMesh(type){const g=new THREE.Group();const M=c=>new THREE.MeshLam
    if(type==='heli'){box(0.08,0.08,0.7,0.1,1.75,4.4,dk);box(0.7,0.08,0.08,0,1.75,4.5,dk);box(0.18,0.18,0.18,0,0.8,-1.55,hl);box(0.12,0.12,0.12,0,2.05,0.2,rd2);}
    if(type==='plane'){for(const sx of [-0.35,0.35]) box(0.12,0.12,0.5,sx,1.45,-2.5,dk);box(0.2,0.2,0.2,-3.7,1.06,-0.4,hl);box(0.2,0.2,0.2,3.7,1.06,-0.4,rd2);box(7.4,0.04,0.3,0,1.14,-0.9,M(0xe8e8e0));box(1.12,0.2,0.4,0,1.1,-2.4,rd2);}}
   return g;}
-const VDEF={jeep:{sp:15,acc:6,turn:1.8,W2:0.95,H2:1.5,seat:0.55,hint:'上車了：W/S 油門和倒車、A/D 轉彎，可以邊開邊開槍，Shift 下車'},tank:{sp:5,acc:2.5,turn:0.9,W2:1.5,H2:1.8,seat:1.55,hint:'進入坦克：W/S 前進後退、A/D 轉向，砲塔跟著你看的方向，左鍵（手機按「使用」）開砲，Shift 下車'},heli:{sp:16,acc:2,turn:1.5,W2:1.0,H2:1.8,seat:0.55,hint:'坐上防彈直升機🛡️：按住空白鍵（手機「跳」）往上，放開會慢慢下降，W/S/A/D 往你看的方向飛；左鍵（手機「使用」）按住開機槍，子彈打不穿你；Shift 下來'},plane:{sp:30,acc:1,turn:1.2,W2:1.2,H2:1.5,seat:0.75,hint:'坐上戰鬥機✈️：W 加油門、S 減油門，速度夠快（看右下角）就會起飛，往上看拉高、往下看俯衝、轉頭轉彎；左鍵（手機「使用」）按住開機槍；慢慢降低速度平飛到地面就能降落，Shift 下來'}};
+const VDEF={jeep:{sp:15,acc:6,turn:1.8,W2:0.95,H2:1.5,seat:0.55,hint:'上車了：W/S 油門和倒車、A/D 轉彎，可以邊開邊開槍，Shift 下車'},tank:{sp:5,acc:2.5,turn:0.9,W2:1.5,H2:1.8,seat:1.55,hint:'進入 M1 戰車：W/S 前進後退、A/D 轉向，砲塔跟著你看的方向，左鍵（手機按「使用」）開砲，Shift 下車'},heli:{sp:16,acc:2,turn:1.5,W2:1.0,H2:1.8,seat:0.55,hint:'坐上黑鷹直升機🛡️：按住空白鍵（手機「跳」）往上，放開會慢慢下降，W/S/A/D 往你看的方向飛；左鍵（手機「使用」）按住開機槍，子彈打不穿你；Shift 下來'},plane:{sp:30,acc:1,turn:1.2,W2:1.2,H2:1.5,seat:0.75,hint:'坐上 F-16 戰鬥機✈️：W 加油門、S 減油門，速度夠快（看右下角）就會起飛，往上看拉高、往下看俯衝、轉頭轉彎；左鍵（手機「使用」）按住開機槍；慢慢降低速度平飛到地面就能降落，Shift 下來'}};
 function warVehTick(v,dt,riding){const D=VDEF[v.type];if(v.type==='plane'){planeTick(v,dt,riding);return;}let fx=0,fz=0;if(riding){if(keys.KeyW) fz-=1;if(keys.KeyS) fz+=1;if(keys.KeyA) fx-=1;if(keys.KeyD) fx+=1;fx+=TOUCH.x;fz+=TOUCH.y;}
   if(v.type==='heli'){const up=riding&&(keys.Space||TOUCH.jump);const grounded=aabbHit(v.x,v.y-0.1,v.z,D.W2,0.2);v.vy+=((up?6:grounded?0:-2.2)-v.vy)*Math.min(1,dt*2);const yaw=P.yaw;const tx=(fx*Math.cos(yaw)+fz*Math.sin(yaw))*D.sp,tz=(-fx*Math.sin(yaw)+fz*Math.cos(yaw))*D.sp;
     v.vx+=(tx-v.vx)*Math.min(1,dt*D.acc*0.6);v.vz+=(tz-v.vz)*Math.min(1,dt*D.acc*0.6);if(riding&&Math.hypot(fx,fz)>0.1) v.yaw+=((((yaw-v.yaw)+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*2);
@@ -4223,7 +4225,7 @@ function planeTick(v,dt,riding){const D=VDEF.plane;if(v.onGround===undefined) v.
   if(riding&&v.thr>0.05&&Math.random()<dt*10) gunSnd('engine',0.08+v.thr*0.12);
   // 撞到怪物
   if(v.sp>10) for(const m of mobs()) if(m.dim===W.dim&&!MOBS[m.type].townie&&Math.hypot(m.x-v.x,m.z-v.z)<2&&Math.abs(m.y-v.y)<2){const src={by:myId(),kx:fx*4,kz:fz*4};if(isHost()) damageMob(m,v.sp*0.6,src);else NET.send({t:'hitmob',id:m.eid,dmg:v.sp*0.6,kx:src.kx,kz:src.kz});}}
-function planeCrash(v){const x=v.x,y=v.y,z=v.z;if(P.ride===v){dismount();P.y=Math.max(P.y,y+1);hurt(5,'開戰鬥機撞毀了',true);P.vy=6;}scene.remove(v.mesh);VEH.splice(VEH.indexOf(v),1);
+function planeCrash(v){const x=v.x,y=v.y,z=v.z;if(P.ride===v){dismount();P.y=Math.max(P.y,y+1);hurt(5,'開 F-16 撞毀了',true);P.vy=6;}scene.remove(v.mesh);VEH.splice(VEH.indexOf(v),1);
   for(let k=0;k<4;k++) puff(x+rand(-1.5,1.5),y+rand(0,2),z+rand(-1.5,1.5),k%2?0x555555:0xff8a30,8,1.2);playSnd('boom',0.8);if(W.mode!=='creative') spawnDrop(IT.I_PLANE,1,x,y+1,z);toast('💥 戰鬥機撞毀了！（飛機掉在旁邊，撿起來可以再放）');}
 // 載具機槍：直升機往你看的方向打，戰鬥機往機頭方向打；會過熱
 const VMG={heli:{dmg:5,rng:110,snd:'lmg',cd:0.08,heat:0.03,name:'直升機機槍'},plane:{dmg:6,rng:140,snd:'lmg',cd:0.065,heat:0.028,name:'戰鬥機機槍'}};
