@@ -1509,7 +1509,7 @@ function feetBlock(){return getB(P.x,P.y-0.05,P.z);}
 function physics(dt,mx,mz,jump){const fly=P.fly&&W.mode==='creative';const inW=BL[getB(P.x,P.y+0.4,P.z)].liquid;const wid=getB(P.x,P.y+0.4,P.z);P.inWater=inW&&isW(wid);P.inLava=inW&&isL(wid);
   const headW=getB(P.x,P.y+EYE,P.z);P.headIn=headW;
   const lad=getB(P.x,P.y+0.2,P.z)===B.LADDER||getB(P.x,P.y+1.1,P.z)===B.LADDER;P.onLadder=lad&&!fly;
-  if(fly){P.vy=(jump?9:0)-(keys.KeyC||keys.ShiftLeft?9:0);}
+  if(fly){P.vy=(jump?9:0)-(keys.KeyC||keys.KeyX?9:0);}
   else if(lad){P.fallStart=null;if(jump||P.hitWall||Math.hypot(mx,mz)>0.0005&&P.hitWall) P.vy=3.2;else if(P.sneak) P.vy=0;else P.vy=Math.max(P.vy-28*dt,-2.4);}
   else if(inW){P.vy=Math.max(P.vy-10*dt,-3);if(jump){P.vy=Math.min(P.vy+26*dt,4);if(P.hitWall) P.vy=Math.max(P.vy,6.5);}
     // 在水面時按跳可以跳出水面
@@ -1544,7 +1544,7 @@ addEventListener('keydown',e=>{if(typeof onKey==='function'&&onKey(e)) return;if
   if(e.code==='KeyF'&&!e.ctrlKey&&!e.metaKey&&!e.altKey) swapHands();
   if(e.code==='F5'){e.preventDefault();P.third=!P.third;}
   if(e.code==='F3'){e.preventDefault();const d=$('#debug');d.hidden=!d.hidden;}});
-addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyW'||e.code==='ControlLeft') if(e.code==='KeyW') P.sprint=false;});
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyW'||e.code==='ControlLeft') if(e.code==='KeyW') P.sprint=false;if(e.code==='ShiftLeft'||e.code==='ShiftRight') P.sprint=false;});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 const M={left:false,right:false,rightT:0};
 canvas.addEventListener('mousedown',e=>{if(!running||paused||isTouch) return;if(!pointerLocked){try{const r=canvas.requestPointerLock();if(r&&r.catch) r.catch(()=>{});}catch(err){}return;}
@@ -2960,7 +2960,7 @@ function liquidTick(dt){if(typeof isHost==='function'&&!isHost()) {LIQ.q.clear()
 
 // ================= 多人連線（房間代碼）=================
 const DIMS=['over','nether','sky'];
-const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130800'};
+const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130900'};
 const QS=new URLSearchParams(location.search);
 function mkCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++) s+=A[Math.floor(Math.random()*A.length)];return s;}
 function peerOpts(){const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
@@ -3296,7 +3296,7 @@ if(isTouch){const joy=$('#joy'),knob=$('#knob');let jid=null,jx=0,jy=0;
   hold('tb_view',()=>{P.third=!P.third;});}
 
 // ---- 快捷鍵說明 ----
-const KEYS=[['移動','W A S D'],['跳／游泳往上','空白鍵'],['蹲下（不會掉下去）','Shift'],['衝刺','Ctrl 或連按兩下 W'],['挖掘／攻擊','滑鼠左鍵'],['放方塊／使用物品','滑鼠右鍵'],['複製看著的方塊（創造）','滑鼠中鍵'],
+const KEYS=[['移動','W A S D'],['跳／游泳往上','空白鍵'],['蹲下（不會掉下去）','X'],['衝刺','Shift（或連按兩下 W）'],['挖掘／攻擊','滑鼠左鍵'],['放方塊／使用物品','滑鼠右鍵'],['複製看著的方塊（創造）','滑鼠中鍵'],
   ['選快捷欄','1～9 或滾輪'],['物品欄','E'],['丟掉手上的東西','Q（Ctrl+Q 丟一整組）'],['聊天','T 或 Enter'],['輸入指令','/'],['暫停選單','Esc'],
   ['快捷鍵說明','H'],['隱藏介面（拍照用）','F1'],['截圖存檔','F2'],['座標和除錯資訊','F3'],['第一／第三人稱','F5'],['放大鏡頭（望遠）','按住 Z'],['小地圖開關','M'],['光影包切換','L'],['連鎖挖掘切換','V'],
   ['打開背包（背包模組）','B'],['生存／創造切換（可作弊時）','G'],['看線上玩家','按住 Tab'],['創造模式飛行','連按兩下空白鍵']];
@@ -3351,7 +3351,7 @@ function placeVehicle(type,h){if(['jeep','tank','heli','plane'].includes(type)){
   if(type==='cart'){if(h.id&&isRail(h.id)){spawnVeh('cart',h.x+0.5,h.y,h.z+0.5,0);return true;}toast('礦車要放在鐵軌上');return false;}return false;}
 function rayVeh(maxD){const o=eyePos(),d=lookDir();let best=null,bd=maxD;for(const v of VEH){if(v.dim!==W.dim||v===P.ride) continue;const r=0.7;let t0=0,t1=bd;const mn=[v.x-r,v.y,v.z-r],mx=[v.x+r,v.y+0.8,v.z+r],oo=[o.x,o.y,o.z],dd=[d.x,d.y,d.z];let ok=true;
   for(let k=0;k<3;k++){if(Math.abs(dd[k])<1e-6){if(oo[k]<mn[k]||oo[k]>mx[k]){ok=false;break;}continue;}let a=(mn[k]-oo[k])/dd[k],b=(mx[k]-oo[k])/dd[k];if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);if(t0>t1){ok=false;break;}}if(ok&&t0<bd){bd=t0;best=v;}}return best?{v:best,t:bd}:null;}
-function vehUse(){if(P.ride) return false;const r=rayVeh(3.5);if(!r||(AIM.id&&AIM.t<r.t)) return false;P.ride=r.v;P.fly=false;toast(VDEF[r.v.type]?VDEF[r.v.type].hint:r.v.type==='balloon'?'坐上熱氣球：按住空白鍵往上升，放開會慢慢下降，WASD 移動，Shift 下來':r.v.type==='boat'?'上船了：W/S 前進後退、A/D 轉彎，按 Shift 下船':'坐上礦車：按 W 往你看的方向推，按 Shift 下車');playSnd('wood');return true;}
+function vehUse(){if(P.ride) return false;const r=rayVeh(3.5);if(!r||(AIM.id&&AIM.t<r.t)) return false;P.ride=r.v;P.fly=false;toast(VDEF[r.v.type]?VDEF[r.v.type].hint:r.v.type==='balloon'?'坐上熱氣球：按住空白鍵往上升，放開會慢慢下降，WASD 移動，X 下來':r.v.type==='boat'?'上船了：W/S 前進後退、A/D 轉彎，按 X 下船':'坐上礦車：按 W 往你看的方向推，按 X 下車');playSnd('wood');return true;}
 function vehHit(){const r=rayVeh(3.2);if(!r||(AIM.id&&AIM.t<r.t)) return false;const v=r.v;v.hp--;v.mesh.position.y+=0.1;playSnd('wood');armSwing();
   if(v.hp<=0||W.mode==='creative'){if(P.ride===v) dismount();scene.remove(v.mesh);VEH.splice(VEH.indexOf(v),1);if(W.mode!=='creative'&&v.type!=='horse') spawnDrop(({boat:IT.I_BOAT,balloon:IT.I_BALLOON,jeep:IT.I_JEEP,plane:IT.I_PLANE,tank:IT.I_TANK,heli:IT.I_HELI}[v.type]||IT.I_MINECART),1,v.x,v.y+0.5,v.z);}return true;}
 function dismount(){const v=P.ride;if(!v) return;P.ride=null;if(v.type==='horse'){scene.remove(v.mesh);VEH.splice(VEH.indexOf(v),1);const o={x:v.x,y:v.y,z:v.z,data:v.data};if(isHost()) spawnMob('horse',v.x,v.y,v.z,Object.assign({},v.data,{saddle:true}));else NET.send(Object.assign({t:'unmount'},o));}for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[0,0]]){const x=v.x+a*1.2,z=v.z+b*1.2;if(!collides(x,v.y+0.5,z)){P.x=x;P.z=z;P.y=v.y+0.5;break;}}P.vy=0;P.fallStart=null;}
@@ -3377,7 +3377,7 @@ function boatTick(v,dt,riding){const surf=waterTop(v.x,v.y+0.2,v.z);const inW=su
   if(!blocked(nx,v.z)) v.x=nx;else v.sp*=0.3;if(!blocked(v.x,nz)) v.z=nz;else v.sp*=0.3;
   if(inW){v.y+=((surf-0.32)-v.y)*Math.min(1,dt*6);v.vy=0;}else{v.vy-=20*dt;v.y+=v.vy*dt;if(BL[getB(v.x,v.y-0.05,v.z)].solid){v.vy=0;v.y=Math.floor(v.y-0.05)+1;}}
   if(v.y<-20){scene.remove(v.mesh);VEH.splice(VEH.indexOf(v),1);if(P.ride===v) P.ride=null;}}
-function rideTick(dt){const v=P.ride;if(!v||v.dim!==W.dim){P.ride=null;return;}if(keys.ShiftLeft||keys.ShiftRight||TOUCH.sneak){TOUCH.sneak=false;dismount();return;}
+function rideTick(dt){const v=P.ride;if(!v||v.dim!==W.dim){P.ride=null;return;}if(keys.KeyX||TOUCH.sneak){TOUCH.sneak=false;dismount();return;}
   P.x=v.x;P.z=v.z;P.y=v.y+(VDEF[v.type]?VDEF[v.type].seat:v.type==='boat'?0.05:v.type==='horse'?1.0:v.type==='balloon'?0.4:0.15);P.vy=0;P.onGround=true;P.fallStart=null;P.moveAmt=0;}
 function vehTick(dt){for(const v of [...VEH]){if(v.dim!==W.dim){v.mesh.visible=false;continue;}v.mesh.visible=true;const riding=P.ride===v;
     {const hide=riding&&!P.third;if(v._fpH!==hide){v._fpH=hide;v.mesh.traverse(o=>{if(o.userData&&o.userData.fp) o.visible=!hide;});}}
@@ -3386,9 +3386,9 @@ function vehTick(dt){for(const v of [...VEH]){if(v.dim!==W.dim){v.mesh.visible=f
 // 其他玩家坐的交通工具
 function remoteVehTick(){if(!NET.on) return;for(const p of NET.peers.values()){const want=p.st&&p.st.veh&&(p.st.dim||'over')===W.dim?p.st.veh:null;if(p.vehM&&p.vehT!==want){scene.remove(p.vehM);p.vehM=null;}
     if(want&&!p.vehM){p.vehM=want==='horse'?buildModel(horseParts(0,true)).g:vehMesh(want);p.vehT=want;scene.add(p.vehM);}if(p.vehM&&p.cur){const sd=VDEF&&VDEF[want]?VDEF[want].seat:0.1;p.vehM.position.set(p.cur.x,p.cur.y-sd,p.cur.z);p.vehM.rotation.order='YXZ';p.vehM.rotation.y=p.st.vyaw||0;p.vehM.rotation.x=p.st.vp||0;p.vehM.rotation.z=p.st.vr||0;const u=p.vehM.userData;if(u.rotor) u.rotor.rotation.y+=0.6;if(u.prop) u.prop.rotation.z+=0.8;}}}
-function mountHorse(x,y,z,yaw,data){const v=spawnVeh('horse',x,y,z,yaw,W.dim,data);P.ride=v;toast('騎上'+(data&&data.pname?'「'+data.pname+'」':'馬')+'了：WASD 移動（跟著你看的方向）、空白鍵跳、Ctrl 衝刺、Shift 下馬');playSnd('neigh');}
+function mountHorse(x,y,z,yaw,data){const v=spawnVeh('horse',x,y,z,yaw,W.dim,data);P.ride=v;toast('騎上'+(data&&data.pname?'「'+data.pname+'」':'馬')+'了：WASD 移動（跟著你看的方向）、空白鍵跳、Shift 衝刺、X 下馬');playSnd('neigh');}
 function horseTick(v,dt,riding){let fx=0,fz=0;if(riding){if(keys.KeyW) fz-=1;if(keys.KeyS) fz+=0.5;if(keys.KeyA) fx-=1;if(keys.KeyD) fx+=1;fx+=TOUCH.x;fz+=TOUCH.y;}
-  const yaw=P.yaw;if(fz<-0.1) v.yaw+= (((yaw-v.yaw+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*5);const sp=(keys.ControlLeft||P.sprint?12:8);
+  const yaw=P.yaw;if(fz<-0.1) v.yaw+= (((yaw-v.yaw+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*5);const sp=(keys.ControlLeft||keys.ShiftLeft||keys.ShiftRight||P.sprint?12:8);
   const tx=(fx*Math.cos(yaw)+fz*Math.sin(yaw))*sp,tz=(-fx*Math.sin(yaw)+fz*Math.cos(yaw))*sp;v.vx+=(tx-v.vx)*Math.min(1,dt*(v.onGround?5:1.5));v.vz+=(tz-v.vz)*Math.min(1,dt*(v.onGround?5:1.5));
   const W2=0.55,H2=1.6;const jump=riding&&(keys.Space||TOUCH.jump);if(jump&&v.onGround){v.vy=10.5;v.onGround=false;}v.vy-=28*dt;
   const tryMove=(nx,nz)=>{if(!aabbHit(nx,v.y,nz,W2,H2)) return true;for(const l of [0.5,1.05]){if(v.onGround&&!aabbHit(nx,v.y+l,nz,W2,H2)){v.y+=l;return true;}}return false;};
@@ -3969,8 +3969,8 @@ function tutCards(){const T=isTouch;const C=[];
     p:T?'<b>手機請橫著拿</b>。左手拇指按住左下角的圓圈拖動就能走路；右手在畫面右半邊滑動，就能轉頭看四周。':'用 <b>W A S D</b> 走路，移動<b>滑鼠</b>轉頭，<b>空白鍵</b>跳。點一下畫面就能開始玩。'});
   C.push({h:'挖方塊、放方塊',ill:T?tutPhone(['look','use'],[['按住＝挖、打','left:36%;top:22%'],['點一下＝放方塊','left:36%;top:40%']],'<span class="hand" style="left:58%;top:36%">👆</span>'):tutPC([['左鍵','left:30%;top:25%;width:60px;height:70px',1],['右鍵','left:56%;top:25%;width:60px;height:70px',1]],[['按住＝挖、打','left:22%;top:80%'],['放方塊／使用','left:52%;top:80%']]),
     p:T?'在畫面上<b>按住</b>就會挖方塊、打怪物；<b>點一下</b>就會把手上的方塊放下去。拿著食物、門、箱子時，按<b>「使用」</b>鈕就能吃東西或打開。':'<b>按住左鍵</b>挖方塊、打怪物；<b>右鍵</b>放方塊、吃東西、開門和箱子。'});
-  C.push({h:'其他按鈕',ill:T?tutPhone(['jump','sneak','drop','inv','hot'],[['蹲（不會掉下去）','right:14%;top:30%'],['丟東西','left:44%;top:46%'],['背包','left:14%;bottom:24%']]):tutPC([['空白','left:8%;top:30%;width:80px;height:30px',1],['Shift','left:8%;top:62%;width:50px;height:30px',1],['Q','left:40%;top:30%;width:30px;height:30px',1],['E','left:52%;top:30%;width:30px;height:30px',1],['1~9','left:70%;top:30%;width:44px;height:30px',1]],[['跳','left:12%;top:12%'],['蹲','left:10%;top:85%'],['丟','left:40%;top:12%'],['背包','left:50%;top:12%'],['換快捷欄','left:66%;top:12%']]),
-    p:T?'<b>跳</b>：跳上方塊。<b>蹲</b>：走到邊邊不會掉下去。<b>丟</b>：把手上的東西丟出去。<b>包</b>：打開背包。點下面的<b>快捷欄</b>可以換手上拿的東西。':'<b>空白鍵</b>跳，<b>Shift</b> 蹲，<b>Q</b> 丟東西，<b>E</b> 開背包，<b>1～9</b> 或滾輪換手上的東西。'});
+  C.push({h:'其他按鈕',ill:T?tutPhone(['jump','sneak','drop','inv','hot'],[['蹲（不會掉下去）','right:14%;top:30%'],['丟東西','left:44%;top:46%'],['背包','left:14%;bottom:24%']]):tutPC([['空白','left:8%;top:30%;width:80px;height:30px',1],['X','left:8%;top:62%;width:50px;height:30px',1],['Q','left:40%;top:30%;width:30px;height:30px',1],['E','left:52%;top:30%;width:30px;height:30px',1],['1~9','left:70%;top:30%;width:44px;height:30px',1]],[['跳','left:12%;top:12%'],['蹲','left:10%;top:85%'],['丟','left:40%;top:12%'],['背包','left:50%;top:12%'],['換快捷欄','left:66%;top:12%']]),
+    p:T?'<b>跳</b>：跳上方塊。<b>蹲</b>：走到邊邊不會掉下去。<b>丟</b>：把手上的東西丟出去。<b>包</b>：打開背包。點下面的<b>快捷欄</b>可以換手上拿的東西。':'<b>空白鍵</b>跳，<b>X</b> 蹲，<b>Shift</b> 衝刺，<b>Q</b> 丟東西，<b>E</b> 開背包，<b>1～9</b> 或滾輪換手上的東西。'});
   C.push({h:'背包和合成',ill:`<div class="tut-recipe"><span>🪵</span>→<span>🟫</span>→<span>🧰</span>→<span>⛏️</span></div>`,
     p:`先打樹拿到<b>木頭</b>，打開背包，把木頭放進合成格子變成<b>木板</b>，再做<b>工作台</b>，就能做出鎬子、斧頭這些工具了。<br>${T?'放物品：<b>點一下</b>拿起來，<b>再點一個格子</b>放下去。':'放物品：<b>點一下</b>拿起來，<b>再點一個格子</b>放下去；按住 Shift 點一下可以直接移過去。'}<br>不知道怎麼做？打開「📗 合成表」，點想要的東西就會自動放好材料。`});
   if(W.farm) C.push({h:'🌱 農場物語模組',ill:`<div class="tut-recipe" style="font-size:24px"><span>🚿</span>→<span>🌱</span>→<span>🥕</span>→<span>📦</span>→<span>💰</span></div>`,
@@ -4207,7 +4207,7 @@ function buddyAI(e,dt){if(W.comp===false){e.dead=true;return true;}const a=e.ai;
   return true;}
 
 // ================= 自動偵測並修復 BUG =================
-const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130800'};
+const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130900'};
 function diagLog(msg){try{DIAG.log.push({t:new Date().toISOString().slice(0,19),v:DIAG.ver,m:String(msg).slice(0,200)});if(DIAG.log.length>40) DIAG.log.shift();localStorage.setItem('mmvox_buglog',JSON.stringify(DIAG.log));}catch(e){}}
 function diagFree(x,y,z){return !collides(x,y,z);}
 function selfCheck(manual){const fixed=[];if(!running) return fixed;
@@ -4483,7 +4483,7 @@ function warVehMesh(type){const g=new THREE.Group();const M=c=>new THREE.MeshLam
    if(type==='heli'){box(0.08,0.08,0.7,0.1,1.75,4.4,dk);box(0.7,0.08,0.08,0,1.75,4.5,dk);box(0.18,0.18,0.18,0,0.8,-1.55,hl);box(0.12,0.12,0.12,0,2.05,0.2,rd2);}
    if(type==='plane'){for(const sx of [-0.35,0.35]) box(0.12,0.12,0.5,sx,1.45,-2.5,dk);box(0.2,0.2,0.2,-3.7,1.06,-0.4,hl);box(0.2,0.2,0.2,3.7,1.06,-0.4,rd2);box(7.4,0.04,0.3,0,1.14,-0.9,M(0xe8e8e0));box(1.12,0.2,0.4,0,1.1,-2.4,rd2);}}
   return g;}
-const VDEF={jeep:{sp:15,acc:6,turn:1.8,W2:0.95,H2:1.5,seat:0.55,hint:'上車了：W/S 油門和倒車、A/D 轉彎，可以邊開邊開槍，Shift 下車'},tank:{sp:5,acc:2.5,turn:0.9,W2:1.5,H2:1.8,seat:1.55,hint:'進入 M1 戰車：W/S 前進後退、A/D 轉向，砲塔跟著你看的方向，左鍵（手機按「使用」）開砲，Shift 下車'},heli:{sp:16,acc:2,turn:1.5,W2:1.0,H2:1.8,seat:0.55,hint:'坐上黑鷹直升機🛡️：按住空白鍵（手機「跳」）往上，放開會慢慢下降，W/S/A/D 往你看的方向飛；左鍵（手機「使用」）按住開機槍，子彈打不穿你；Shift 下來'},plane:{sp:30,acc:1,turn:1.2,W2:1.2,H2:1.5,seat:0.75,hint:'坐上 F-16 戰鬥機✈️：W 加油門、S 減油門，速度夠快（看右下角）就會起飛，往上看拉高、往下看俯衝、轉頭轉彎；左鍵（手機「使用」）按住開機槍；慢慢降低速度平飛到地面就能降落，Shift 下來'}};
+const VDEF={jeep:{sp:15,acc:6,turn:1.8,W2:0.95,H2:1.5,seat:0.55,hint:'上車了：W/S 油門和倒車、A/D 轉彎，可以邊開邊開槍，X 下車'},tank:{sp:5,acc:2.5,turn:0.9,W2:1.5,H2:1.8,seat:1.55,hint:'進入 M1 戰車：W/S 前進後退、A/D 轉向，砲塔跟著你看的方向，左鍵（手機按「使用」）開砲，X 下車'},heli:{sp:16,acc:2,turn:1.5,W2:1.0,H2:1.8,seat:0.55,hint:'坐上黑鷹直升機🛡️：按住空白鍵（手機「跳」）往上，放開會慢慢下降，W/S/A/D 往你看的方向飛；左鍵（手機「使用」）按住開機槍，子彈打不穿你；X 下來'},plane:{sp:30,acc:1,turn:1.2,W2:1.2,H2:1.5,seat:0.75,hint:'坐上 F-16 戰鬥機✈️：W 加油門、S 減油門，速度夠快（看右下角）就會起飛，往上看拉高、往下看俯衝、轉頭轉彎；左鍵（手機「使用」）按住開機槍；慢慢降低速度平飛到地面就能降落，X 下來'}};
 function warVehTick(v,dt,riding){const D=VDEF[v.type];if(v.type==='plane'){planeTick(v,dt,riding);return;}let fx=0,fz=0;if(riding){if(keys.KeyW) fz-=1;if(keys.KeyS) fz+=1;if(keys.KeyA) fx-=1;if(keys.KeyD) fx+=1;fx+=TOUCH.x;fz+=TOUCH.y;}
   if(v.type==='heli'){const up=riding&&(keys.Space||TOUCH.jump);const grounded=aabbHit(v.x,v.y-0.1,v.z,D.W2,0.2);v.vy+=((up?6:grounded?0:-2.2)-v.vy)*Math.min(1,dt*2);const yaw=P.yaw;const tx=(fx*Math.cos(yaw)+fz*Math.sin(yaw))*D.sp,tz=(-fx*Math.sin(yaw)+fz*Math.cos(yaw))*D.sp;
     v.vx+=(tx-v.vx)*Math.min(1,dt*D.acc*0.6);v.vz+=(tz-v.vz)*Math.min(1,dt*D.acc*0.6);if(riding&&Math.hypot(fx,fz)>0.1) v.yaw+=((((yaw-v.yaw)+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*2);
@@ -4597,14 +4597,15 @@ function playerTick(dt){if(P.ride) return;if(P.dead||P.sleeping){if(P.sleeping){
   const ctl=!uiOpen&&!paused;const fly=P.fly&&W.mode==='creative';
   let fx=0,fz=0;if(ctl){if(keys.KeyW) fz-=1;if(keys.KeyS) fz+=1;if(keys.KeyA) fx-=1;if(keys.KeyD) fx+=1;fx+=TOUCH.x;fz+=TOUCH.y;}
   const len=Math.hypot(fx,fz);if(len>1){fx/=len;fz/=len;}
-  P.sneak=ctl&&!fly&&(keys.ShiftLeft||keys.ShiftRight||TOUCH.sneak);
+  P.sneak=ctl&&!fly&&(keys.KeyX||TOUCH.sneak);
+  if(ctl&&(keys.ShiftLeft||keys.ShiftRight)&&fz<-0.1&&!P.sneak&&P.food>6) P.sprint=true;
   if(P.sneak) P.sprint=false;if(fz>=-0.1) P.sprint=false;
   let sp=P.sneak?1.31:P.sprint?5.61:4.32;if(fly) sp=P.sprint?21.6:10.9;if(USE.mode) sp*=0.3;if(P.eff&&P.eff.speed>0) sp*=1.4;
   const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);const tx=(fx*cy+fz*sy)*sp,tz=(-fx*sy+fz*cy)*sp;
   const acc=P.onGround||fly?14:P.inWater?6:2.4;P.mvx=(P.mvx||0)+(tx-(P.mvx||0))*Math.min(1,dt*acc);P.mvz=(P.mvz||0)+(tz-(P.mvz||0))*Math.min(1,dt*acc);
   if(feetBlock()===B.ICE){P.mvx=(P.mvx||0)*0.995+tx*0.005;P.mvz=(P.mvz||0)*0.995+tz*0.005;}
   if(P.kbT>0){P.kbT-=dt;}P.vx=(P.vx||0)*Math.pow(0.004,dt);P.vz=(P.vz||0)*Math.pow(0.004,dt);
-  const jump=ctl&&(keys.Space||TOUCH.jump);const down=ctl&&fly&&(keys.ShiftLeft||keys.KeyC||TOUCH.sneak);
+  const jump=ctl&&(keys.Space||TOUCH.jump);const down=ctl&&fly&&(keys.KeyX||keys.KeyC||TOUCH.sneak);
   if(fly){P.vy=(jump?8:0)-(down?8:0);}
   if(P.gliding){const d=lookDir();P.mvx=d.x*10;P.mvz=d.z*10;}
   const ox=P.x,oz=P.z;physics(dt,(P.mvx+P.vx)*dt,(P.mvz+P.vz)*dt,jump);if(typeof glideTick==='function') glideTick(dt,jump);
