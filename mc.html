@@ -113,6 +113,7 @@ h2{margin:0 0 6px;font-size:22px;text-shadow:2px 2px 0 #3f3f3f}
 .mc-grid{display:grid;gap:0}.g1{grid-template-columns:repeat(1,40px)}.g2{grid-template-columns:repeat(2,40px)}.g3{grid-template-columns:repeat(3,40px)}.g9{grid-template-columns:repeat(9,40px)}.mc-grid.hot{margin-top:8px}
 .pal{max-height:min(46vh,330px);overflow:auto;padding-right:4px;overscroll-behavior:contain}
 #mcui .mc-panel *{touch-action:pan-y}
+body.holding #mcui .mc-panel,body.holding #mcui .mc-panel *{touch-action:none!important}
 @supports (height:100dvh){.mc-panel{max-height:96dvh}.pal{max-height:min(46dvh,330px)}}
 .sl{width:40px;height:40px;background:var(--mc-sl);border:2px solid;border-color:#373737 #fff #fff #373737;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .sl:hover{background:#a8a8a8}.sl.out{width:52px;height:52px}
@@ -1776,7 +1777,7 @@ function sortStacks(which){let arr,from,to;if(which==='ch'){if(!W.cont[UI.key]) 
   merged.sort((a,b)=>rank(a)-rank(b)||a.id-b.id||(b.n-a.n));
   for(let i=from;i<to;i++) arr[i]=merged[i-from]||null;
   if(which==='ch') netCont(UI.key);else renderHotbar();}
-function renderUI(){if(!UI.kind) return;const k=UI.kind;let h='';
+function renderUI(){document.body.classList.toggle('holding',!!UI.cursor);if(!UI.kind) return;const k=UI.kind;let h='';
   if(k==='inv'||k==='table'){h+=`<div class="mc-top">${k==='inv'?`<div class="mc-grid g1">${P.armor.map((s,i)=>slotHTML(s,'arm',i,'arm'+i)).join('')}</div><div class="mc-doll" id="mcDoll"></div><div class="mc-grid g1" title="副手">${slotHTML(P.off,'of',0,'off')}</div>`:''}<div><div class="mc-lab">${k==='table'?'合成':'合成'}</div>${craftHTML(k==='table'?3:2)}</div></div>${recipeBook(k==='table'?3:2)}`;}
   else if(k==='creative'){const ids=CTABS[UI.ctab][1]();h+=`<div class="tabs">${CTABS.map(([n],i)=>`<button class="tab" data-ct="${i}" aria-pressed="${i===UI.ctab}">${n}</button>`).join('')}<button class="tab" data-ct="inv">生存物品欄</button></div><div class="mc-grid g9 pal">${ids.map(id=>`<div class="sl" data-c="cr" data-i="${id}" data-tip="${nameOf(id)}">${icHTML(id)}</div>`).join('')}</div><div class="mc-row"><div class="sl trash" data-c="trash" data-i="0">🗑</div></div>`;}
   else if(k==='furnace'){const f=W.furn[UI.key];h+=`<div class="mc-lab">熔爐</div><div class="mc-furn"><div class="fcol">${slotHTML(f.in,'fi',0)}<div class="mc-fire"><i style="height:${f.burn>0&&f.in?Math.round(f.burn/(f.burnMax||1)*100):0}%"></i></div>${slotHTML(f.fuel,'ff',0)}</div><span class="mc-arrow big"><i style="width:${Math.round((f.prog||0)/10*100)}%"></i></span>${slotHTML(f.out,'fo',0,'out')}</div>`;}
@@ -1806,10 +1807,26 @@ function mcDown(e){const ct=e.target.closest('[data-ct]');if(ct){if(ct.dataset.c
   const tb=e.target.closest('[data-tr]');if(tb){doTrade(+tb.dataset.tr);renderUI();renderHotbar();return;}
   const eb=e.target.closest('[data-eo]');if(eb){doEnchant(+eb.dataset.eo);renderUI();return;}
   const sl=e.target.closest('.sl');if(!sl) return;e.preventDefault();const c=sl.dataset.c,i=sl.dataset.i,btn=e.button===2||UI.oneMode?2:0;
-  if(c==='trash'){UI.cursor=null;renderUI();return;}clickSlot(c,c==='cr'?i:+i,btn,e.shiftKey);renderUI();renderHotbar();}
+  if(c==='trash'){UI.cursor=null;renderUI();return;}
+  if(e.pointerType==='mouse'&&UI.cursor&&UI.cursor.n>=2&&!e.shiftKey&&!['co','ao','cr'].includes(c)){startDrag(sl,btn);return;}
+  clickSlot(c,c==='cr'?i:+i,btn,e.shiftKey);renderUI();renderHotbar();}
+// 拖曳分配：拿著一疊東西，按住拖過好幾格，平均放進去（右鍵／「一次一個」＝每格放 1 個）
+let DRAG=null;
+function startDrag(sl,btn){const c=sl.dataset.c;DRAG={btn,slots:[{c,i:+sl.dataset.i}]};sl.style.outline='3px solid #ffe27a';}
+function dragDistribute(D){const cur=UI.cursor;if(!cur) return false;
+  const ok=D.slots.filter(t=>{const q=slotGet(t.c,t.i);return canPut(t.c,t.i,cur)&&(!q||sameStack(q,cur)&&q.n<maxStack(q.id));});if(ok.length<2) return false;
+  const per=D.btn===2?1:Math.max(1,Math.floor(cur.n/ok.length));
+  for(const t of ok){if(cur.n<=0) break;const q=slotGet(t.c,t.i);const room=maxStack(cur.id)-(q?q.n:0);const give=Math.min(per,cur.n,room);if(give<=0) continue;if(!q) slotSet(t.c,t.i,{...cur,n:give});else{q.n+=give;slotSet(t.c,t.i,q);}cur.n-=give;}
+  if(cur.n<=0) UI.cursor=null;return true;}
+addEventListener('pointermove',e=>{if(!DRAG||!UI.cursor) return;const el=document.elementFromPoint(e.clientX,e.clientY);const sl=el&&el.closest&&el.closest('#mcui .sl');if(!sl) return;const c=sl.dataset.c;if(['co','ao','cr','trash'].includes(c)) return;const i=+sl.dataset.i;if(DRAG.slots.some(t=>t.c===c&&t.i===i)) return;
+  const cur=UI.cursor,q=slotGet(c,i);if(!canPut(c,i,cur)||(q&&!(sameStack(q,cur)&&q.n<maxStack(q.id)))) return;DRAG.slots.push({c,i});sl.style.outline='3px solid #ffe27a';
+  uiMsg(DRAG.btn===2?'每格放 1 個（'+DRAG.slots.length+' 格）':'平均分到 '+DRAG.slots.length+' 格（每格約 '+Math.max(1,Math.floor(cur.n/DRAG.slots.length))+' 個）');});
+addEventListener('pointerup',e=>{if(!DRAG) return;const D=DRAG;DRAG=null;document.querySelectorAll('#mcui .sl').forEach(x=>x.style.outline='');
+  if(D.slots.length>=2){if(dragDistribute(D)) playSnd('click');}else{const t=D.slots[0];clickSlot(t.c,t.i,D.btn,false);}renderUI();renderHotbar();});
+addEventListener('pointercancel',()=>{if(DRAG){DRAG=null;document.querySelectorAll('#mcui .sl').forEach(x=>x.style.outline='');}});
 // 手機：手指按下先不動作，沒滑動才算點擊；滑動就讓背包上下捲動
 let MCT=null;
-$('#mcBody').addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){MCT={x:e.clientX,y:e.clientY,id:e.pointerId,t:e.target,moved:false};return;}mcDown(e);});
+$('#mcBody').addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){const sl0=e.target.closest&&e.target.closest('.sl');if(sl0&&UI.cursor&&UI.cursor.n>=2&&!['co','ao','cr','trash'].includes(sl0.dataset.c)){e.preventDefault();startDrag(sl0,UI.oneMode?2:0);return;}MCT={x:e.clientX,y:e.clientY,id:e.pointerId,t:e.target,moved:false};return;}mcDown(e);});
 $('#mcBody').addEventListener('pointermove',e=>{if(MCT&&e.pointerId===MCT.id&&Math.hypot(e.clientX-MCT.x,e.clientY-MCT.y)>9) MCT.moved=true;});
 $('#mcBody').addEventListener('pointercancel',()=>{MCT=null;});
 $('#mcBody').addEventListener('pointerup',e=>{if(!MCT||e.pointerId!==MCT.id) return;const m=MCT;MCT=null;if(m.moved) return;let t=m.t;if(!t.isConnected) t=document.elementFromPoint(e.clientX,e.clientY)||t;mcDown({target:t,button:0,shiftKey:false,preventDefault(){}});});
@@ -2943,7 +2960,7 @@ function liquidTick(dt){if(typeof isHost==='function'&&!isHost()) {LIQ.q.clear()
 
 // ================= 多人連線（房間代碼）=================
 const DIMS=['over','nether','sky'];
-const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130700'};
+const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130800'};
 const QS=new URLSearchParams(location.search);
 function mkCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++) s+=A[Math.floor(Math.random()*A.length)];return s;}
 function peerOpts(){const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
@@ -4190,7 +4207,7 @@ function buddyAI(e,dt){if(W.comp===false){e.dead=true;return true;}const a=e.ai;
   return true;}
 
 // ================= 自動偵測並修復 BUG =================
-const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130700'};
+const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130800'};
 function diagLog(msg){try{DIAG.log.push({t:new Date().toISOString().slice(0,19),v:DIAG.ver,m:String(msg).slice(0,200)});if(DIAG.log.length>40) DIAG.log.shift();localStorage.setItem('mmvox_buglog',JSON.stringify(DIAG.log));}catch(e){}}
 function diagFree(x,y,z){return !collides(x,y,z);}
 function selfCheck(manual){const fixed=[];if(!running) return fixed;
