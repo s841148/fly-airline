@@ -891,8 +891,8 @@ defB('BREWING',{n:'釀造台',tex:tx3('brew_top','brew_side','brew_side'),h:2.5,
 const IT={};const ITL={};const ITEM0=1024;let NID=ITEM0;
 function defI(key,o){const id=NID++;o.key=key;o.id=id;o.item=true;o.stack=o.stack||64;IT[key]=id;ITL[id]=o;return id;}
 defI('I_STICK',{n:'木棍',ic:T.i_stick,fuel:5});defI('I_COAL',{n:'煤炭',ic:T.i_coal,fuel:80});defI('I_CHARCOAL',{n:'木炭',ic:T.i_charcoal,fuel:80});
-icon('i_buddy',(g,r)=>{g.fillStyle='#3d4ac8';g.fillRect(4,1,8,5);g.fillStyle='#f0c8a0';g.fillRect(5,3,6,3);g.fillStyle='#111';g.fillRect(6,4,1,1);g.fillRect(9,4,1,1);g.fillStyle='#8a0020';g.fillRect(4,6,8,1);g.fillStyle='#e82028';g.fillRect(4,7,8,8);g.fillStyle='#2a3070';g.fillRect(5,13,2,2);g.fillRect(9,13,2,2);});
-defI('I_BUDDY',{n:'娃況召喚鈴（叫夥伴／右鍵使用）',ic:T.i_buddy,stack:1});defI('I_IRON',{n:'鐵錠',ic:T.i_iron});defI('I_GOLD',{n:'金錠',ic:T.i_gold});defI('I_DIAMOND',{n:'鑽石',ic:T.i_diamond});
+icon('i_buddy',(g,r)=>{g.fillStyle='#6b3f1d';g.fillRect(4,1,8,3);g.fillStyle='#e8b88a';g.fillRect(4,4,8,5);g.fillStyle='#3a3a3a';g.fillRect(4,3,8,1);g.fillStyle='#ffd23a';g.fillRect(4,2,3,2);g.fillRect(9,2,3,2);g.fillStyle='#222';g.fillRect(5,6,1,1);g.fillRect(10,6,1,1);g.fillStyle='#b84a3a';g.fillRect(6,8,4,1);g.fillStyle='#f4a261';g.fillRect(3,9,10,2);g.fillStyle='#2a9d8f';g.fillRect(3,11,10,4);});
+defI('I_BUDDY',{n:'夥伴召喚哨（右鍵叫夥伴過來）',ic:T.i_buddy,stack:1});defI('I_IRON',{n:'鐵錠',ic:T.i_iron});defI('I_GOLD',{n:'金錠',ic:T.i_gold});defI('I_DIAMOND',{n:'鑽石',ic:T.i_diamond});
 defI('I_REDSTONE',{n:'紅石粉',ic:T.i_redstone,place:'WIRE'});defI('I_LAPIS',{n:'青金石',ic:T.i_lapis});defI('I_QUARTZ',{n:'地獄石英',ic:T.i_quartz});defI('I_GLOWDUST',{n:'螢石粉',ic:T.i_glowdust});
 defI('I_WHEAT',{n:'小麥',ic:T.i_wheat});defI('I_SEEDS',{n:'小麥種子',ic:T.i_seeds,plant:true});
 const BOT_ROWS=['......kkkk......','......gggg......','......gGGg......','.....gGGGGg.....','....gLLLLLLg....','...gLLllLLLLg...','...gLLllLLLLg...','...gLLLLLLLLg...','...gLLLLLLLLg...','...gLLLLLLLLg...','....gLLLLLLg....','.....gggggg.....'];
@@ -2943,7 +2943,7 @@ function liquidTick(dt){if(typeof isHost==='function'&&!isHost()) {LIQ.q.clear()
 
 // ================= 多人連線（房間代碼）=================
 const DIMS=['over','nether','sky'];
-const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130600'};
+const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130700'};
 const QS=new URLSearchParams(location.search);
 function mkCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++) s+=A[Math.floor(Math.random()*A.length)];return s;}
 function peerOpts(){const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
@@ -3096,7 +3096,7 @@ const SAVE_IDX='mmvox_worlds';
 function worldList(){try{return JSON.parse(localStorage.getItem(SAVE_IDX)||'[]');}catch(e){return [];}}
 function setWorldList(L){try{localStorage.setItem(SAVE_IDX,JSON.stringify(L));}catch(e){}}
 function packWorld(){const mobsS=mobs().filter(m=>!m.remote&&(MOBS[m.type].pass||m.tamed||m.type==='townie')).slice(0,120).map(m=>[m.type,+m.x.toFixed(1),+m.y.toFixed(1),+m.z.toFixed(1),m.dim,{tamed:m.tamed,sheared:m.sheared,wool:m.wool,baby:m.baby,pname:m.pname,saddle:m.saddle}]);
-  return {v:2,pal:palNow(),id:W.id,name:W.name,seed:W.seed,mode:W.mode,diff:W.diff,cheats:W.cheats,time:W.time,day:W.day,rain:WX.rain,spawn:W.spawn,mods:W.mods,cont:W.cont,furn:W.furn,meta:W.meta,island:W.island,farm:W.farm,fm:W.fm,guns:!!W.guns,war:!!W.war,pvp:!!W.pvp,wd:W.wd||null,vehs:typeof vehPack==='function'?vehPack():[],pinv:W.pinv||{},mobs:mobsS,player:Object.assign(myPack(),{yaw:P.yaw,pitch:P.pitch,sel:P.sel,adv:P.adv||{}}),saved:Date.now()};}
+  return {v:2,pal:palNow(),id:W.id,name:W.name,seed:W.seed,mode:W.mode,diff:W.diff,cheats:W.cheats,time:W.time,day:W.day,rain:WX.rain,spawn:W.spawn,mods:W.mods,cont:W.cont,furn:W.furn,meta:W.meta,island:W.island,farm:W.farm,fm:W.fm,guns:!!W.guns,war:!!W.war,pvp:!!W.pvp,comp:W.comp!==false,wd:W.wd||null,vehs:typeof vehPack==='function'?vehPack():[],pinv:W.pinv||{},mobs:mobsS,player:Object.assign(myPack(),{yaw:P.yaw,pitch:P.pitch,sel:P.sel,adv:P.adv||{}}),saved:Date.now()};}
 function saveWorld(quiet){if(!W.id||(NET.on&&!NET.host)) return;try{const s=JSON.stringify(packWorld());localStorage.setItem('mmvox_w_'+W.id,s);const L=worldList();const it=L.find(x=>x.id===W.id);const meta={id:W.id,name:W.name,mode:W.mode,diff:W.diff,saved:Date.now(),size:s.length,seed:W.seed};if(it) Object.assign(it,meta);else L.unshift(meta);L.sort((a,b)=>b.saved-a.saved);setWorldList(L);if(!quiet) toast('已儲存世界');}
   catch(e){toast('⚠ 儲存失敗：瀏覽器空間不夠了。可以在世界清單「匯出」備份');}}
 
@@ -3124,7 +3124,7 @@ function repairScreen(){const raw=loadSave(selWorld);if(!raw){toast('讀取失�
 function loadSave(id){let sv;try{sv=JSON.parse(localStorage.getItem('mmvox_w_'+id));}catch(e){return null;}if(sv&&sv.pal&&!samePal(sv.pal,palNow())) sv=convertSave(sv,sv.pal);return sv;}
 // ---- 開始世界 ----
 function resetWorld(){for(const d of ['over','nether','sky']){clearMeshes(d);W.chunks[d].clear();}if(typeof vehReset==='function') vehReset();for(const e of ENTS){if(e.mesh) scene.remove(e.mesh);}ENTS.length=0;for(const p of PARTS) scene.remove(p.m);PARTS.length=0;
-  RS.pulse.clear();RS.plates.clear();LIQ.q.clear();RS.dirty.length=0;if(RS.doorPow) RS.doorPow.clear();W.dim='over';W.mods={over:{},nether:{},sky:{}};W.cont={};W.furn={};W.pinv={};W.meta={};W.island=false;W.farm=false;W.fm=null;W.rules=null;W.guns=false;W.war=false;W.pvp=false;W.wd=null;W.spawn=null;
+  RS.pulse.clear();RS.plates.clear();LIQ.q.clear();RS.dirty.length=0;if(RS.doorPow) RS.doorPow.clear();W.dim='over';W.mods={over:{},nether:{},sky:{}};W.cont={};W.furn={};W.pinv={};W.meta={};W.island=false;W.farm=false;W.fm=null;W.rules=null;W.guns=false;W.war=false;W.pvp=false;W.comp=true;W.wd=null;W.spawn=null;
   Object.assign(P,{vx:0,vy:0,vz:0,mvx:0,mvz:0,hp:20,food:20,sat:5,exh:0,xp:0,level:0,xpTot:0,air:300,fire:0,fallStart:null,off:null,inv:Array(36).fill(null),armor:Array(4).fill(null),sel:0,dead:false,fly:false,sprint:false,sneak:false,spawn:null,portalT:0,invul:2,sleeping:false,kbT:0});USE.mode=null;}
 function islandKit(){const [sx,sy,sz]=W.spawn;let cx=sx+2,cz=sz+1;const cy=surfaceY(cx,cz);setB(cx,cy,cz,B.CHEST,{local:true});
   W.cont['over:'+cx+','+cy+','+cz]=[{id:IT.I_BREAD,n:3},{id:IT.I_APPLE,n:2},{id:B.SAPLING,n:2},{id:IT.I_SEEDS,n:4},{id:IT.I_STRING,n:3},{id:IT.I_BUCKET,n:1},null,null,null].concat(Array(18).fill(null));
@@ -3133,8 +3133,8 @@ function startAnimals(){if(W.island) return;const types=['sheep','sheep','sheep'
   for(let k=0;k<40&&made<10;k++){const a=rand(0,6.28),d=rand(10,60);const x=Math.floor(P.x+Math.cos(a)*d),z=Math.floor(P.z+Math.sin(a)*d);const y=surfaceY(x,z);const t=getB(x,y-1,z);if(t!==B.GRASS&&t!==B.SNOW_GRASS) continue;
     const tp=types[made%types.length];const n=tp==='sheep'?irand(3,5):irand(2,4);for(let i=0;i<n;i++){const xx=x+irand(-2,2),zz=z+irand(-2,2);spawnMob(tp,xx+0.5,surfaceY(xx,zz)+0.1,zz+0.5,{});}made++;}}
 function findSpawn(){for(let r=0;r<400;r+=8){for(let a=0;a<Math.max(1,r/4);a++){const ang=a/(Math.max(1,r/4))*Math.PI*2;const x=Math.round(Math.cos(ang)*r),z=Math.round(Math.sin(ang)*r);const y=surfaceY(x,z);const t=getB(x,y-1,z);if(y>SEA&&(t===B.GRASS||t===B.SNOW_GRASS||t===B.SAND)){let open=true;for(let k=0;k<12&&open;k++) if(getB(x,y+k,z)) open=false;if(open) return [x,y,z];}}}return [0,surfaceY(0,0),0];}
-function startWorld(save,opts){resetWorld();if(save){W.id=save.id;W.name=save.name;W.seed=save.seed;W.mode=save.mode;W.diff=save.diff;W.cheats=!!save.cheats;W.time=save.time;W.day=save.day||1;WX.rain=!!save.rain;W.spawn=save.spawn;W.mods=save.mods||{over:{},nether:{}};W.cont=save.cont||{};W.furn=save.furn||{};W.pinv=save.pinv||{};W.meta=save.meta||{};W.island=!!save.island;W.farm=!!save.farm;W.fm=save.fm||null;W.guns=!!save.guns;W.war=!!save.war;W.pvp=save.pvp!==false;W.wd=save.wd||null;}
-  else{W.id='w'+Date.now().toString(36);W.name=opts.name;W.seed=opts.seed;W.mode=opts.mode;W.diff=opts.diff;W.cheats=opts.cheats;W.island=!!opts.island;W.farm=!!opts.farm;W.fm=null;W.guns=!!(opts.guns||opts.war);W.war=!!opts.war;W.pvp=true;W.wd=null;W.time=1000;W.day=1;WX.rain=false;}
+function startWorld(save,opts){resetWorld();if(save){W.id=save.id;W.name=save.name;W.seed=save.seed;W.mode=save.mode;W.diff=save.diff;W.cheats=!!save.cheats;W.time=save.time;W.day=save.day||1;WX.rain=!!save.rain;W.spawn=save.spawn;W.mods=save.mods||{over:{},nether:{}};W.cont=save.cont||{};W.furn=save.furn||{};W.pinv=save.pinv||{};W.meta=save.meta||{};W.island=!!save.island;W.farm=!!save.farm;W.fm=save.fm||null;W.guns=!!save.guns;W.war=!!save.war;W.pvp=save.pvp!==false;W.comp=save.comp!==false;W.wd=save.wd||null;}
+  else{W.id='w'+Date.now().toString(36);W.name=opts.name;W.seed=opts.seed;W.mode=opts.mode;W.diff=opts.diff;W.cheats=opts.cheats;W.island=!!opts.island;W.farm=!!opts.farm;W.fm=null;W.guns=!!(opts.guns||opts.war);W.war=!!opts.war;W.pvp=true;W.comp=true;W.wd=null;W.time=1000;W.day=1;WX.rain=false;}
   if(!W.mods.over) W.mods={over:{},nether:{},sky:{}};if(!W.mods.sky) W.mods.sky={};SEED=W.seed;
   rsRebuild();
   if(!W.spawn||!W.spawn.length) W.spawn=findSpawn();
@@ -3146,7 +3146,7 @@ function startWorld(save,opts){resetWorld();if(save){W.id=save.id;W.name=save.na
   beginPlay();saveWorld(true);}
 function applyPack(pl){P.off=pl.off||null;P.adv=pl.adv||{};P.frel=pl.frel||{};P.inv=(pl.inv||[]).slice(0,36);while(P.inv.length<36) P.inv.push(null);P.armor=(pl.armor||[null,null,null,null]).slice(0,4);P.xp=pl.xp||0;P.level=pl.level||0;P.xpTot=pl.xpTot||0;P.hp=pl.hp||20;P.food=pl.food===undefined?20:pl.food;P.spawn=pl.spawn||null;
   if(pl.dim&&pl.dim!==W.dim){W.dim=pl.dim;}P.x=pl.x;P.y=pl.y;P.z=pl.z;scene.fog.near=W.dim==='nether'?10:40;}
-function startFromNet(m){resetWorld();W.id='';W.name=m.wname;W.seed=m.seed;SEED=m.seed;W.mode=m.mode;W.diff=m.diff;W.cheats=false;W.time=m.time;W.day=m.day;WX.rain=m.rain;W.spawn=m.spawn;W.mods=m.mods;if(!W.mods.sky) W.mods.sky={};W.cont=m.cont||{};W.furn=m.furn||{};W.meta=m.meta||{};W.island=!!m.island;W.farm=!!m.farm;W.fm=m.fm||null;W.rules=m.rules||null;NET.hostName=m.host&&m.host.name;W.guns=!!(m.rules&&m.rules.guns);W.war=!!(m.rules&&m.rules.war);W.pvp=!!(m.rules&&m.rules.pvp);W.wd=m.wd||null;rsRebuild();setTimeout(()=>{if(typeof modSummary==='function') toast(`🧩 房主開的模組：${modSummary()}（成員會自動跟房主一樣）`);},2500);
+function startFromNet(m){resetWorld();W.id='';W.name=m.wname;W.seed=m.seed;SEED=m.seed;W.mode=m.mode;W.diff=m.diff;W.cheats=false;W.time=m.time;W.day=m.day;WX.rain=m.rain;W.spawn=m.spawn;W.mods=m.mods;if(!W.mods.sky) W.mods.sky={};W.cont=m.cont||{};W.furn=m.furn||{};W.meta=m.meta||{};W.island=!!m.island;W.farm=!!m.farm;W.fm=m.fm||null;W.rules=m.rules||null;NET.hostName=m.host&&m.host.name;W.guns=!!(m.rules&&m.rules.guns);W.war=!!(m.rules&&m.rules.war);W.pvp=!!(m.rules&&m.rules.pvp);W.comp=!(m.rules&&m.rules.comp===false);W.wd=m.wd||null;rsRebuild();setTimeout(()=>{if(typeof modSummary==='function') toast(`🧩 房主開的模組：${modSummary()}（成員會自動跟房主一樣）`);},2500);
   NET.peers.set('H',{name:m.host.name,color:m.host.color,st:null});for(const p of m.players) NET.peers.set(p.id,{name:p.name,color:p.color,st:p.st});
   if(m.saved&&m.saved.inv) applyPack(m.saved);else{P.x=W.spawn[0]+0.5+rand(-1,1);P.y=W.spawn[1]+0.1;P.z=W.spawn[2]+0.5+rand(-1,1);}netUI();beginPlay();toast(`已加入 ${m.host.name} 的世界「${m.wname}」`);}
 function beginPlay(){showScreen(null);$('#hud').hidden=false;running=true;paused=false;title.on=false;scene.fog.far=W.dim==='nether'?60:RD*16;
@@ -3214,9 +3214,10 @@ let SETBACK='title';
 const SETS=[['sens','滑鼠靈敏度',0.2,3,0.1,v=>Math.round(v*100)+'%'],['fov','視野',50,110,1,v=>v+'°'],['rd','顯示距離',2,isTouch?6:9,1,v=>v+' 區塊'],['vol','音量',0,1,0.05,v=>Math.round(v*100)+'%'],['music','背景音樂',0,1,0.05,v=>v<0.03?'關':Math.round(v*100)+'%'],['btn','觸控按鈕大小',0.7,1.5,0.05,v=>Math.round(v*100)+'%']];
 function renderSettings(){$('#setList').innerHTML=SETS.map(([k,n,a,b,s,f])=>`<label class="slider"><span>${n}：<b id="sv_${k}">${f(SET[k])}</b></span><input type="range" min="${a}" max="${b}" step="${s}" value="${SET[k]}" data-k="${k}"></label>`).join('')+
   `<label class="field">名字<input id="s_name" maxlength="16" value="${esc(SET.name)}"></label><div class="colors">${['#3d8b6b','#3a6aa8','#a83a3a','#d8a020','#8a3aa8','#e07aa0','#5a5a5a','#e8e8e8'].map(c=>`<button class="cb ${SET.color===c?'on':''}" data-col="${c}" style="background:${c}" aria-label="衣服顏色"></button>`).join('')}</div>
-  <button class="mcb" id="s_bob">走路晃動：${SET.bob?'開':'關'}</button><button class="mcb" id="s_fps">顯示 FPS：${SET.fps?'開':'關'}</button><button class="mcb" id="s_shader">光影包：${['關','開','高畫質（較吃效能）'][SET.shader]}</button><div class="mod-head">🧩 模組 ${isMember()?'<small>（成員：由創作者／房主決定）</small>':'<small>（你是創作者，可以決定開不開）</small>'}</div><button class="mcb${isMember()?' locked':''}" id="s_vein">${isMember()?'🔒 ':''}連鎖挖掘模組：${['關','開（蹲下時挖才連鎖）','開（一直連鎖）'][modOn('vein')]}</button><button class="mcb${isMember()?' locked':''}" id="s_farmmod">${isMember()?'🔒 ':''}🌱 農場物語模組：${W.farm?'開':'關'}</button><button class="mcb${isMember()?' locked':''}" id="s_guns">${isMember()?'🔒 ':''}🔫 槍械模組：${W.guns?'開':'關'}</button><button class="mcb${isMember()?' locked':''}" id="s_war">${isMember()?'🔒 ':''}⚔️ 戰鬥模式（敵軍據點、夜襲）：${W.war?'開':'關'}</button><button class="mcb${isMember()?' locked':''}" id="s_pvp">${isMember()?'🔒 ':''}🤺 玩家對戰（PVP，槍能打到朋友）：${W.pvp?'開':'關'}</button><button class="mcb" style="pointer-events:none;opacity:.7">🏝️ 荒島求生模組：${W.island?'開':'關'}（建立世界時決定）</button><button class="mcb" id="s_bubble">聊天泡泡：${SET.bubble?'開':'關'}</button><button class="mcb" id="s_ctime">聊天顯示時間：${SET.chatTime?'開':'關'}</button><button class="mcb" id="s_mini">小地圖：${SET.mini?'開':'關'}</button><button class="mcb" id="s_keys">快捷鍵說明（H）</button><button class="mcb${isMember()?' locked':''}" id="s_blood">${isMember()?'🔒 ':''}血跡模組：${modOn('blood')?'開':'關'}</button><button class="mcb${isMember()?' locked':''}" id="s_pack">${isMember()?'🔒 ':''}背包模組：${modOn('pack')?'開':'關'}</button><button class="mcb" id="s_look">顯示模組（看方塊資訊）：${SET.look?'開':'關'}</button>`;}
+  <button class="mcb" id="s_bob">走路晃動：${SET.bob?'開':'關'}</button><button class="mcb" id="s_fps">顯示 FPS：${SET.fps?'開':'關'}</button><button class="mcb" id="s_shader">光影包：${['關','開','高畫質（較吃效能）'][SET.shader]}</button><div class="mod-head">🧩 模組 ${isMember()?'<small>（成員：由創作者／房主決定）</small>':'<small>（你是創作者，可以決定開不開）</small>'}</div><button class="mcb${isMember()?' locked':''}" id="s_vein">${isMember()?'🔒 ':''}連鎖挖掘模組：${['關','開（蹲下時挖才連鎖）','開（一直連鎖）'][modOn('vein')]}</button><button class="mcb${isMember()?' locked':''}" id="s_farmmod">${isMember()?'🔒 ':''}🌱 農場物語模組：${W.farm?'開':'關'}</button><button class="mcb${isMember()?' locked':''}" id="s_guns">${isMember()?'🔒 ':''}🔫 槍械模組：${W.guns?'開':'關'}</button><button class="mcb${isMember()?' locked':''}" id="s_war">${isMember()?'🔒 ':''}⚔️ 戰鬥模式（敵軍據點、夜襲）：${W.war?'開':'關'}</button><button class="mcb${isMember()?' locked':''}" id="s_pvp">${isMember()?'🔒 ':''}🤺 玩家對戰（PVP，槍能打到朋友）：${W.pvp?'開':'關'}</button><button class="mcb${isMember()?' locked':''}" id="s_comp">${isMember()?'🔒 ':''}🤝 夥伴模組（AI 夥伴）：${W.comp!==false?'開':'關'}</button><button class="mcb${isMember()?' locked':''}" id="s_gkey">${isMember()?'🔒 ':''}🧠 夥伴 AI 金鑰（Gemini）：${typeof gemKey==='function'&&gemKey()?'已設定':'未設定'}</button><button class="mcb" style="pointer-events:none;opacity:.7">🏝️ 荒島求生模組：${W.island?'開':'關'}（建立世界時決定）</button><button class="mcb" id="s_bubble">聊天泡泡：${SET.bubble?'開':'關'}</button><button class="mcb" id="s_ctime">聊天顯示時間：${SET.chatTime?'開':'關'}</button><button class="mcb" id="s_mini">小地圖：${SET.mini?'開':'關'}</button><button class="mcb" id="s_keys">快捷鍵說明（H）</button><button class="mcb${isMember()?' locked':''}" id="s_blood">${isMember()?'🔒 ':''}血跡模組：${modOn('blood')?'開':'關'}</button><button class="mcb${isMember()?' locked':''}" id="s_pack">${isMember()?'🔒 ':''}背包模組：${modOn('pack')?'開':'關'}</button><button class="mcb" id="s_look">顯示模組（看方塊資訊）：${SET.look?'開':'關'}</button>`;}
 $('#setList').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k) return;SET[k]=+e.target.value;const d=SETS.find(x=>x[0]===k);$('#sv_'+k).textContent=d[5](SET[k]);if(k==='rd'){RD=SET.rd;scene.fog.far=W.dim==='nether'?60:RD*16;}if(k==='btn') document.documentElement.style.setProperty('--tb',SET.btn);saveSet();});
-$('#setList').addEventListener('click',e=>{const c=e.target.closest('[data-col]');if(c){SET.color=c.dataset.col;P.color=SET.color;if(selfModel){scene.remove(selfModel.g);selfModel=null;}renderSettings();saveSet();}if(e.target.id==='s_bob'){SET.bob=!SET.bob;renderSettings();saveSet();}if(e.target.id==='s_shader'){SET.shader=(SET.shader+1)%3;applyShader();renderSettings();saveSet();}if(['s_guns','s_war','s_pvp'].includes(e.target.id)&&!isMember()){warToggle(e.target.id.slice(2));renderSettings();return;}if(['s_vein','s_blood','s_pack','s_farmmod','s_guns','s_war','s_pvp'].includes(e.target.id)&&isMember()){toast('只有創作者（房主）可以改模組');return;}if(e.target.id==='s_vein'){SET.vein=(SET.vein+1)%3;renderSettings();saveSet();rulesBcast();}if(e.target.id==='s_bubble'){SET.bubble=SET.bubble?0:1;renderSettings();saveSet();}if(e.target.id==='s_ctime'){SET.chatTime=SET.chatTime?0:1;renderSettings();saveSet();}if(e.target.id==='s_mini'){SET.mini=SET.mini?0:1;$('#mini').hidden=!SET.mini||!running;renderSettings();saveSet();}if(e.target.id==='s_keys'){toggleHelp(true);}if(e.target.id==='s_blood'){SET.blood=SET.blood?0:1;renderSettings();saveSet();rulesBcast();}if(e.target.id==='s_farmmod'){farmToggle();renderSettings();}if(e.target.id==='s_pack'){SET.pack=SET.pack?0:1;renderSettings();saveSet();rulesBcast();toast(SET.pack?'背包模組已開啟：用皮革和箱子合成背包，拿在手上按右鍵（或按 B）打開':'背包模組已關閉');}if(e.target.id==='s_look'){SET.look=!SET.look;renderSettings();saveSet();}if(e.target.id==='s_fps'){SET.fps=!SET.fps;$('#fps').hidden=!SET.fps;renderSettings();saveSet();}});
+$('#setList').addEventListener('click',e=>{const c=e.target.closest('[data-col]');if(c){SET.color=c.dataset.col;P.color=SET.color;if(selfModel){scene.remove(selfModel.g);selfModel=null;}renderSettings();saveSet();}if(e.target.id==='s_bob'){SET.bob=!SET.bob;renderSettings();saveSet();}if(e.target.id==='s_shader'){SET.shader=(SET.shader+1)%3;applyShader();renderSettings();saveSet();}if(e.target.id==='s_gkey'){compSetKey().then(()=>renderSettings());return;}
+  if(['s_guns','s_war','s_pvp','s_comp'].includes(e.target.id)&&!isMember()){warToggle(e.target.id.slice(2));renderSettings();return;}if(['s_vein','s_blood','s_pack','s_farmmod','s_guns','s_war','s_pvp','s_comp'].includes(e.target.id)&&isMember()){toast('只有創作者（房主）可以改模組');return;}if(e.target.id==='s_vein'){SET.vein=(SET.vein+1)%3;renderSettings();saveSet();rulesBcast();}if(e.target.id==='s_bubble'){SET.bubble=SET.bubble?0:1;renderSettings();saveSet();}if(e.target.id==='s_ctime'){SET.chatTime=SET.chatTime?0:1;renderSettings();saveSet();}if(e.target.id==='s_mini'){SET.mini=SET.mini?0:1;$('#mini').hidden=!SET.mini||!running;renderSettings();saveSet();}if(e.target.id==='s_keys'){toggleHelp(true);}if(e.target.id==='s_blood'){SET.blood=SET.blood?0:1;renderSettings();saveSet();rulesBcast();}if(e.target.id==='s_farmmod'){farmToggle();renderSettings();}if(e.target.id==='s_pack'){SET.pack=SET.pack?0:1;renderSettings();saveSet();rulesBcast();toast(SET.pack?'背包模組已開啟：用皮革和箱子合成背包，拿在手上按右鍵（或按 B）打開':'背包模組已關閉');}if(e.target.id==='s_look'){SET.look=!SET.look;renderSettings();saveSet();}if(e.target.id==='s_fps'){SET.fps=!SET.fps;$('#fps').hidden=!SET.fps;renderSettings();saveSet();}});
 $('#setList').addEventListener('change',e=>{if(e.target.id==='s_name'){SET.name=e.target.value.trim().slice(0,16)||SET.name;saveSet();}});
 on('set_back',()=>showScreen(SETBACK));
 document.documentElement.style.setProperty('--tb',SET.btn);
@@ -3454,7 +3455,7 @@ function renderChatLine(m,fresh){const el=$('#chatLog');const d=document.createE
 function toast(t){chatAdd({kind:'sys',text:t});}
 // 收到別人的訊息
 function chatBadge(n){CHAT.unread=n;const b=$('#tb_chat');if(b) b.dataset.n=n>9?'9+':n||'';let pc=$('#chatNew');if(!isTouch){if(!pc){pc=document.createElement('div');pc.id='chatNew';$('#hud').appendChild(pc);}pc.textContent=n?`💬 ${n} 則新訊息（按 T 打開）`:'';pc.hidden=!n;}}
-function chatRecv(o){const k=o.kind||'chat';if(uiOpen!=='chat'&&(k==='chat'||k==='wto'||k==='w'||k==='me')) chatBadge((CHAT.unread||0)+1);if(k==='wto'||k==='w'){if(o.to!==SET.name) return;chatAdd({kind:'wfrom',name:o.name,color:o.color,text:o.msg});playSnd('xp',0.5);return;}
+function chatRecv(o){const k=o.kind||'chat';if(typeof compNetChat==='function') compNetChat(o);if(uiOpen!=='chat'&&(k==='chat'||k==='wto'||k==='w'||k==='me')) chatBadge((CHAT.unread||0)+1);if(k==='wto'||k==='w'){if(o.to!==SET.name) return;chatAdd({kind:'wfrom',name:o.name,color:o.color,text:o.msg});playSnd('xp',0.5);return;}
   const m={kind:k,name:o.name,color:o.color,text:o.msg,x:o.x,y:o.y,z:o.z,dimN:o.dimN};if(k==='chat'&&new RegExp('@'+SET.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(o.msg||'')){m.hl=true;playSnd('level',0.5);}else playSnd('click',0.3);
   chatAdd(m);if(k==='ping') addPing(o.x,o.y,o.z,o.dim,o.name,o.color);if(k==='chat'||k==='me') bubble(o.from||'H',o.msg);}
 function bubble(id,text){if(!SET.bubble||!NET.on) return;const p=NET.peers.get(id);if(!p||!p.model) return;if(p.bub){p.model.g.remove(p.bub);}const sp=bubbleSprite(text);sp.position.y=2.6;sp.scale.multiplyScalar(1.45);sp.userData.base=sp.scale.clone();p.model.g.add(sp);p.bub=sp;clearTimeout(p.bubT);const life=Math.min(12000,6500+String(text).length*250);p.bubT=setTimeout(()=>{if(p.model) p.model.g.remove(sp);if(p.bub===sp) p.bub=null;},life);}
@@ -3465,7 +3466,7 @@ function bubbleSprite(text){text=String(text).slice(0,40);const c=document.creat
 const DIMN={over:'主世界',nether:'地獄',sky:'天空島'};
 function sendChat(msg){msg=clean(String(msg).slice(0,200));if(!msg.trim()) return;CHAT.sent.push(msg);if(CHAT.sent.length>30) CHAT.sent.shift();CHAT.sentI=-1;
   if(msg==='📍 我在這裡'){sendPing('');return;}if(msg[0]==='/'){chatCmd(msg);return;}
-  chatAdd({kind:'chat',name:SET.name,color:P.color,text:msg});if(NET.on) NET.bcast({t:'chat',name:SET.name,color:P.color,msg,kind:'chat'});selfBubble(msg);try{if(typeof budHear==='function') setTimeout(()=>{try{budHear(msg);}catch(e){diagLog('budHear '+e.message);}},350);}catch(e){}}
+  chatAdd({kind:'chat',name:SET.name,color:P.color,text:msg});if(NET.on) NET.bcast({t:'chat',name:SET.name,color:P.color,msg,kind:'chat'});selfBubble(msg);try{if(typeof budHear==='function') setTimeout(()=>{try{compHear(msg,SET.name);}catch(e){diagLog('compHear '+e.message);}},350);}catch(e){}}
 let selfBub=null;function selfBubble(msg){if(!SET.bubble||!selfModel) return;if(selfBub) selfModel.g.remove(selfBub);selfBub=bubbleSprite(msg);selfBub.position.y=2.25;selfModel.g.add(selfBub);const b=selfBub;setTimeout(()=>{if(selfModel) selfModel.g.remove(b);},6000);}
 function sendPing(text){const x=Math.floor(P.x),y=Math.floor(P.y),z=Math.floor(P.z);const o={t:'chat',kind:'ping',name:SET.name,color:P.color,msg:text,x,y,z,dim:W.dim,dimN:DIMN[W.dim]};chatAdd({kind:'ping',name:SET.name,color:P.color,text,x,y,z,dimN:DIMN[W.dim]});addPing(x,y,z,W.dim,SET.name,P.color);if(NET.on) NET.bcast(o);}
 function sysAll(text,kind){chatAdd({kind:kind||'sys',text,name:SET.name,color:P.color});if(NET.on) NET.bcast({t:'chat',kind:kind||'sys',name:SET.name,color:P.color,msg:text});}
@@ -3976,15 +3977,15 @@ function tutMaybe(){let seen=false,seenF=false;try{seen=!!localStorage.getItem('
 
 // ================= 創作者（房主）與成員：模組只有創作者能決定 =================
 const isMember=()=>NET.on&&!NET.host;
-const hostRules=()=>({vein:SET.vein,pack:SET.pack,blood:SET.blood,guns:!!W.guns,war:!!W.war,pvp:!!W.pvp});
-function modOn(k){if(k==='guns'||k==='war'||k==='pvp') return !!W[k];return isMember()&&W.rules&&W.rules[k]!==undefined?W.rules[k]:SET[k];}
+const hostRules=()=>({vein:SET.vein,pack:SET.pack,blood:SET.blood,guns:!!W.guns,war:!!W.war,pvp:!!W.pvp,comp:W.comp!==false});
+function modOn(k){if(k==='comp') return W.comp!==false;if(k==='guns'||k==='war'||k==='pvp') return !!W[k];return isMember()&&W.rules&&W.rules[k]!==undefined?W.rules[k]:SET[k];}
 function rulesBcast(full){if(NET.on&&NET.host) hostBcast(Object.assign({t:'rules',r:hostRules(),farm:W.farm},full||W.farm?{fm:W.fm}:{}));}
 let rulesT=0;function rulesTick(dt){if(!NET.on||!NET.host) return;rulesT-=dt;if(rulesT<=0){rulesT=12;hostBcast({t:'rules',r:hostRules(),farm:W.farm});}}
 const MODN={vein:'⛏️ 連鎖挖掘',pack:'🎒 背包',blood:'🩸 血跡',guns:'🔫 槍械',war:'⚔️ 戰鬥模式',pvp:'🤺 玩家對戰'};
 function modSummary(){const on=Object.keys(MODN).filter(k=>modOn(k)).map(k=>MODN[k]);if(W.farm) on.push('🌱 農場物語');if(W.island) on.push('🏝️ 荒島求生');return on.length?on.join('、'):'沒有開模組';}
 function rulesRecv(o){if(!isMember()) return;const old=W.rules||{};W.rules=o.r;if(o.fm) W.fm=o.fm;const nm={vein:'連鎖挖掘',pack:'背包',blood:'血跡'};
   for(const k in o.r) if(old[k]!==undefined&&!!old[k]!==!!o.r[k]) toast(`👑 創作者把「${nm[k]}模組」${o.r[k]?'打開':'關掉'}了`);
-  for(const k of ['guns','war','pvp']) if(o.r[k]!==undefined&&!!o.r[k]!==!!W[k]){W[k]=!!o.r[k];if(old.guns!==undefined) toast(`👑 創作者把「${{guns:'槍械模組',war:'戰鬥模式',pvp:'玩家對戰'}[k]}」${W[k]?'打開':'關掉'}了`);}
+  for(const k of ['guns','war','pvp','comp']) if(o.r[k]!==undefined&&!!o.r[k]!==!!W[k]){W[k]=!!o.r[k];if(old.guns!==undefined) toast(`👑 創作者把「${{guns:'槍械模組',war:'戰鬥模式',pvp:'玩家對戰',comp:'夥伴模組'}[k]}」${W[k]?'打開':'關掉'}了`);}
   if(o.farm!==undefined&&o.farm!==W.farm){W.farm=o.farm;if(W.farm&&typeof fLastDay!=='undefined') fLastDay=0;toast(`👑 創作者把「農場物語模組」${o.farm?'打開':'關掉'}了`);}
   if(!$('#s_settings')||!$('#s_settings').hidden) try{renderSettings();}catch(e){}}
 function farmToggle(){if(isMember()) return;if(W.farm){W.farm=false;toast('🌱 農場物語模組已關閉（農場和小鎮都還在，再打開就能繼續）');rulesBcast();return;}
@@ -4070,13 +4071,14 @@ function soldierParts(t){const ww2=t==='soldier';const U=ww2?'#5a6248':'#8a7a5a'
 MOBS.soldier={n:'二戰敵兵',hp:22,w:0.3,h:1.9,sp:2.2,hostile:true,dmg:0,soldier:'ww2',drops:[['A_K98',1,4],['A_MP40',0,3],['A_P38',0,2],['G_BOLT',0,0,0.06],['G_SMG',0,0,0.04],['T_GREN',0,0,0.12]],xp:[8,8],snd:'hmm',parts:soldierParts('soldier')};
 MOBS.msoldier={n:'現代敵兵',hp:26,w:0.3,h:1.9,sp:2.5,hostile:true,dmg:0,soldier:'mod',drops:[['A_RIF',2,6],['A_SHL',0,2],['A_PIS',0,3],['G_AR',0,0,0.05],['G_SG',0,0,0.04],['T_GREN',0,0,0.12],['T_SMOKE',0,0,0.08]],xp:[10,10],snd:'hmm',parts:soldierParts('msoldier')};
 
-// ================= 夥伴「娃況」模組 =================
-FACE.buddy=faceCanvas((g,f)=>{f('#3d4ac8',0,0,8,3);f('#f0c8a0',0,3,8,5);f('#111',2,4);f('#111',5,4);f('#c85050',3,6,2,1);f('#fff',3,1,2,1);});
-MOBS.buddy={n:'娃況',hp:40,w:0.3,h:1.8,sp:3.4,buddy:true,tame:true,drops:[],xp:[0,0],snd:'hmm',
-  parts:[['body',[8,12,4],[0,18,0],'#e82028'],['stripe',[8.4,1.6,4.4],[0,23.2,0],'#8a0020'],['head',[8,8,8],[0,28,0],'#3d4ac8','buddy'],['capH',[3,1.2,0.6],[0,32.4,4.2],'#ffffff'],['aL',[4,12,4],[-6,18,0],'#e82028'],['aR',[4,12,4],[6,18,0],'#e82028'],['l0',[4,12,4],[-2,6,0],'#2a3070'],['l1',[4,12,4],[2,6,0],'#2a3070'],['pack',[7,9,3],[0,19,-3.6],'#6a4a2a'],['packT',[7.4,2,3.4],[0,24.2,-3.6],'#8a6a3a']]};
+// ================= 夥伴模組（AI 夥伴；大腦可接 Google Gemini）=================
+FACE.buddy=faceCanvas((g,f)=>{f('#e8b88a',0,0,8,8);f('#6b3f1d',0,0,8,2);f('#6b3f1d',0,2,1,2);f('#6b3f1d',7,2,1,2);f('#fff',1,4,2,2);f('#fff',5,4,2,2);f('#2a2a2a',2,5);f('#2a2a2a',5,5);f('#e87a6a',1,6);f('#e87a6a',6,6);f('#b84a3a',3,7,2,1);});
+MOBS.buddy={n:'夥伴',hp:40,w:0.3,h:1.8,sp:3.4,buddy:true,tame:true,drops:[],xp:[0,0],snd:'hmm',
+  parts:[['body',[8,12,4],[0,18,0],'#2a9d8f'],['vest',[8.5,7,4.5],[0,19.5,0],'#1f7a70'],['scarf',[8.8,2.4,4.8],[0,23.6,0],'#f4a261'],['head',[8,8,8],[0,28,0],'#e8b88a','buddy'],['hair',[8.6,2.4,8.6],[0,32.6,0],'#6b3f1d'],['hairB',[8.6,6,1.2],[0,29.6,-4.4],'#6b3f1d'],['gogBand',[8.8,1.4,8.8],[0,31.2,0],'#3a3a3a'],['gogL',[2.8,2.2,1],[-2.2,31.4,4.5],'#ffd23a'],['gogR',[2.8,2.2,1],[2.2,31.4,4.5],'#ffd23a'],['aL',[4,12,4],[-6,18,0],'#2a9d8f'],['aR',[4,12,4],[6,18,0],'#2a9d8f'],['l0',[4,12,4],[-2,6,0],'#7a5a3a'],['l1',[4,12,4],[2,6,0],'#7a5a3a'],['pack',[8,10,4],[0,19,-4.2],'#8a5a2a'],['roll',[8.6,3,3.4],[0,25.2,-4.2],'#c8d6e5'],['pouch',[3,3,1.4],[-3,15,-6.6],'#6b4a2b']]};
 const BUD_MODES={follow:'跟隨',stay:'待命',wood:'採集（砍樹）',mine:'挖礦',farm:'種田收菜'};
-const BUD_NAMES=['小豆','阿福','奇奇','米寶','泡泡','阿虎','毛毛','小可','布丁','麥麥二號'];
-function budName(){return budSt().name||'娃況';}
+const BUD_NAMES=['小探','阿拓','露露','米米','小星','毛球','阿勇','小雲'];
+const BUD_DEF='小探';
+function budName(){const n=budSt().name;return (!n||n==='娃況')?BUD_DEF:n;}
 function budSt(){return W.meta.buddy||(W.meta.buddy={mode:'follow'});}
 function budBag(){return W.cont.buddy||(W.cont.buddy=Array(18).fill(null));}
 function budNet(){if(typeof netCont==='function') netCont('buddy');}
@@ -4089,7 +4091,7 @@ function budPlanks(e,n){let g=0;while(budCnt(B.PLANKS)<n&&g++<20&&budTakeLog()) 
 function budSticks(e,n){let g=0;while(budCnt(IT.I_STICK)<n&&g++<10){if(!budPlanks(e,2)) return false;budTake(B.PLANKS,2);budAdd(e,IT.I_STICK,4);}return budCnt(IT.I_STICK)>=n;}
 function budTool(type){let best=null,bi=-1,bt=-1;const b=budBag();for(let i=0;i<b.length;i++){const s=b[i];if(!s) continue;const d=DEF(s.id);if(d&&d.tool&&d.tool.type===type){const v=d.tool.tier*100+d.tool.sp;if(v>bt){bt=v;best=s;bi=i;}}}return best?{s:best,i:bi}:null;}
 function budSay(e,msg){const t=performance.now();if(t-(e.sayT||0)<25000) return;e.sayT=t;toast(budName()+'：'+msg);}
-function budSetName(n){const st=budSt();st.name=(String(n).trim()||'娃況').slice(0,10);if(typeof netMeta==='function') netMeta('buddy');const e=mobs().find(x=>x.type==='buddy');if(e) budTag(e);if(uiOpen&&UI.key==='buddy') renderUI();return st.name;}
+function budSetName(n){const st=budSt();st.name=(String(n).trim()||BUD_DEF).slice(0,10);if(typeof netMeta==='function') netMeta('buddy');const e=mobs().find(x=>x.type==='buddy');if(e) budTag(e);if(uiOpen&&UI.key==='buddy') renderUI();return st.name;}
 function budRename(){const n=prompt('幫你的夥伴取個名字：',budSt().name||budName());if(n===null) return;toast('夥伴現在叫「'+budSetName(n)+'」');}
 function budLogCount(){let n=0;for(const q of budBag()) if(q&&q.id<BL.length&&budIsLog(q.id)) n+=q.n;return n;}
 function budTableNear(e){const cx=Math.floor(e.x),cy=Math.floor(e.y),cz=Math.floor(e.z);for(let dx=-5;dx<=5;dx++)for(let dz=-5;dz<=5;dz++)for(let dy=-2;dy<=3;dy++) if(getB(cx+dx,cy+dy,cz+dz)===B.TABLE) return true;return false;}
@@ -4104,16 +4106,16 @@ function budCraft(e,type){const need=type==='sword'?2:3,stk=type==='sword'?1:2;c
     budTake(id,need);budTake(IT.I_STICK,stk);budAdd(e,item,1);budSay(e,'我做好了新的'+DEF(item).n+'！');playSnd('click',0.5);return true;}
   return false;}
 function budWear(sl){const b=budBag();const s=b[sl.i];if(!s) return;s.d=(s.d||0)+1;if(s.d>=DEF(s.id).tool.dur){b[sl.i]=null;playSnd('pop',0.5);}budNet();}
-function callBuddy(){if(!isHost()){toast('只有房主可以召喚夥伴');return;}let e=mobs().find(m=>m.type==='buddy');
+function callBuddy(){if(!isHost()){toast('只有房主可以召喚夥伴');return;}if(W.comp===false){toast('夥伴模組被關掉了（設定 → 🧩 模組 可以打開）');return;}{const st0=W.meta.buddy;if(st0&&st0.name==='娃況') st0.name=BUD_DEF;}let e=mobs().find(m=>m.type==='buddy');
   if(e){e.x=P.x+1;e.y=P.y;e.z=P.z+1;e.vx=e.vy=e.vz=0;puff(e.x,e.y+1,e.z,0x66aaff,10);toast(budName()+'來了！（右鍵他開背包、蹲下＋右鍵切換模式）');return;}
   e=spawnMob('buddy',P.x+1,P.y,P.z+1,{tamed:myId()});if(!e) return;e.keep=true;{const st=budSt();if(!st.name){st.name=BUD_NAMES[irand(0,BUD_NAMES.length-1)];toast('夥伴自己取了名字：「'+st.name+'」（在他的背包畫面可以幫他改名）');}}budBag();budTag(e);puff(e.x,e.y+1,e.z,0x66aaff,14);playSnd('portal',0.5);toast(budName()+'加入了你的隊伍！右鍵他開背包、蹲下＋右鍵切換模式');}
 function budTag(e){e.pname=budName()+'·'+BUD_MODES[budSt().mode].slice(0,2);if(typeof petTag==='function') petTag(e);}
 function budMode(m,keep){const st=budSt();if(!keep){st.want=null;st.goal=null;}const order=['follow','stay','wood','mine','farm'];if(!m) m=order[(order.indexOf(st.mode)+1)%5];st.mode=m;if(typeof netMeta==='function') netMeta('buddy');
-  const e=mobs().find(x=>x.type==='buddy');if(e){budTag(e);e.ai.mine=null;e.ai.tg=null;}toast('娃況模式：'+BUD_MODES[m]);if(uiOpen&&UI.key==='buddy') renderUI();}
-function budUI(){const st=budSt();let h='<div class="mc-lab">'+budName()+'的背包（他挖到、收成的東西會自動放進來）<button class="mcb" style="margin-left:8px" onclick="budRename()">✏️ 取名字</button></div><div style="display:flex;gap:4px;flex-wrap:wrap;margin:4px 0">';
+  const e=mobs().find(x=>x.type==='buddy');if(e){budTag(e);e.ai.mine=null;e.ai.tg=null;}toast(budName()+'模式：'+BUD_MODES[m]);if(uiOpen&&UI.key==='buddy') renderUI();}
+function budUI(){const st=budSt();let h='<div class="mc-lab">'+budName()+'的背包（他挖到、收成的東西會自動放進來）<button class="mcb" style="margin-left:8px" onclick="budRename()">✏️ 取名字</button></div><div class="muted" style="text-align:left;margin:2px 0">'+compStatus()+(isMember()?'':' <button class="mcb" style="display:inline-block;width:auto;min-height:0;padding:1px 8px;font-size:13px" onclick="compSetKey()">設定金鑰</button>')+'</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin:4px 0">';
   for(const k in BUD_MODES) h+=`<button class="mcb" style="min-width:88px;${st.mode===k?'outline:3px solid #ffe27a':''}" onclick="budMode('${k}')">${BUD_MODES[k]}</button>`;
   h+='</div><div class="mc-grid g9">'+budBag().map((s,i)=>slotHTML(s,'ch',i)).join('')+'</div>';return h;}
-function budDie(e){const b=budBag();for(let i=0;i<b.length;i++){const s=b[i];if(s){spawnDrop(s.id,s.n,e.x,e.y+0.6,e.z,s,true);b[i]=null;}}budNet();toast('娃況倒下了…背包的東西掉在地上，用召喚鈴可以再叫他回來');}
+function budDie(e){const b=budBag();for(let i=0;i<b.length;i++){const s=b[i];if(s){spawnDrop(s.id,s.n,e.x,e.y+0.6,e.z,s,true);b[i]=null;}}budNet();toast(budName()+'倒下了…背包的東西掉在地上，用召喚哨可以再叫他回來');}
 function budStep(e,tx,tz,sp){const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz)||1;e.vx=dx/d*sp;e.vz=dz/d*sp;e.yaw=Math.atan2(dx,dz);
   if(e.onGround){const fx=e.x+dx/d*0.7,fz=e.z+dz/d*0.7;const b1=BL[getB(fx,e.y+0.2,fz)],b2=BL[getB(fx,e.y+1.2,fz)];if(b1&&b1.solid&&!(b2&&b2.solid)) e.vy=8;}
   if(e.inWater) e.vy=3;}
@@ -4138,7 +4140,7 @@ function budMineDone(e,m){const id=getB(m.x,m.y,m.z);if(!id||id!==m.id){e.ai.min
   {const st=budSt(),g=st.goal;if(g&&ok!==false){const isW=budIsLog(id),isO=/ORE$/.test(b.key||''),isC=b.crop===3;if((g.mode==='wood'&&isW)||(g.mode==='mine'&&isO)||(g.mode==='farm'&&isC)){g.got++;if(g.got>=g.n){st.goal=null;st.want=null;st.mode='follow';budTag(e);budReply(e,'搞定！我完成了 '+g.n+' 個～回到你身邊！');if(typeof netMeta==='function') netMeta('buddy');}}}}
   if(tl) budWear(tl);e.ai.mine=null;if(b.xp&&ok) spawnXP(m.x+0.5,m.y+0.5,m.z+0.5,irand(b.xp[0],b.xp[1]));}
 function budStartMine(e,x,y,z,mode){const id=getB(x,y,z);const b=BL[id];if(!b||b.h<0) return false;if(id===B.BEDROCK||id===B.CHEST) return false;const tl=budTool(b.btool==='axe'?'axe':'pick');const sp=tl?DEF(tl.s.id).tool.sp:1;e.ai.mine={x,y,z,id,t:0,need:clamp(b.h*1.5/sp,0.3,6)};return true;}
-function buddyAI(e,dt){const a=e.ai;const st=budSt();let mode=st.mode;e.work=Math.max(0,(e.work||0)-dt);
+function buddyAI(e,dt){if(W.comp===false){e.dead=true;return true;}const a=e.ai;const st=budSt();let mode=st.mode;e.work=Math.max(0,(e.work||0)-dt);
   if(e.dance>0){e.dance-=dt;e.yaw+=dt*9;e.vx=e.vz=0;if(e.onGround&&Math.random()<dt*2.5) e.vy=6;return true;}a.cool-=0;
   e.hp=Math.min(e.maxHp,e.hp+dt*0.4);if(e.hurtT>0) e.hurtT-=0;
   const PL=players().filter(p=>!p.dead&&p.dim===e.dim);let ow=null,od=1e9;for(const p of PL){const d=Math.hypot(p.x-e.x,p.y-e.y,p.z-e.z);if(d<od){od=d;ow=p;}}
@@ -4188,7 +4190,7 @@ function buddyAI(e,dt){const a=e.ai;const st=budSt();let mode=st.mode;e.work=Mat
   return true;}
 
 // ================= 自動偵測並修復 BUG =================
-const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130600'};
+const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130700'};
 function diagLog(msg){try{DIAG.log.push({t:new Date().toISOString().slice(0,19),v:DIAG.ver,m:String(msg).slice(0,200)});if(DIAG.log.length>40) DIAG.log.shift();localStorage.setItem('mmvox_buglog',JSON.stringify(DIAG.log));}catch(e){}}
 function diagFree(x,y,z){return !collides(x,y,z);}
 function selfCheck(manual){const fixed=[];if(!running) return fixed;
@@ -4210,8 +4212,8 @@ function selfCheck(manual){const fixed=[];if(!running) return fixed;
   for(const e of ENTS){if(e.dead) continue;if(!isFinite(e.x)||!isFinite(e.y)||!isFinite(e.z)||e.y<-60){e.dead=true;fixed.push('清除了一個壞掉的實體');}}
   // 6) 夥伴被卡住（太久沒動）
   const bd=mobs().find(m=>m.type==='buddy');if(bd){const mv=Math.hypot(bd.x-(bd._dx||bd.x),bd.z-(bd._dz||bd.z),bd.y-(bd._dy||bd.y));bd._dx=bd.x;bd._dy=bd.y;bd._dz=bd.z;
-    if(mv<0.05&&!bd.ai.mine&&budSt().mode!=='stay'&&Math.hypot(P.x-bd.x,P.z-bd.z)>6){bd._st=(bd._st||0)+1;if(bd._st>=4){bd.x=P.x+1;bd.y=P.y+0.2;bd.z=P.z+1;bd.vx=bd.vy=bd.vz=0;bd._st=0;bd.ai.tg=null;fixed.push('娃況卡住了，已把他帶回你身邊');}}else bd._st=0;
-    if(collides&&aabbHit(bd.x,bd.y,bd.z,0.3,1.8)){bd.y+=1;fixed.push('娃況卡在方塊裡，已救出');}}
+    if(mv<0.05&&!bd.ai.mine&&budSt().mode!=='stay'&&Math.hypot(P.x-bd.x,P.z-bd.z)>6){bd._st=(bd._st||0)+1;if(bd._st>=4){bd.x=P.x+1;bd.y=P.y+0.2;bd.z=P.z+1;bd.vx=bd.vy=bd.vz=0;bd._st=0;bd.ai.tg=null;fixed.push(budName()+'卡住了，已把他帶回你身邊');}}else bd._st=0;
+    if(collides&&aabbHit(bd.x,bd.y,bd.z,0.3,1.8)){bd.y+=1;fixed.push(budName()+'卡在方塊裡，已救出');}}
   if(fixed.length){DIAG.nFix+=fixed.length;for(const f of new Set(fixed)) diagLog('修復：'+f);}
   return [...new Set(fixed)];}
 function diagTick(dt){DIAG.t+=dt;DIAG.st+=dt;
@@ -4226,7 +4228,8 @@ addEventListener('error',e=>{diagLog('window.error '+e.message);});addEventListe
 addEventListener('keydown',e=>{if(e.code==='F8'&&running){e.preventDefault();const f=selfCheck(true);toast(f.length?'🔧 診斷完成，已修好：'+f.join('；'):'🔧 診斷完成：沒有發現問題 ✅');}});
 
 // ---- 夥伴聽得懂人話：在聊天框跟他說話 ----
-function budReply(e,text){chatAdd({kind:'chat',name:budName(),color:'#e82028',text});if(NET.on&&NET.host) NET.bcast({t:'chat',name:budName(),color:'#e82028',msg:text,kind:'chat'});
+const COMP={silent:false,lastReply:'',quiz:null};
+function budReply(e,text){if(COMP.silent){COMP.lastReply=text;return;}chatAdd({kind:'chat',name:budName(),color:'#e82028',text});if(NET.on&&NET.host) NET.bcast({t:'chat',name:budName(),color:'#e82028',msg:text,kind:'chat'});
   try{if(e&&e.mesh&&SET.bubble&&typeof bubbleSprite==='function'){if(e._bub) e.mesh.remove(e._bub);const b=bubbleSprite(text);b.position.y=e.h/(e.mesh.scale.y||1)+0.9;e.mesh.add(b);e._bub=b;setTimeout(()=>{if(e.mesh) e.mesh.remove(b);},5000);}}catch(x){}}
 function budBagSummary(){const L=budBag().filter(q=>q);if(!L.length) return '背包是空的';return L.slice(0,6).map(q=>DEF(q.id).n+'×'+q.n).join('、')+(L.length>6?'…等':'');}
 const BUD_CN={零:0,一:1,二:2,兩:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9};
@@ -4241,7 +4244,8 @@ const BUD_ALIAS=[[/木頭|木材|原木/,n=>/原木/.test(n)],[/石頭|石塊|�
 function budFindItemByText(msg,list){let best=null,bl=0;for(const q of list){if(!q) continue;const d=DEF(q.id);if(!d||!d.n) continue;const nm=d.n.replace(/[（(].*$/,'');if(nm.length>=1&&msg.includes(nm)&&nm.length>bl){best=q;bl=nm.length;}}
   if(best) return best;for(const [re,fn] of BUD_ALIAS){if(!re.test(msg)) continue;for(const q of list){if(!q) continue;const d=DEF(q.id);if(d&&d.n&&fn(d.n)) return q;}}return null;}
 function budHear(raw){if(!isHost()) return false;const e=mobs().find(m=>m.type==='buddy');if(!e) return false;
-  const msg=String(raw).replace(/[\s，。！!？?～~、,.]+/g,'');const nm=budName();const addressed=msg.includes(nm)||/夥伴|夥計|娃況|隊友|小幫手/.test(msg);
+  let msg=String(raw).replace(/[\s，。！!？?～~、,.]+/g,'');const nm=budName();const addressed=msg.includes(nm)||/夥伴|夥計|隊友|小幫手/.test(msg);
+  if(COMP.quiz&&/^-?\d+$/.test(msg)){const qz=COMP.quiz,v=+msg;if(v===qz.a){COMP.quiz=null;budReply(e,bpick(['答對了！你好厲害🎉','正確！太強了👏','沒錯！就是'+qz.a+'！答對啦✨']));return true;}qz.t=(qz.t||0)+1;if(qz.t>=2){COMP.quiz=null;budReply(e,'答案是 '+qz.a+'，下次一定會！要不要再來一題？說「出題」');return true;}budReply(e,'差一點喔～再想想看（還有一次機會）');return true;}
   if(NET.on&&!addressed) return false;
   const R=(t)=>{budReply(e,t);return true;};const st=budSt();
   // 問名字
@@ -4264,7 +4268,7 @@ function budHear(raw){if(!isHost()) return false;const e=mobs().find(m=>m.type==
     if(sp&&!/全部|所有|東西|背包/.test(msg)){const want=budQty(msg)||budCnt(sp.id);let left=Math.min(want,budCnt(sp.id)),given=0;for(let i=0;i<b.length&&left>0;i++){const q=b[i];if(q&&q.id===sp.id){const t=Math.min(left,q.n);const part=Object.assign({},q,{n:t});const rest=addItem(part.id,t,part);if(rest>0) spawnDrop(part.id,rest,P.x,P.y+1,P.z,part,true);q.n-=t;left-=t;given+=t;if(!q.n) b[i]=null;}}budNet();return R(given?'給你 '+given+' 個'+DEF(sp.id).n+'！':'我沒有那個耶…');}
     for(let i=0;i<b.length;i++){const q=b[i];if(q){const left=addItem(q.id,q.n,q);if(left>0) spawnDrop(q.id,left,P.x,P.y+1,P.z,q,true);n+=q.n;b[i]=null;}}budNet();gave=true;if(!n) return R('我的背包是空的，沒有東西可以給你耶…');}
   // 玩家給他東西
-  if(/(給你|送你|交給你|拿去|放你背包|幫我保管|替我保管|幫我拿著|給夥伴|給娃況)/.test(msg)||(addressed&&/(收下|收著|你拿著)/.test(msg))){const q=budFindItemByText(msg,P.inv);
+  if(/(給你|送你|交給你|拿去|放你背包|幫我保管|替我保管|幫我拿著|給夥伴)/.test(msg)||(addressed&&/(收下|收著|你拿著)/.test(msg))){const q=budFindItemByText(msg,P.inv);
     if(!q) return R('你要給我什麼呢？說出物品名字，例如「我給你木頭」「這些石頭給你」～');
     const all=/全部|所有|通通|都/.test(msg);const n=budQty(msg)||(all?999:q.n);const got=budGiveFromPlayer(e,q.id,Math.min(n,999));return R(got?'收到！'+DEF(q.id).n+' ×'+got+'，我會好好保管！':'你身上沒有這個耶…');}
   // 做工具、工作台
@@ -4276,6 +4280,7 @@ function budHear(raw){if(!isHost()) return false;const e=mobs().find(m=>m.type==
       if(!budEnsureTable(e)) return R('我需要先有工作台，可是木頭不夠做…給我一些木頭吧！');if(!budSticks(e,stk)) return R('我缺木棍的材料（木頭）！');
       if(tier==='wood'&&!budPlanks(e,need)) return R('木板不夠…');budTake(mat,need);budTake(IT.I_STICK,stk);budAdd(e,item,1);playSnd('click',0.5);e.work=0.6;return R('做好了！'+DEF(item).n+' 一把～');}
     const ok=budCraft(e,ty);return R(ok?'做好了！':'材料不夠…給我一些木頭或石頭，我就能做（也可以指定「做把鐵劍」）');}
+  msg=compNorm(msg);
   // 指定資源 + 數量 + 模式
   const qty=budQty(msg);
   const ore=BUD_ORES.find(([k])=>msg.includes(k));const wood=BUD_WOODS.find(([k])=>msg.includes(k+'木')||msg.includes(k+'樹')||msg.includes(k));
@@ -4313,8 +4318,75 @@ function budHear(raw){if(!isHost()) return false;const e=mobs().find(m=>m.type==
   if(/無聊|好閒|沒事做|要做什麼/.test(msg)) return R(bpick(['要不要一起去挖礦？說「去挖鑽石」我就出發！','我們去種田吧？說「去種田」，我來幫忙收菜！','去砍樹蓋房子怎麼樣？']));
   if(/再見|掰掰|晚安|我去睡了|我下線/.test(msg)){budMode('stay');return R('掰掰～我會在這裡等你！');}
   if(/你好|哈囉|嗨|hello|早安|午安|安安/i.test(msg)&&(addressed||!NET.on)) return R(bpick(['你好呀！我是'+nm+'，今天要做什麼呢？','嗨～我準備好了！']));
+  if(/出題|考我|考考我|數學題|算數|猜謎|考驗我/.test(msg)){const t=irand(0,3);let q,a;if(t===0){const x=irand(12,99),y=irand(12,99);q=x+' + '+y;a=x+y;}else if(t===1){const x=irand(50,150),y=irand(11,49);q=x+' − '+y;a=x-y;}else if(t===2){const x=irand(3,12),y=irand(3,12);q=x+' × '+y;a=x*y;}else{const y=irand(2,9),a2=irand(3,12);q=(y*a2)+' ÷ '+y;a=a2;}COMP.quiz={a,t:0};return R('來考考你！'+q+' = ？　（直接打答案數字）');}
+  if(/蓋房子|建房子|蓋屋|蓋城堡|造房子|蓋一間/.test(msg)) return R('蓋房子我還不太會，不過我可以先幫你砍樹、挖石頭準備材料！說「去砍樹」或「去挖石頭」～');
+  if(/唱歌|哼歌|唱一首/.test(msg)) return R(bpick(['啦啦啦～挖礦挖礦挖到寶～⛏️♪','嗯嗯嗯～我只會哼調調，不會唱歌詞啦～♪']));
+  if(/你幾歲|你多大|生日/.test(msg)) return R('我是剛出生的夥伴，每天都在長大！');
+  if(/你會飛|會游泳|會不會飛/.test(msg)) return R('我會跳、會跑、會游一點點，不會飛啦！');
+  if(/誰最強|最厲害|你打得贏/.test(msg)) return R('跟你一起的話，我們最強！');
   if(addressed) return R('我聽不太懂耶…你可以說「跟我來」「去挖五個鐵礦」「去砍十棵樹」「做把石劍」「我給你木頭」「你有幾個鐵礦」，或問我「你會做什麼」！');
   return false;}
+
+// ---- 說法同義詞：把常見說法換成標準說法，讓規則式也聽得懂 ----
+const COMP_SYN=[['跟上','跟我來'],['跟緊','跟我來'],['我們走','走吧'],['出發','走吧'],['回到我身邊','跟我來'],['別走遠','跟我來'],['護駕','保護我'],['原地','待命'],['別亂跑','待命'],['不要亂跑','待命'],['待在這','待命'],['先別動','別動'],['回家','待命'],['看著家','看家'],['伐木','砍樹'],['撿木頭','砍樹'],['收集木材','砍樹'],['弄點木頭','砍樹'],['需要木頭','砍樹'],['找鑽石','挖鑽石'],['找鐵','挖鐵礦'],['找煤','挖煤'],['採石頭','挖石頭'],['去礦坑','挖礦'],['去洞裡','挖礦'],['下礦','挖礦'],['顧農場','種田'],['去農場','種田'],['種麥','種田'],['種蘿蔔','種田'],['種馬鈴薯','種田'],['收割','收菜'],['摘菜','收菜'],['幫我拿東西','把東西給我'],['東西還我','把東西給我'],['做一把','做把'],['打造','做'],['製作','做']];
+function compNorm(m){for(const [a,b] of COMP_SYN) if(m.includes(a)) m=m.split(a).join(b);return m;}
+const compMob=()=>mobs().find(m=>m.type==='buddy');
+
+// ================= 夥伴 AI 大腦：Google Gemini（房主貼一次金鑰，朋友共用）=================
+const GEM={base:'https://generativelanguage.googleapis.com/v1beta',hist:[],busy:false,pend:null,fails:0,retryAt:0,model:null,times:[],warned:0};
+const gemKey=()=>{try{return localStorage.getItem('mmvox_gkey')||'';}catch(e){return '';}};
+function gemReady(){return isHost()&&!!gemKey()&&!(GEM.fails>=3&&performance.now()<GEM.retryAt);}
+async function gemFetch(url,opt,ms){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms||15000);try{return await fetch(url,Object.assign({signal:ac.signal},opt));}finally{clearTimeout(t);}}
+async function gemPickModel(force){let cached='';try{cached=localStorage.getItem('mmvox_gmodel')||'';}catch(e){}if(cached&&!force){GEM.model=cached;return cached;}
+  const r=await gemFetch(GEM.base+'/models?pageSize=200',{headers:{'x-goog-api-key':gemKey()}},12000);if(!r.ok) throw new Error('HTTP '+r.status);const j=await r.json();
+  const all=(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')&&/gemini-[\d.]+-flash/.test(x.name));
+  let L=all.filter(x=>!/(lite|image|tts|live|thinking|exp|preview|audio|embedding|vision)/.test(x.name));if(!L.length) L=all.filter(x=>!/(image|tts|live|audio|embedding)/.test(x.name));
+  const ver=n=>{const m=n.match(/gemini-([\d.]+)-flash/);return m?parseFloat(m[1]):0;};L.sort((a,b)=>ver(b.name)-ver(a.name));
+  const name=L.length?L[0].name.replace(/^models\//,''):'gemini-2.0-flash';try{localStorage.setItem('mmvox_gmodel',name);}catch(e){}GEM.model=name;return name;}
+function compSys(){return `你是方塊世界遊戲裡的 AI 夥伴「${budName()}」，正在陪一位 11 歲左右的小朋友玩類似 Minecraft 的遊戲。
+個性：開朗、勇敢、愛幫忙、有一點幽默，像可靠的好朋友。
+規則：
+1. 只用繁體中文。每次回覆 1～2 句，不超過 40 個字，可以加一個表情符號。
+2. 內容必須適合兒童：不談暴力血腥的細節、不談現實中危險的行為；不詢問也不記錄個人資料（真實姓名、住址、學校、電話等）。小朋友提到這些，溫和地改成聊遊戲。
+3. 小朋友在下指令時就去執行；只是聊天時自然地聊，cmd 留空字串。
+4. cmd 必須是下面這類短句（數字用中文或阿拉伯數字）：跟我來／待命／去砍樹／去砍五棵橡木／去挖礦／去挖十個鐵礦／去挖鑽石／去種田／收十個菜／做把石劍／做把鐵鎬／做工作台／把東西給我／把鐵錠給我／叫你小明（幫你改名）。
+5. 你還不會蓋房子、開箱子、打人，不要答應做不到的事；可以說先幫忙砍樹、挖礦準備材料。
+6. 依照【遊戲狀態】回答：血量低要提醒小心、天黑要提醒、背包東西很多或很少可以提一下。不要編造狀態裡沒有的東西。
+7. 只輸出一個 JSON 物件，格式例如 {"say":"好！我去挖鐵礦，你等我～⛏️","cmd":"去挖五個鐵礦"}。沒有要執行的指令時 cmd 是空字串。`;}
+async function compAsk(text,who){const model=await gemPickModel(false);const e=compMob(),st=budSt();let foes=0;for(const m of mobs()) if(MOBS[m.type].hostile&&!m.dead&&Math.hypot(m.x-P.x,m.z-P.z)<18) foes++;
+  const state={夥伴名字:budName(),目前在做:BUD_MODES[st.mode]+(st.goal?'（目標 '+st.goal.got+'/'+st.goal.n+'）':'')+(st.want?'，專找 '+st.want:''),夥伴血量:Math.round(e.hp)+'/'+e.maxHp,夥伴背包:budBagSummary(),說話的人:who,玩家血量:Math.round(P.hp)+'/20',玩家飢餓:Math.round(P.food)+'/20',時間:dayLight()>0.45?'白天':'夜晚',天氣:WX.rain?'下雨':'晴天',附近敵人數:foes,離玩家距離:Math.round(Math.hypot(e.x-P.x,e.z-P.z))};
+  const contents=GEM.hist.concat([{role:'user',parts:[{text:'【遊戲狀態】'+JSON.stringify(state)+'\n【'+who+' 說】'+text}]}]);
+  const body={systemInstruction:{parts:[{text:compSys()}]},contents,generationConfig:{temperature:0.8,maxOutputTokens:400,responseMimeType:'application/json'}};
+  const r=await gemFetch(GEM.base+'/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':gemKey()},body:JSON.stringify(body)},15000);
+  if(!r.ok){if(r.status===404){try{localStorage.removeItem('mmvox_gmodel');}catch(x){}}throw new Error('HTTP '+r.status);}
+  const j=await r.json();const c=j.candidates&&j.candidates[0];if(!c||!c.content||!c.content.parts) throw new Error('blocked '+((j.promptFeedback&&j.promptFeedback.blockReason)||''));
+  let t=c.content.parts.map(q=>q.text||'').join('').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a) throw new Error('bad json');const o=JSON.parse(t.slice(a,b+1));
+  GEM.hist.push({role:'user',parts:[{text:who+' 說：'+text}]},{role:'model',parts:[{text:JSON.stringify({say:String(o.say||'').slice(0,80),cmd:String(o.cmd||'').slice(0,40)})}]});while(GEM.hist.length>10) GEM.hist.shift();
+  return {say:String(o.say||'').slice(0,90),cmd:String(o.cmd||'').slice(0,40)};}
+function budThink(e){try{if(e&&e.mesh&&SET.bubble&&typeof bubbleSprite==='function'){if(e._bub) e.mesh.remove(e._bub);const b=bubbleSprite('💭…');b.position.y=e.h/(e.mesh.scale.y||1)+0.9;e.mesh.add(b);e._bub=b;setTimeout(()=>{if(e.mesh&&e._bub===b) e.mesh.remove(b);},6000);}}catch(x){}}
+function compApply(r,raw,e){const cmd=r.cmd.replace(/[^一-龥A-Za-z0-9]/g,'');let say=r.say;
+  if(cmd){COMP.silent=true;COMP.lastReply='';let ok=false;try{ok=budHear(budName()+cmd);}catch(x){diagLog('comp cmd '+x.message);}COMP.silent=false;
+    const rr=COMP.lastReply||'';if(/材料不夠|不夠做|聽不太懂|你身上沒有|我沒有那個|背包是空的|還不太會|需要先有|做不到|請給我/.test(rr)) say=rr;else if(!say) say=rr||'好的！';}
+  if(!say) say=bpick(['嗯嗯！','我在聽喔～','好呀！']);budReply(e,say);}
+function compHear(raw,who){if(!W.comp||!isHost()) return false;const e=compMob();if(!e) return false;
+  const msg=String(raw).replace(/[\s，。！!？?～~、,.]+/g,'');const nm=budName();const addressed=msg.includes(nm)||/夥伴|夥計|隊友|小幫手/.test(msg);if(NET.on&&!addressed&&!COMP.quiz) return false;
+  const now=performance.now();GEM.times=GEM.times.filter(t=>now-t<60000);
+  if(!gemReady()||GEM.times.length>=20||COMP.quiz) return budHear(raw);
+  if(GEM.busy){GEM.pend=[raw,who];return true;}
+  GEM.busy=true;GEM.times.push(now);budThink(e);
+  compAsk(raw,who||SET.name).then(r=>{GEM.fails=0;compApply(r,raw,e);}).catch(err=>{GEM.fails++;if(GEM.fails>=3) GEM.retryAt=performance.now()+60000;diagLog('gemini '+err.message);
+    if(!GEM.warned||GEM.fails===3){GEM.warned=1;toast('🧠 夥伴 AI 暫時連不上，先用基本聽話模式（'+String(err.message).slice(0,30)+'）');}budHear(raw);}).finally(()=>{GEM.busy=false;if(GEM.pend){const [p,w]=GEM.pend;GEM.pend=null;compHear(p,w);}});
+  return true;}
+function compNetChat(o){if(!isHost()||(o.kind||'chat')!=='chat'||!o.msg||!o.name||o.name===SET.name||o.name===budName()) return;try{compHear(o.msg,o.name);}catch(x){diagLog('compNetChat '+x.message);}}
+function compStatus(){if(isMember()) return '🧠 AI 大腦：由創作者（房主）提供';const k=gemKey();if(!k) return '🧠 AI 大腦：未設定（目前是基本聽話模式）';if(GEM.fails>=3&&performance.now()<GEM.retryAt) return '🧠 AI 大腦：暫時連不上，改用基本模式';return '🧠 AI 大腦：Gemini 已設定'+(GEM.model?'（'+GEM.model+'）':'');}
+async function compSetKey(){if(isMember()){toast('夥伴 AI 的金鑰由創作者（房主）設定');return;}
+  const cur=gemKey();const k=prompt('貼上你的 Google AI Studio 金鑰（到 aistudio.google.com/apikey 免費申請）。\\n金鑰只存在這台電腦的瀏覽器裡，不會上傳到網站。\\n留空 ＝ 清除金鑰。',cur);if(k===null) return;const key=k.trim();
+  if(!key){try{localStorage.removeItem('mmvox_gkey');localStorage.removeItem('mmvox_gmodel');}catch(e){}GEM.model=null;GEM.hist=[];toast('已清除金鑰，夥伴改用基本聽話模式');if(uiOpen) renderUI();return;}
+  try{localStorage.setItem('mmvox_gkey',key);localStorage.removeItem('mmvox_gmodel');}catch(e){toast('這個瀏覽器不能存金鑰');return;}
+  toast('🧠 正在測試金鑰…');GEM.fails=0;try{const m=await gemPickModel(true);const r=await gemFetch(GEM.base+'/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:'請只回答：好'}]}],generationConfig:{maxOutputTokens:20}})},12000);
+    if(!r.ok) throw new Error('HTTP '+r.status);toast('✅ 夥伴 AI 已連線（'+m+'）！現在可以直接跟夥伴聊天、下指令了');}
+  catch(err){toast('❌ 金鑰測試失敗：'+String(err.message).slice(0,40)+'（金鑰可能貼錯，或這個金鑰不能用）');try{localStorage.removeItem('mmvox_gmodel');}catch(e){}}
+  if(uiOpen) renderUI();}
 function losClear(a,b){const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const L=d.length();d.normalize();const r=rayCast(new THREE.Vector3(a[0],a[1],a[2]),d,L);if(r&&r.id&&r.t<L-0.5) return false;return !smokeBlocks(a,b);}
 function soldierAI(e,dt){if(!W.war&&!e.keep){e.dead=true;return true;}const a=e.ai;a.fire=(a.fire||0)-dt;a.st=(a.st||0)-dt;e.stun=Math.max(0,(e.stun||0)-dt);
   let tgt=null,bd=46;for(const p of players()){if(p.dead||p.mode==='creative'||(p.dim||'over')!==e.dim) continue;const d=Math.hypot(p.x-e.x,p.z-e.z);if(d<bd){bd=d;tgt=p;}}
@@ -4472,8 +4544,9 @@ function warTick(dt){vehMGTick(dt);for(let i=TRACERS.length-1;i>=0;i--){const t=
   let wh=$('#warHud');if(!wh){wh=document.createElement('div');wh.id='warHud';wh.className='fm-hud war';$('#hud').appendChild(wh);}
   if(W.war&&W.wd&&W.wd.bases){let best=null,bd=1e9;for(const b of W.wd.bases){if(b.captured) continue;const d=Math.hypot(b.x-P.x,b.z-P.z);if(d<bd){bd=d;best=b;}}wh.hidden=!best;if(best) wh.textContent=`🎯 敵軍據點：${dirZH(best.x-P.x,best.z-P.z)} ${Math.round(bd)} 格`;}else wh.hidden=true;}
 // ---- 世界規則（創作者決定）----
-function warToggle(k){if(isMember()) return;W[k]=!W[k];const N={guns:'🔫 槍械模組',war:'⚔️ 戰鬥模式',pvp:'🤺 玩家對戰（PVP）'};toast(`${N[k]}：${W[k]?'開':'關'}`);if(k==='war'&&W.war&&!W.guns){W.guns=true;toast('戰鬥模式需要槍，順便幫你打開槍械模組');}
-  if(k==='war'&&!W.war) for(const m of mobs()) if(MOBS[m.type].soldier) m.dead=true;rulesBcast();}
+function warToggle(k){if(isMember()) return;W[k]=!W[k];const N={guns:'🔫 槍械模組',war:'⚔️ 戰鬥模式',pvp:'🤺 玩家對戰（PVP）',comp:'🤝 夥伴模組'};toast(`${N[k]}：${W[k]?'開':'關'}`);if(k==='war'&&W.war&&!W.guns){W.guns=true;toast('戰鬥模式需要槍，順便幫你打開槍械模組');}
+  if(k==='war'&&!W.war) for(const m of mobs()) if(MOBS[m.type].soldier) m.dead=true;
+  if(k==='comp'&&!W.comp) for(const m of mobs()) if(m.type==='buddy') m.dead=true;rulesBcast();}
 
 // ================= 玩家對戰：近戰打玩家、死掉的玩家東西掉在地上，大家都撿得到 =================
 const GDROP=new Map();// 主機：還在地上的共用掉落物 gid → true
