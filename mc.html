@@ -975,6 +975,14 @@ defI('A_P38',{n:'9mm 手槍彈（華瑟 P38）',ic:T.a_p38,stack:64});defI('A_MP
 defI('W_BAYO',{n:'刺刀',ic:T.w_bayo,stack:1,tool:{type:'sword',tier:2,sp:1.5,dmg:7,dur:400}});
 defI('T_GREN',{n:'手榴彈',ic:T.t_gren,stack:16,thr:'gren'});defI('T_SMOKE',{n:'煙霧彈',ic:T.t_smoke,stack:16,thr:'smoke'});defI('T_FLASH',{n:'閃光彈',ic:T.t_flash,stack:16,thr:'flash'});
 defI('I_JEEP',{n:'悍馬車',ic:T.v_jeep,stack:1,vehicle:'jeep'});defI('I_TANK',{n:'M1 戰車',ic:T.v_tank,stack:1,vehicle:'tank'});defI('I_HELI',{n:'黑鷹直升機',ic:T.v_heli,stack:1,vehicle:'heli'});defI('I_PLANE',{n:'F-16 戰鬥機',ic:T.v_plane,stack:1,vehicle:'plane'});
+// ---- 生怪蛋 ----
+const EGGS=[["cow", "牛", "#4b3621", "#f0f0f0"], ["pig", "豬", "#f0a0a0", "#e07a7a"], ["chicken", "雞", "#f4f4f4", "#d8b030"], ["sheep", "綿羊", "#eaeaea", "#6a5a4a"], ["wolf", "狼", "#c8c8c8", "#6a6a6a"], ["bat", "蝙蝠", "#3a2a1a", "#6a5a4a"], ["zombie", "殭屍", "#3f7d30", "#2a4a8a"], ["husk", "沙漠殭屍", "#9a8a5a", "#6a5a30"], ["skel", "骷髏", "#c8c8c8", "#5a5a5a"], ["stray", "流浪者", "#a8b8c0", "#5a7a90"], ["spider", "蜘蛛", "#2a2420", "#b02020"], ["boomer", "蘑菇炸彈", "#d02a2a", "#f4f4f4"], ["slime", "史萊姆", "#6ec85a", "#3a8a30"], ["magma", "岩漿史萊姆", "#5a1a08", "#ff7a20"], ["jelly", "果凍怪", "#ff9a3c", "#ffd070"], ["villager", "村民", "#b88a5a", "#6a8a3a"], ["rabbit", "兔子", "#b89a70", "#f0f0f0"], ["cloudsheep", "雲朵羊", "#bfe6ff", "#ffffff"], ["skybird", "天空鳥", "#5ab0e8", "#f0e060"], ["horse", "馬", "#8a5a30", "#3a2410"], ["cat", "貓", "#d89a50", "#4a3a2a"], ["parrot", "鸚鵡", "#d02020", "#2a6ad0"], ["zpig", "殭屍豬人", "#e89a9a", "#5a8a3a"]];
+for(const [ty,nm,c1,c2] of EGGS){icon('egg_'+ty,(g,r)=>{const sh=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  sh(6,1,4,1,'#222');sh(5,2,6,1,'#222');sh(4,3,8,2,'#222');sh(3,5,10,6,'#222');sh(4,11,8,2,'#222');sh(5,13,6,1,'#222');
+  sh(6,2,4,1,c1);sh(5,3,6,2,c1);sh(4,5,8,6,c1);sh(5,11,6,2,c1);
+  for(const [x,y] of [[6,4],[9,6],[5,8],[8,10],[7,7],[10,4]]){if(r()<0.9) sh(x,y,2,1,c2);}
+  sh(5,5,1,2,'rgba(255,255,255,.4)');});defI('I_EGG_'+ty,{n:nm+'生怪蛋',ic:T['egg_'+ty],egg:ty});}
+
 const isItem=id=>id>=ITEM0;
 const DEF=id=>isItem(id)?ITL[id]:BL[id];
 const nameOf=id=>{const d=DEF(id);return d?d.n:'？';};
@@ -1748,7 +1756,8 @@ function craftHTML(w){const r=matchRecipe(UI.cg,w);return `<div class="mc-craft"
 function invGrid(){return `<div class="mc-invcol"><div class="mc-lab">物品欄 <button class="mc-sort" data-sort="inv">🧹 整理</button></div><div class="mc-grid g9">${P.inv.slice(9).map((s,k)=>slotHTML(s,'inv',k+9)).join('')}</div><div class="mc-grid g9 hot">${P.inv.slice(0,9).map((s,k)=>slotHTML(s,'inv',k)).join('')}</div></div>`;}
 const CTABS=[['方塊',()=>BL.filter(b=>b.id&&!['WATER','LAVA','PORTAL','FURNACE_ON','LEVER_ON','WIRE','WIRE_ON','LAMP_ON','DOOR_OPEN','DOOR_BIRCH_OPEN','DOOR_SPRUCE_OPEN','BEDROCK','FARMLAND','PISTON_HEAD','SKY_PORTAL','BED_FOOT'].includes(b.key)&&!/^(WHEAT|CARROT|POTATO|BEET|WATER_F|LAVA_F|FC_|FARMLAND_WET)/.test(b.key)).map(b=>b.id)],
   ['工具戰鬥',()=>Object.keys(IT).filter(k=>/^(T_|A_)/.test(k)||['I_BOW','I_ARROW','I_FLINTSTEEL','I_SHEARS','I_BUCKET','I_WBUCKET','I_LBUCKET'].includes(k)).map(k=>IT[k])],
-  ['材料食物',()=>Object.keys(IT).filter(k=>!/^(T_|A_)/.test(k)&&!['I_BOW','I_ARROW','I_FLINTSTEEL','I_SHEARS','I_BUCKET','I_WBUCKET','I_LBUCKET'].includes(k)).map(k=>IT[k])]];
+  ['材料食物',()=>Object.keys(IT).filter(k=>!/^(T_|A_)/.test(k)&&!['I_BOW','I_ARROW','I_FLINTSTEEL','I_SHEARS','I_BUCKET','I_WBUCKET','I_LBUCKET'].includes(k)&&!/^I_EGG_/.test(k)).map(k=>IT[k])],
+  ['生怪蛋',()=>Object.keys(IT).filter(k=>/^I_EGG_/.test(k)).map(k=>IT[k])]];
 function recipeBook(w){const seen=new Set(),list=[];for(const r of RECIPES){if(r.mod&&!modOn(r.mod)) continue;if(r.brew&&!(UI.kind==='table'&&isBrewKey(UI.key))) continue;if(seen.has(r.out)) continue;if(!r.shapeless&&(r.rows.length>w||Math.max(...r.rows.map(x=>x.length))>w)) continue;if(r.shapeless&&r.shapeless.length>w*w) continue;seen.add(r.out);list.push(r);}
   const need=r=>{const m={};if(r.shapeless) r.shapeless.forEach(id=>m[id]=(m[id]||0)+1);else r.rows.forEach(row=>[...row].forEach(ch=>{if(ch!==' '){const id=r.key[ch];m[id]=(m[id]||0)+1;}}));return m;};
   const have=r=>Object.entries(need(r)).every(([id,n])=>countAny(+id)>=n);const shown=list.filter(r=>!UI.onlyHave||have(r));
@@ -2265,6 +2274,10 @@ function attackEntity(){if(P.dead) return false;if(typeof vehHit==='function'&&v
 const USE={eat:0,bow:0,mode:null};
 function useItem(){if(P.dead||uiOpen) return;if(typeof vehUse==='function'&&vehUse()) return;if(typeof tradeClick==='function'&&tradeClick()) return;const s=held();const d=s&&DEF(s.id);armSwing(true);
   if(s&&IT.I_BUDDY&&s.id===IT.I_BUDDY){callBuddy();return;}
+  if(d&&d.egg){const h=AIM;if(!h.id){toast('對著方塊右鍵，才能生出來');return;}const x=h.x+0.5+h.nx,y=h.y+(h.ny>0?1:h.ny<0?-1.9:0),z=h.z+0.5+h.nz;
+    if(W.diff===0&&MOBS[d.egg]&&MOBS[d.egg].hostile){toast('和平模式下，壞怪物會消失喔');return;}
+    if(NET.on&&!NET.host) NET.send({t:'egg',ty:d.egg,x,y,z});else spawnMob(d.egg,x,y,z,{});
+    playSnd('pop',0.6);puff(x,y+0.5,z,'#ffffff',10,0.12);if(W.mode!=='creative') consumeHeld(1);return;}
   // 生物互動
   const hm=rayMob(3.5);if(hm&&(!AIM.id||hm.t<AIM.t)){if(mobUse(hm.m,s)) return;}
   // 方塊互動
@@ -2976,7 +2989,7 @@ function liquidTick(dt){if(typeof isHost==='function'&&!isHost()) {LIQ.q.clear()
 
 // ================= 多人連線（房間代碼）=================
 const DIMS=['over','nether','sky'];
-const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612131000'};
+const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612131100'};
 const QS=new URLSearchParams(location.search);
 function mkCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++) s+=A[Math.floor(Math.random()*A.length)];return s;}
 function peerOpts(){const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
@@ -3667,6 +3680,7 @@ function farmRecv(o,from){if(!W.fm) return;switch(o.t){
   case 'fwet':if(NET.host) W.fm.wet[o.k]=1;break;
   case 'fcrop':if(NET.host) W.fm.crops[o.k]=1;break;
   case 'fbin':if(NET.host) W.fm.bins[o.k]=1;break;
+  case 'egg':if(NET.host&&MOBS[o.ty]) spawnMob(o.ty,o.x,o.y,o.z,{});break;
   case 'fspawn':if(NET.host){const e=spawnMob(o.ty,o.x,surfaceY(o.x,o.z),o.z,{});if(e&&o.ty==='horse') e.tamed=from;}break;
   case 'fbub':{const m=ENTS.find(e=>e.eid===o.eid);if(m) fBub(m,o.txt,o.s);}break;
   case 'fpet':if(NET.host){const m=ENTS.find(e=>e.eid===o.id);if(m){m.petDay=W.day;puff(m.x,m.y+1,m.z,0xff6a8a,5);}}break;}}
@@ -4224,7 +4238,7 @@ function buddyAI(e,dt){if(W.comp===false){e.dead=true;return true;}const a=e.ai;
   return true;}
 
 // ================= 自動偵測並修復 BUG =================
-const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612131000'};
+const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612131100'};
 function diagLog(msg){try{DIAG.log.push({t:new Date().toISOString().slice(0,19),v:DIAG.ver,m:String(msg).slice(0,200)});if(DIAG.log.length>40) DIAG.log.shift();localStorage.setItem('mmvox_buglog',JSON.stringify(DIAG.log));}catch(e){}}
 function diagFree(x,y,z){return !collides(x,y,z);}
 function selfCheck(manual){const fixed=[];if(!running) return fixed;
