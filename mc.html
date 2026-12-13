@@ -2117,7 +2117,7 @@ let _stepT=0,_chipT=0;function fxTick(dt){flyTick(dt);if(P.dead||paused) return;
 function landFx(d){if(d>1.2){groundDust(Math.min(14,Math.round(d*2.5)),false);if(d>2) playSnd('thud',Math.min(1,d/6));}}
 function partsTick(dt){for(let i=PARTS.length-1;i>=0;i--){const p=PARTS[i];p.t+=dt;p.vy-=(p.g||0)*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;if(p.spin){p.m.rotation.x+=p.spin[0]*dt;p.m.rotation.y+=p.spin[1]*dt;p.m.rotation.z+=p.spin[2]*dt;}if(p.floor&&p.vy<0){const fb=getB(p.m.position.x,p.m.position.y-0.05,p.m.position.z);if(fb&&BL[fb]&&BL[fb].solid){p.spin=null;p.vy=0;p.vx*=0.6;p.vz*=0.6;p.m.position.y=Math.floor(p.m.position.y-0.05)+1.05;}}if(p.keep&&p.t>p.life*0.6){p.m.scale.multiplyScalar(Math.max(0.2,1-dt*1.6));}if(!p.keep) p.m.material.opacity=1-p.t/p.life;if(p.t>p.life){scene.remove(p.m);if(!p.keep) p.m.material.dispose();PARTS.splice(i,1);}}}
 // 生物 AI（主機才跑）
-function mobAI(e,dt){const T2=MOBS[e.type];const a=e.ai;if(T2.buddy&&buddyAI(e,dt)) return;if(T2.soldier&&typeof soldierAI==='function'&&soldierAI(e,dt)) return;if(T2.townie&&e.post&&typeof townieHold==='function'&&townieHold(e,dt)) return;a.t-=dt;a.cool-=dt;if(a.flee>0) a.flee-=dt;if(a.anger>0) a.anger-=dt;if(a.love>0) a.love-=dt;
+function mobAI(e,dt){const T2=MOBS[e.type];const a=e.ai;if(a.petT>0&&!T2.hostile){a.petT-=dt;if(a.petFace) e.yaw=Math.atan2(a.petFace[0]-e.x,a.petFace[1]-e.z);e.vx*=Math.pow(0.001,dt);e.vz*=Math.pow(0.001,dt);return;}if(T2.buddy&&buddyAI(e,dt)) return;if(T2.soldier&&typeof soldierAI==='function'&&soldierAI(e,dt)) return;if(T2.townie&&e.post&&typeof townieHold==='function'&&townieHold(e,dt)) return;a.t-=dt;a.cool-=dt;if(a.flee>0) a.flee-=dt;if(a.anger>0) a.anger-=dt;if(a.love>0) a.love-=dt;
   if(e.age<0){e.age+=dt*20;if(e.age>=0){e.baby=false;e.mesh.scale.setScalar(T2.split?e.size*0.5:1);e.w=T2.w;e.h=T2.h;}}
   if(T2.villager){const z=mobs().find(m=>(m.type==='zombie'||m.type==='husk')&&Math.hypot(m.x-e.x,m.z-e.z)<8);if(z){a.flee=2;a.tx=e.x+(e.x-z.x)*2;a.tz=e.z+(e.z-z.z)*2;a.t=1;}
     else if(e.home&&Math.hypot(e.home[0]-e.x,e.home[1]-e.z)>22&&a.t<=0){a.tx=e.home[0]+rand(-6,6);a.tz=e.home[1]+rand(-6,6);a.t=6;}
@@ -2360,12 +2360,28 @@ function mobUse(m,s){const T2=MOBS[m.type];const id=s&&s.id;
   if(m.type==='wolf'&&m.tamed&&id&&DEF(id).food&&/BEEF|STEAK|PORK|CHICKEN|MUTTON|FLESH/.test(DEF(id).key)){consumeHeld(1);hostAct(m,'heal');return true;}
   if(T2.pass&&id===IT[T2.food]&&!m.baby){consumeHeld(1);hostAct(m,'love');return true;}
   return false;}
+let _petCd=0;
+function petTry(){if(P.dead||uiOpen||paused) return false;const now=performance.now();if(now<_petCd) return true;
+  const o=eyePos(),d=lookDir();let best=null,bs=1e9;
+  for(const m of mobs()){if(m.dim!==W.dim||m.dead) continue;const T=MOBS[m.type];if(T.hostile||T.soldier||T.townie||T.fly||m.type==='villager') continue;
+    const dx=m.x-o.x,dy=m.y+m.h*0.5-o.y,dz=m.z-o.z,dist=Math.hypot(dx,dy,dz);if(dist>3.4) continue;const dot=(dx*d.x+dy*d.y+dz*d.z)/(dist||1);if(dot<0.35&&dist>1.2) continue;const sc=dist-dot*1.5;if(sc<bs){bs=sc;best=m;}}
+  if(!best){toast('附近沒有可以摸的動物（靠近牠、面向牠，再按 G）');return true;}
+  _petCd=now+900;armSwing();puff(best.x,best.y+best.h+0.2,best.z,0xff6a8a,6);try{playSnd(MOBS[best.type].snd||'pop',0.5);}catch(e){}
+  if(!MOBS[best.type].buddy){hostAct(best,'pet');}else{budReply(best,bpick(['嘿嘿～','好癢喔！','我們是好夥伴！']));}
+  if(!best.tamed&&best.type!=='cat') toast(MOBS[best.type].n+'很開心！');return true;}
 function rebuildMob(m){scene.remove(m.mesh);const M2=buildModel(m.type==='horse'?horseParts(m.wool,m.saddle):MOBS[m.type].parts);m.model=M2;m.mesh=M2.g;scene.add(m.mesh);if(m.pname) petTag(m);}
 function askName(m){const n=prompt('幫牠取個名字：',m.pname||'');if(n===null) return;consumeHeld(1);hostAct(m,'name:'+n.trim().slice(0,16));}
 function hostAct(m,act){if(!isHost()){NET.send({t:'mobuse',id:m.eid,act});return;}mobAct(m,act,myId());}
 function mobAct(m,act,by){if(!m||m.dead) return;
   if(act==='shear'&&!m.sheared){m.sheared=true;sheepLook(m);const wool=B['WOOL_'+WOOLC[m.wool][0].toUpperCase()];const n=irand(1,3);if(by===myId()) spawnDrop(wool,n,m.x,m.y+1,m.z);else NET.sendTo(by,{t:'loot',list:[[wool,n]],xp:0,x:m.x,y:m.y+1,z:m.z});playSnd('shear');}
   if(act==='tame'){if(Math.random()<(m.type==='horse'?0.3:0.34)){m.tamed=by;m.ai.target=null;m.ai.anger=0;if(m.type==='wolf'){m.hp=20;m.maxHp=20;wolfLook(m);}puff(m.x,m.y+1,m.z,0xff6a8a,8);toastTo(by,MOBS[m.type].n+'被你馴服了！');if(by===myId()) advGet('tame');else if(NET.on) NET.sendTo(by,{t:'adv',k:'tame'});}else{puff(m.x,m.y+1,m.z,0x666666,5);}}
+  if(act==='pet'){const T=MOBS[m.type],pl=players().find(q=>q.id===by);m.ai.petT=2.4;if(pl) m.ai.petFace=[pl.x,pl.z];
+    if(m.tamed){m.hp=Math.min(m.maxHp,m.hp+1);}
+    else if(m.type==='cat'){const now=performance.now();if(now-(m.trustT||0)>25000) m.trust=0;m.trust=(m.trust||0)+1;m.trustT=now;
+      if(m.trust>=3){m.tamed=by;m.ai.target=null;puff(m.x,m.y+1,m.z,0xff6a8a,12);toastTo(by,'🐱 貓咪被你馴服了！牠會跟著你；空手點牠可以叫牠坐下、站起來');if(by===myId()) advGet('tame');else if(NET.on) NET.sendTo(by,{t:'adv',k:'tame'});}
+      else toastTo(by,'🐱 貓咪瞇起眼睛，好像有點喜歡你…（'+m.trust+'/3，再摸摸牠）');}
+    else if(m.type==='wolf') toastTo(by,'🐺 野狼不喜歡被摸，要用骨頭才能馴服');
+    else if(m.type==='horse') toastTo(by,'🐴 馬要餵蘋果、小麥、糖或金胡蘿蔔才能馴服');}
   if(act==='sit'&&m.tamed===by) m.ai.sit=!m.ai.sit;
   if(act==='saddle'){m.saddle=true;rebuildMob(m);playSnd('equip');}
   if(act.startsWith('name:')){m.pname=act.slice(5).slice(0,16);petTag(m);}
@@ -2960,7 +2976,7 @@ function liquidTick(dt){if(typeof isHost==='function'&&!isHost()) {LIQ.q.clear()
 
 // ================= 多人連線（房間代碼）=================
 const DIMS=['over','nether','sky'];
-const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130900'};
+const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612131000'};
 const QS=new URLSearchParams(location.search);
 function mkCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++) s+=A[Math.floor(Math.random()*A.length)];return s;}
 function peerOpts(){const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
@@ -3270,7 +3286,8 @@ function onKey(e){if(e.target&&e.target.tagName==='INPUT') return true;
   if(e.code==='KeyL'){SET.shader=(SET.shader+1)%3;applyShader();saveSet();toast('光影包：'+['關','開','高畫質'][SET.shader]);return true;}
   if(e.code==='KeyV'&&isMember()){toast('只有創作者（房主）可以改模組');return true;}
   if(e.code==='KeyV'){SET.vein=(SET.vein+1)%3;saveSet();toast('連鎖挖掘：'+['關','開（蹲下時）','開（一直）'][SET.vein]);return true;}
-  if(e.code==='KeyG'&&(W.cheats||W.mode==='creative')&&!(NET.on&&!NET.host)){W.mode=W.mode==='creative'?'survival':'creative';P.fly=false;hudKey='';toast('遊戲模式：'+(W.mode==='creative'?'創造':'生存'));return true;}
+  if(e.code==='KeyG'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){petTry();return true;}
+  if(e.code==='F4'&&(W.cheats||W.mode==='creative')&&!(NET.on&&!NET.host)){e.preventDefault&&e.preventDefault();W.mode=W.mode==='creative'?'survival':'creative';P.fly=false;hudKey='';toast('遊戲模式：'+(W.mode==='creative'?'創造':'生存'));return true;}
   if(e.code==='Tab'){e.preventDefault();showPlist(true);return true;}
   if(e.code==='KeyB'&&modOn('pack')){const i=P.inv.findIndex(x=>x&&(x.id===IT.I_BACKPACK||x.id===IT.I_BIGPACK));if(i>=0){openBag(P.inv[i]);return true;}toast('你還沒有背包：用 8 個皮革圍住 1 個箱子合成');return true;}
   if(e.code==='KeyT'||e.code==='Enter'){e.preventDefault();openChat('');return true;}if(e.code==='Slash'){e.preventDefault();openChat('/');return true;}
@@ -3299,7 +3316,7 @@ if(isTouch){const joy=$('#joy'),knob=$('#knob');let jid=null,jx=0,jy=0;
 const KEYS=[['移動','W A S D'],['跳／游泳往上','空白鍵'],['蹲下（不會掉下去）','X'],['衝刺','Shift（或連按兩下 W）'],['挖掘／攻擊','滑鼠左鍵'],['放方塊／使用物品','滑鼠右鍵'],['複製看著的方塊（創造）','滑鼠中鍵'],
   ['選快捷欄','1～9 或滾輪'],['物品欄','E'],['丟掉手上的東西','Q（Ctrl+Q 丟一整組）'],['聊天','T 或 Enter'],['輸入指令','/'],['暫停選單','Esc'],
   ['快捷鍵說明','H'],['隱藏介面（拍照用）','F1'],['截圖存檔','F2'],['座標和除錯資訊','F3'],['第一／第三人稱','F5'],['放大鏡頭（望遠）','按住 Z'],['小地圖開關','M'],['光影包切換','L'],['連鎖挖掘切換','V'],
-  ['打開背包（背包模組）','B'],['生存／創造切換（可作弊時）','G'],['看線上玩家','按住 Tab'],['創造模式飛行','連按兩下空白鍵']];
+  ['打開背包（背包模組）','B'],['摸動物、馴服貓（靠近面向牠）','G'],['生存／創造切換（可作弊時）','F4'],['看線上玩家','按住 Tab'],['創造模式飛行','連按兩下空白鍵']];
 function toggleHelp(force){const el=$('#help');const show=force===true?true:force===false?false:el.hidden;el.hidden=!show;if(show&&!uiOpen) uiOpen='help';if(!show&&uiOpen==='help') uiOpen=null;if(show){el.innerHTML=`<div class="help-box"><h2>快捷鍵</h2><div class="help-grid">${KEYS.map(([a,b])=>`<span>${a}</span><kbd>${b}</kbd>`).join('')}</div><button class="mcb" id="helpClose">關閉（H）</button></div>`;$('#helpClose').onclick=()=>toggleHelp(false);if(document.pointerLockElement) document.exitPointerLock();}else if(running&&!paused&&!uiOpen) lockPointer();}
 function showPlist(on){const el=$('#plist');if(!on){el.hidden=true;return;}const names=NET.on&&!NET.host?[(NET.hostName||'房主')+'　👑 創作者',SET.name+'　成員（你）'].concat([...NET.peers.values()].filter(p=>p.name!==NET.hostName).map(p=>p.name+'　成員')):[SET.name+(NET.on?'　👑 創作者（你）':'')].concat(NET.on?[...NET.peers.values()].map(p=>p.name+'　成員'):[]);el.innerHTML=`<b>線上玩家（${names.length}）</b>`+names.map(n=>`<div>${esc(n)}</div>`).join('');el.hidden=false;}
 addEventListener('keyup',e=>{if(e.code==='Tab') showPlist(false);});
@@ -4207,7 +4224,7 @@ function buddyAI(e,dt){if(W.comp===false){e.dead=true;return true;}const a=e.ai;
   return true;}
 
 // ================= 自動偵測並修復 BUG =================
-const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130900'};
+const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612131000'};
 function diagLog(msg){try{DIAG.log.push({t:new Date().toISOString().slice(0,19),v:DIAG.ver,m:String(msg).slice(0,200)});if(DIAG.log.length>40) DIAG.log.shift();localStorage.setItem('mmvox_buglog',JSON.stringify(DIAG.log));}catch(e){}}
 function diagFree(x,y,z){return !collides(x,y,z);}
 function selfCheck(manual){const fixed=[];if(!running) return fixed;
