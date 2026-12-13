@@ -1750,13 +1750,18 @@ const CTABS=[['方塊',()=>BL.filter(b=>b.id&&!['WATER','LAVA','PORTAL','FURNACE
   ['材料食物',()=>Object.keys(IT).filter(k=>!/^(T_|A_)/.test(k)&&!['I_BOW','I_ARROW','I_FLINTSTEEL','I_SHEARS','I_BUCKET','I_WBUCKET','I_LBUCKET'].includes(k)).map(k=>IT[k])]];
 function recipeBook(w){const seen=new Set(),list=[];for(const r of RECIPES){if(r.mod&&!modOn(r.mod)) continue;if(r.brew&&!(UI.kind==='table'&&isBrewKey(UI.key))) continue;if(seen.has(r.out)) continue;if(!r.shapeless&&(r.rows.length>w||Math.max(...r.rows.map(x=>x.length))>w)) continue;if(r.shapeless&&r.shapeless.length>w*w) continue;seen.add(r.out);list.push(r);}
   const need=r=>{const m={};if(r.shapeless) r.shapeless.forEach(id=>m[id]=(m[id]||0)+1);else r.rows.forEach(row=>[...row].forEach(ch=>{if(ch!==' '){const id=r.key[ch];m[id]=(m[id]||0)+1;}}));return m;};
-  const have=r=>Object.entries(need(r)).every(([id,n])=>countItem(+id)>=n);const shown=list.filter(r=>!UI.onlyHave||have(r));
+  const have=r=>Object.entries(need(r)).every(([id,n])=>countAny(+id)>=n);const shown=list.filter(r=>!UI.onlyHave||have(r));
   return `<details class="mc-book" ${UI.bookOpen?'open':''}><summary>📗 合成表（${w===3?'3×3':'2×2'}）</summary><label class="mc-only"><input type="checkbox" data-only ${UI.onlyHave?'checked':''}> 只顯示做得出來的</label><div class="mc-rl">${shown.map(r=>{const m=need(r);return `<button class="mc-rec ${have(r)?'':'no'}" data-rec="${RECIPES.indexOf(r)}">${icHTML(r.out,24)}<span><b>${nameOf(r.out)}${r.n>1?' ×'+r.n:''}</b><small>${Object.entries(m).map(([id,n])=>nameOf(+id)+'×'+n).join('、')}</small></span></button>`;}).join('')}</div></details>`;}
+const PLK=()=>[B.PLANKS,B.BIRCH_PLANKS,B.SPRUCE_PLANKS].filter(x=>x!==undefined);
+const countAny=id=>id===B.PLANKS?PLK().reduce((a,i)=>a+countItem(i),0):countItem(id);
 function autoFill(r,quiet){const w=UI.kind==='table'?3:2;for(const s of UI.cg) if(s) addItem(s.id,s.n,s);UI.cg=Array(w*w).fill(null);
   const cells=[];if(r.shapeless) r.shapeless.forEach((id,k)=>cells.push([k,id]));else r.rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!==' ') cells.push([y*w+x,r.key[ch]]);}));
-  const need={};cells.forEach(([,id])=>need[id]=(need[id]||0)+1);if(W.mode!=='creative'&&!Object.entries(need).every(([id,n])=>countItem(+id)>=n)){if(!quiet) uiMsg('材料不夠：'+Object.entries(need).map(([id,n])=>nameOf(+id)+'×'+n).join('、'));return false;}
-  let sets=1;if(W.mode!=='creative'){sets=64;for(const [id,n] of Object.entries(need)) sets=Math.min(sets,Math.floor(countItem(+id)/n),maxStack(+id)>1?maxStack(+id):1);sets=Math.max(1,sets);}
-  for(const [i,id] of cells){if(W.mode!=='creative') takeItem(id,sets);UI.cg[i]={id,n:sets};}UI.lastRec=r;return true;}
+  const need={};cells.forEach(([,id])=>need[id]=(need[id]||0)+1);if(W.mode!=='creative'&&!Object.entries(need).every(([id,n])=>countAny(+id)>=n)){if(!quiet) uiMsg('材料不夠：'+Object.entries(need).map(([id,n])=>nameOf(+id)+'×'+n).join('、'));return false;}
+  let sets=1;if(W.mode!=='creative'){sets=64;for(const [id,n] of Object.entries(need)) sets=Math.min(sets,Math.floor(countAny(+id)/n),maxStack(+id)>1?maxStack(+id):1);sets=Math.max(1,sets);}
+  let asg=null;const pc=cells.filter(([,id])=>id===B.PLANKS);
+  if(W.mode!=='creative'&&pc.length){for(let q=sets;q>=1&&!asg;q--){const rem={};PLK().forEach(t=>rem[t]=countItem(t));const a={};let ok=true;for(const [i] of pc){const best=PLK().filter(t=>rem[t]>=q).sort((x,y)=>rem[y]-rem[x])[0];if(best===undefined){ok=false;break;}rem[best]-=q;a[i]=best;}if(ok){asg=a;sets=q;}}
+    if(!asg){if(!quiet) uiMsg('材料不夠：木板');return false;}}
+  for(const [i,id] of cells){const t=asg&&asg[i]!==undefined?asg[i]:id;if(W.mode!=='creative') takeItem(t,sets);UI.cg[i]={id:t,n:sets};}UI.lastRec=r;return true;}
 function uiMsg(t){const el=$('#mcMsg');el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,3000);}
 // 小人
 function dollCanvas(){const c=document.createElement('canvas');c.width=16;c.height=32;const g=c.getContext('2d');const f=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
@@ -2937,7 +2942,7 @@ function liquidTick(dt){if(typeof isHost==='function'&&!isHost()) {LIQ.q.clear()
 
 // ================= 多人連線（房間代碼）=================
 const DIMS=['over','nether','sky'];
-const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130400'};
+const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130500'};
 const QS=new URLSearchParams(location.search);
 function mkCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++) s+=A[Math.floor(Math.random()*A.length)];return s;}
 function peerOpts(){const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
@@ -4074,8 +4079,8 @@ function budName(){return budSt().name||'娃況';}
 function budSt(){return W.meta.buddy||(W.meta.buddy={mode:'follow'});}
 function budBag(){return W.cont.buddy||(W.cont.buddy=Array(18).fill(null));}
 function budNet(){if(typeof netCont==='function') netCont('buddy');}
-function budCnt(id){let n=0;for(const s of budBag()) if(s&&s.id===id) n+=s.n;return n;}
-function budTake(id,n){const b=budBag();for(let i=0;i<b.length&&n>0;i++){const s=b[i];if(s&&s.id===id){const k=Math.min(n,s.n);s.n-=k;n-=k;if(!s.n) b[i]=null;}}budNet();}
+function budCnt(id){let n=0;const L=id===B.PLANKS?PLK():[id];for(const s of budBag()) if(s&&L.includes(s.id)) n+=s.n;return n;}
+function budTake(id,n){const b=budBag();const L=id===B.PLANKS?PLK():[id];for(let i=0;i<b.length&&n>0;i++){const s=b[i];if(s&&L.includes(s.id)){const k=Math.min(n,s.n);s.n-=k;n-=k;if(!s.n) b[i]=null;}}budNet();}
 function budAdd(e,id,n,extra){const left=putInto(budBag(),0,18,Object.assign({},extra||{},{id,n}));if(left>0&&e) spawnDrop(id,left,e.x,e.y+0.6,e.z);budNet();}
 function budIsLog(id){return !!(id&&BL[id]&&/LOG$/.test(BL[id].key||''));}
 function budTakeLog(){const b=budBag();for(let i=0;i<b.length;i++){const s=b[i];if(s&&s.id<BL.length&&budIsLog(s.id)){s.n--;if(!s.n) b[i]=null;return true;}}return false;}
@@ -4182,7 +4187,7 @@ function buddyAI(e,dt){const a=e.ai;const st=budSt();let mode=st.mode;e.work=Mat
   return true;}
 
 // ================= 自動偵測並修復 BUG =================
-const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130400'};
+const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130500'};
 function diagLog(msg){try{DIAG.log.push({t:new Date().toISOString().slice(0,19),v:DIAG.ver,m:String(msg).slice(0,200)});if(DIAG.log.length>40) DIAG.log.shift();localStorage.setItem('mmvox_buglog',JSON.stringify(DIAG.log));}catch(e){}}
 function diagFree(x,y,z){return !collides(x,y,z);}
 function selfCheck(manual){const fixed=[];if(!running) return fixed;
