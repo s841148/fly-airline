@@ -1120,9 +1120,9 @@ function refineTile(i,isIcon){const d=tImg(i),a=d.data;let opaque=true,any=false
   tPut(i,d);}
 function refineByName(n){if(T[n]!==undefined&&!NOREF.has(n)) refineTile(T[n],ICONSET.has(n));}
 // ---- 重畫幾個最常見的方塊（更細的花紋）----
-function grassTop(g,r,pal){noiseFill(g,r,pal);for(let k=0;k<14;k++){const x=Math.floor(r()*16),y=Math.floor(r()*14);px(g,x,y,pal[3]);px(g,x,y+1,pal[2]);}for(let k=0;k<6;k++){const x=Math.floor(r()*15),y=Math.floor(r()*15);g.fillStyle=shade(pal[4],0.85);g.fillRect(x,y,2,2);}for(let k=0;k<5;k++) px(g,Math.floor(r()*16),Math.floor(r()*16),shade(pal[3],1.18));}
+function grassTop(g,r,pal){noiseFill(g,r,pal);for(let k=0;k<14;k++){const x=Math.floor(r()*16),y=Math.floor(r()*14);px(g,x,y,pal[3]);px(g,x,y+1,pal[2]);}for(let k=0;k<6;k++){const x=Math.floor(r()*15),y=Math.floor(r()*15);g.fillStyle=shade(pal[4]||pal[0],0.85);g.fillRect(x,y,2,2);}for(let k=0;k<5;k++) px(g,Math.floor(r()*16),Math.floor(r()*16),shade(pal[3]||pal[0],1.18));}
 function grassSide(g,r,pal){noiseFill(g,r,['#866043','#7a5539','#91694b','#6e4c33','#805a3d']);for(let k=0;k<7;k++) px(g,Math.floor(r()*16),4+Math.floor(r()*12),['#5e4029','#a07a58','#6a6a6a'][k%3]);
-  for(let x=0;x<16;x++){const h=3+Math.floor(r()*3);for(let y=0;y<h;y++) px(g,x,y,pal[Math.floor(r()*3)]);if(r()<0.5){px(g,x,h,pal[4]);} if(r()<0.25) px(g,x,h+1,shade(pal[4],0.9));}}
+  for(let x=0;x<16;x++){const h=3+Math.floor(r()*3);for(let y=0;y<h;y++) px(g,x,y,pal[Math.floor(r()*3)]);if(r()<0.5){px(g,x,h,pal[4]||pal[1]);} if(r()<0.25) px(g,x,h+1,shade(pal[4]||pal[0],0.9));}}
 function fineTextures(){
   repaint('grass_top',(g,r)=>grassTop(g,r,GRASS));repaint('grass_side',(g,r)=>grassSide(g,r,GRASS));
   repaint('dirt',(g,r)=>{noiseFill(g,r,['#866043','#7a5539','#91694b','#6e4c33','#805a3d']);for(let k=0;k<5;k++){const x=1+Math.floor(r()*13),y=1+Math.floor(r()*13);g.fillStyle='#6f6f72';g.fillRect(x,y,2,2);px(g,x,y,'#9a9aa0');px(g,x+1,y+1,'#4e4e52');}for(let k=0;k<4;k++){let x=Math.floor(r()*16),y=Math.floor(r()*16);for(let j=0;j<4;j++){px(g,x,y,'#5a3c26');x+=Math.round(r()*2-1);y+=1;}}for(let k=0;k<6;k++) px(g,Math.floor(r()*16),Math.floor(r()*16),'#a07a58');});
@@ -2093,7 +2093,7 @@ let _stepT=0,_chipT=0;function fxTick(dt){flyTick(dt);if(P.dead||paused) return;
   if(P.onGround&&!P.fly&&!P.inWater&&P.sprint&&sp>0.5){_stepT-=dt;if(_stepT<=0){_stepT=0.18;groundDust(2,true);}}
   if(MINE.key&&MINE.need>0.1&&MINE.need<Infinity&&AIM&&AIM.id){_chipT-=dt;if(_chipT<=0){_chipT=0.16;const h=AIM;const dx=P.x-(h.x+0.5),dy=P.y+1.6-(h.y+0.5),dz=P.z-(h.z+0.5);const ax=Math.abs(dx),ay=Math.abs(dy),az=Math.abs(dz);let fx=h.x+0.5,fy=h.y+0.5,fz=h.z+0.5;if(ax>=ay&&ax>=az) fx+=Math.sign(dx)*0.52;else if(ay>=az) fy+=Math.sign(dy)*0.52;else fz+=Math.sign(dz)*0.52;blockBits(h.x,h.y,h.z,h.id,2,true,fx,fy,fz);}}}
 function landFx(d){if(d>1.2){groundDust(Math.min(14,Math.round(d*2.5)),false);if(d>2) playSnd('thud',Math.min(1,d/6));}}
-function partsTick(dt){for(let i=PARTS.length-1;i>=0;i--){const p=PARTS[i];p.t+=dt;p.vy-=(p.g||0)*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;if(p.floor&&p.vy<0){const fb=getB(p.m.position.x,p.m.position.y-0.05,p.m.position.z);if(fb&&BL[fb]&&BL[fb].solid){p.vy=0;p.vx*=0.6;p.vz*=0.6;p.m.position.y=Math.floor(p.m.position.y-0.05)+1.05;}}if(p.keep&&p.t>p.life*0.6){p.m.scale.multiplyScalar(Math.max(0.2,1-dt*1.6));}if(!p.keep) p.m.material.opacity=1-p.t/p.life;if(p.t>p.life){scene.remove(p.m);if(!p.keep) p.m.material.dispose();PARTS.splice(i,1);}}}
+function partsTick(dt){for(let i=PARTS.length-1;i>=0;i--){const p=PARTS[i];p.t+=dt;p.vy-=(p.g||0)*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;if(p.spin){p.m.rotation.x+=p.spin[0]*dt;p.m.rotation.y+=p.spin[1]*dt;p.m.rotation.z+=p.spin[2]*dt;}if(p.floor&&p.vy<0){const fb=getB(p.m.position.x,p.m.position.y-0.05,p.m.position.z);if(fb&&BL[fb]&&BL[fb].solid){p.spin=null;p.vy=0;p.vx*=0.6;p.vz*=0.6;p.m.position.y=Math.floor(p.m.position.y-0.05)+1.05;}}if(p.keep&&p.t>p.life*0.6){p.m.scale.multiplyScalar(Math.max(0.2,1-dt*1.6));}if(!p.keep) p.m.material.opacity=1-p.t/p.life;if(p.t>p.life){scene.remove(p.m);if(!p.keep) p.m.material.dispose();PARTS.splice(i,1);}}}
 // 生物 AI（主機才跑）
 function mobAI(e,dt){const T2=MOBS[e.type];const a=e.ai;if(T2.buddy&&buddyAI(e,dt)) return;if(T2.soldier&&typeof soldierAI==='function'&&soldierAI(e,dt)) return;if(T2.townie&&e.post&&typeof townieHold==='function'&&townieHold(e,dt)) return;a.t-=dt;a.cool-=dt;if(a.flee>0) a.flee-=dt;if(a.anger>0) a.anger-=dt;if(a.love>0) a.love-=dt;
   if(e.age<0){e.age+=dt*20;if(e.age>=0){e.baby=false;e.mesh.scale.setScalar(T2.split?e.size*0.5:1);e.w=T2.w;e.h=T2.h;}}
@@ -2390,82 +2390,287 @@ function vmTick(dt){const s=held();const id=s?s.id:-1;if(id!==VM.id){VM.id=id;if
   if(USE.mode==='bow'){VM.g.position.x=-0.3;VM.g.rotation.y=0.3;VM.g.position.z=0.05*USE.bow;}
   if(typeof gunVMTick==='function') gunVMTick(dt,s);
   const l=lightAt(P.x,P.y+1.6,P.z);const lv=Math.max(W.dim==='nether'?0.55:0.12,Math.max(l.s*LIGHT.sky.value,l.b));vmScene.children[0].intensity=0.3+0.7*lv;vmSun.intensity=0.5*lv;}
-// ================= 立體槍模型（第一人稱手上、第三人稱玩家手上）=================
-const GMAT={};
-function gmat(c,em){const k=c+'|'+(em||0);if(!GMAT[k]){const col=new THREE.Color(c).convertSRGBToLinear();GMAT[k]=new THREE.MeshLambertMaterial({color:col,emissive:em?col:col.clone().multiplyScalar(0.35),emissiveIntensity:em?0.9:1});}return GMAT[k];}
-const GC={Sv:0xb4b9c4,Sw:0xdde1ea,Sg:0x8a8f9b,K:0x3a3d47,D:0x4c505c,M:0x626776,L:0x8e95a4,S:0xc6ccd8,W:0x8a5a2a,Wd:0x5e3a1a,T:0xb89e70,O:0x4e5a30,Od:0x3a4424,R:0xc8302a,Y:0xd8b040,G:0x3a7ad8,Br:0xb07a30};
-function gbox(g,w,h,d,x,y,z,col,rx,ry,rz,em){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),gmat(GC[col]!==undefined?GC[col]:col,em));m.position.set(x,y,z);if(rx||ry||rz) m.rotation.set(rx||0,ry||0,rz||0);g.add(m);return m;}
-// 皮卡汀尼導軌：一條長條加一排凸起
-function grail(g,len,x,y,z,col){gbox(g,0.05,0.012,len,x,y,z,col||'K');for(let k=0;k<len/0.028-1;k++) gbox(g,0.056,0.012,0.014,x,y+0.011,z-len/2+0.02+k*0.028,col||'K');}
-// 紅點瞄具
-function gdot(g,z,y,big){const s=big?1.2:1;gbox(g,0.04,0.02,0.07,0,y,z,'K');gbox(g,0.008,0.05*s,0.065,-0.03*s,y+0.035*s,z,'D');gbox(g,0.008,0.05*s,0.065,0.03*s,y+0.035*s,z,'D');gbox(g,0.068*s,0.012,0.075,0,y+0.064*s,z,'K');gbox(g,0.016,0.03,0.02,0.04*s,y+0.035*s,z+0.01,'M');gbox(g,0.05*s,0.04*s,0.002,0,y+0.035*s,z-0.034,0x8ab8d8,0,0,0,false).material=new THREE.MeshBasicMaterial({color:0x9ad0f0,transparent:true,opacity:0.12,depthWrite:false});gbox(g,0.005,0.005,0.002,0,y+0.035*s,z-0.037,0xff3030,0,0,0,true);}
-// 狙擊鏡
-function gscope(g,z,y,len){gbox(g,0.044,0.044,len,0,y,z,'K');gbox(g,0.06,0.06,0.07,0,y,z-len/2+0.03,'K');gbox(g,0.054,0.054,0.06,0,y,z+len/2-0.03,'K');gbox(g,0.046,0.046,0.003,0,y,z-len/2-0.005,0x2a6ac8,0,0,0,true);gbox(g,0.03,0.02,0.03,0,y+0.03,z,'D');gbox(g,0.02,0.03,0.03,0.035,y,z,'D');gbox(g,0.04,0.03,0.025,0,y-0.035,z-0.06,'K');gbox(g,0.04,0.03,0.025,0,y-0.035,z+0.06,'K');}
-function gflash(g,x,y,z){gbox(g,0.036,0.036,0.11,x,y,z,'M');gbox(g,0.042,0.042,0.03,x,y,z-0.06,'D');gbox(g,0.028,0.028,0.003,x,y,z-0.076,0xffe8a0,0,0,0,true);gbox(g,0.01,0.03,0.04,x*0.6,y,z,'K');}
-// 每把槍的模型。原點＝右手握把的位置，槍管朝 -z
+// ================= 立體槍模型 v2（真槍比例、金屬／木頭質感、可動零件、真實換彈）=================
+// 座標：原點＝扳機手握把位置，槍口朝 -z，上為 +y，右為 +x（單位約等於公尺）
+const GTX={};
+function gtex(kind){if(GTX[kind]) return GTX[kind];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');let sd=kind==='wood'?11:kind==='poly'?23:37;const r=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
+  g.fillStyle='#d6d6d6';g.fillRect(0,0,64,64);
+  if(kind==='wood'){for(let y=0;y<64;y++){const b=Math.round(196+Math.sin(y*0.5+Math.sin(y*0.11)*4)*26+r()*14);g.fillStyle=`rgb(${b},${Math.round(b*0.95)},${Math.round(b*0.88)})`;g.fillRect(0,y,64,1);}
+    for(let k=0;k<46;k++){g.fillStyle=`rgba(70,40,18,${0.12+r()*0.2})`;g.fillRect(Math.floor(r()*64),Math.floor(r()*64),4+Math.floor(r()*22),1);}
+    for(let k=0;k<5;k++){const x=Math.floor(r()*56),y=Math.floor(r()*58);g.fillStyle='rgba(50,28,10,.35)';g.fillRect(x,y,3,2);g.fillRect(x+1,y-1,1,4);}}
+  else if(kind==='metal'){for(let y=0;y<64;y++)for(let x=0;x<64;x++){const b=Math.round(205+r()*14-(y%7===0?9:0));g.fillStyle=`rgb(${b},${b},${b+4})`;g.fillRect(x,y,1,1);}
+    for(let k=0;k<22;k++){g.fillStyle=r()<0.5?'rgba(255,255,255,.35)':'rgba(0,0,0,.18)';g.fillRect(Math.floor(r()*60),Math.floor(r()*64),3+Math.floor(r()*14),1);}}
+  else{for(let y=0;y<64;y++)for(let x=0;x<64;x++){const b=Math.round(200+r()*22);g.fillStyle=`rgb(${b},${b},${b})`;g.fillRect(x,y,1,1);}}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.encoding=THREE.sRGBEncoding;return GTX[kind]=t;}
+const GM={};
+function gm(col,tex,em){const k=col+'|'+(tex||'')+'|'+(em?1:0);if(GM[k]) return GM[k];const c=new THREE.Color(col).convertSRGBToLinear();
+  return GM[k]=new THREE.MeshLambertMaterial({color:c,map:tex?gtex(tex):null,emissive:em?c:c.clone().multiplyScalar(0.28)});}
+const UVK=22;
+function gb(g,w,h,d,x,y,z,col,tex,rot,em){const geo=new THREE.BoxGeometry(w,h,d);const uv=geo.attributes.uv;const sc=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+  for(let f=0;f<6;f++)for(let v=0;v<4;v++){const i=f*4+v;uv.setXY(i,uv.getX(i)*sc[f][0]*UVK,uv.getY(i)*sc[f][1]*UVK);}
+  const m=new THREE.Mesh(geo,gm(col,tex,em));m.position.set(x,y,z);if(rot) m.rotation.set(rot[0]||0,rot[1]||0,rot[2]||0);g.add(m);return m;}
+// 沿 z 軸的圓柱：r＝前端半徑、r2＝後端半徑（可選）
+function gc(g,r,len,x,y,z,col,tex,seg,r2,rot,em){const geo=new THREE.CylinderGeometry(r2===undefined?r:r2,r,len,seg||10);geo.rotateX(Math.PI/2);
+  const m=new THREE.Mesh(geo,gm(col,tex,em));m.position.set(x,y,z);if(rot) m.rotation.set(rot[0]||0,rot[1]||0,rot[2]||0);g.add(m);return m;}
+function gglass(g,w,h,x,y,z,col){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:col||0x5aa0e0,transparent:true,opacity:0.55,side:THREE.DoubleSide,depthWrite:false}));m.position.set(x,y,z);g.add(m);return m;}
+// 彈匣：頂端在 (x,y,z)，往下並（curve>0 時）往前彎，底板在最後
+function gmag(parent,x,y,z,w,d,hh,n,curve,col,tex,plateCol,pf){const grp=new THREE.Group();grp.position.set(x,y,z);parent.add(grp);const sh=hh/n;let py=0,pz=0;
+  for(let i=0;i<n;i++){const a=curve*(i+0.5);const cy=-Math.cos(a)*sh,cz=-Math.sin(a)*sh;gb(grp,w,sh*1.1,d,0,py+cy*0.5,pz+cz*0.5,col,tex,[a,0,0]);py+=cy;pz+=cz;}
+  const aE=curve*n,f=pf||1.12;gb(grp,w*f,0.009,d*f,0,py-0.004,pz,plateCol||0x1a1b1e,'poly',[aE,0,0]);gb(grp,w*0.7,0.01,d*0.45,0,0.004,0,0xc89a38,'metal');
+  const base=new THREE.Object3D();base.position.set(0,py-0.004,pz);grp.add(base);grp.userData.base=base;return grp;}
+const KC={blue:0x3a3f47,blk:0x25272b,gun:0x4b515b,steel:0x9aa1ad,chrome:0xc9ced7,wood:0x8a5a2e,woodD:0x6a3f1c,olive:0x55603a,oliveD:0x424b2c,brass:0xc89a38,rub:0x1c1d20,red:0xc8302a,gray:0x6b7079,dk:0x17181b};
+function gfinish(g,mag,base){const ud=g.userData;if(mag){ud.mag=mag;ud.magBaseObj=mag.userData.base;}}
 const GUNMODEL={
- G_AR(g){gbox(g,0.062,0.07,0.34,0,0.03,-0.02,'Sg');gbox(g,0.058,0.03,0.34,0,0.075,-0.02,'Sv');for(let k=0;k<5;k++) gbox(g,0.064,0.014,0.024,0,0.09,-0.14+k*0.06,'Sw');
-   gbox(g,0.03,0.02,0.04,0,0.105,-0.19,'K');gbox(g,0.062,0.05,0.26,0,0.02,-0.45,'Sg');gbox(g,0.058,0.034,0.26,0,0.068,-0.45,'Sw');gbox(g,0.03,0.026,0.3,0,0.098,-0.5,'Sv');
-   gbox(g,0.022,0.022,0.26,0,0.04,-0.76,'K');gbox(g,0.034,0.034,0.06,0,0.04,-0.92,'D');gbox(g,0.032,0.07,0.032,0,0.09,-0.8,'D');gbox(g,0.01,0.034,0.01,0,0.135,-0.8,'R');gbox(g,0.036,0.012,0.04,0,0.12,-0.72,'D');
-   const mag=new THREE.Group();g.add(mag);gbox(mag,0.04,0.1,0.06,0,-0.07,-0.2,'D',-0.12);gbox(mag,0.04,0.1,0.06,0,-0.16,-0.17,'D',-0.32);gbox(mag,0.04,0.09,0.06,0,-0.24,-0.12,'D',-0.52);g.userData.mag=mag;
-   gbox(g,0.04,0.11,0.05,0,-0.06,0.12,'K',-0.3);gbox(g,0.01,0.02,0.11,0,-0.01,0.05,'K');gbox(g,0.05,0.07,0.28,0,0.0,0.34,'Sg',0.06);gbox(g,0.054,0.11,0.02,0,-0.015,0.49,'K',0.06);gbox(g,0.016,0.03,0.03,0.04,0.045,0.0,'L');
-   g.userData.muz=[0,0.04,-0.96];g.userData.lh=[0,-0.02,-0.5];g.userData.sight=0.13;},
- G_SNP(g){gbox(g,0.06,0.08,0.3,0,0.03,-0.02,'Od');gbox(g,0.064,0.07,0.36,0,0.02,-0.36,'O');gbox(g,0.024,0.024,0.42,0,0.04,-0.72,'K');gbox(g,0.036,0.036,0.08,0,0.04,-0.96,'K');
-   gscope(g,-0.08,0.13,0.36);gbox(g,0.06,0.02,0.08,0.05,0.07,0.05,'S',0,0,0.6);gbox(g,0.02,0.02,0.02,0.09,0.05,0.05,'L');
-   const mag=new THREE.Group();g.add(mag);gbox(mag,0.044,0.08,0.08,0,-0.05,-0.1,'K');g.userData.mag=mag;gbox(g,0.044,0.12,0.05,0,-0.06,0.08,'Od',-0.25);
-   gbox(g,0.056,0.1,0.32,0,0.0,0.26,'O');gbox(g,0.06,0.13,0.03,0,-0.01,0.42,'K');gbox(g,0.04,0.03,0.1,0,0.065,0.24,'Od');for(const s of [-1,1]) gbox(g,0.012,0.012,0.18,s*0.03,-0.02,-0.58,'K',-0.12);
-   g.userData.muz=[0,0.04,-1.0];g.userData.lh=[0,-0.01,-0.36];g.userData.sight=0.13;},
- G_SG(g){gbox(g,0.06,0.075,0.24,0,0.03,-0.02,'K');gbox(g,0.03,0.03,0.6,0,0.05,-0.46,'D');gbox(g,0.028,0.028,0.5,0,0.012,-0.42,'K');gbox(g,0.064,0.06,0.16,0,0.012,-0.36,'W');for(let k=0;k<5;k++) gbox(g,0.066,0.008,0.012,0,0.012,-0.3-k*0.025,'Wd');
-   gbox(g,0.01,0.014,0.01,0,0.072,-0.74,'S');gbox(g,0.04,0.11,0.05,0,-0.06,0.07,'Wd',-0.3);gbox(g,0.054,0.09,0.3,0,0.0,0.25,'W',0.08);gbox(g,0.058,0.11,0.03,0,-0.02,0.4,'K',0.08);g.userData.mag=null;
-   g.userData.muz=[0,0.05,-0.77];g.userData.lh=[0,-0.02,-0.36];g.userData.sight=0.075;},
- G_PST(g){gbox(g,0.034,0.042,0.2,0,0.045,-0.07,'D');for(let k=0;k<6;k++) gbox(g,0.036,0.03,0.006,0,0.045,0.0+k*0.009-0.02,'K');gbox(g,0.032,0.03,0.17,0,0.008,-0.06,'K');
-   gbox(g,0.006,0.012,0.008,0,0.072,-0.16,'S');gbox(g,0.02,0.01,0.01,0,0.072,0.02,'K');gbox(g,0.034,0.11,0.05,0,-0.05,0.02,'K',-0.22);gbox(g,0.006,0.03,0.04,0,-0.012,-0.03,'K');
-   const mag=new THREE.Group();g.add(mag);gbox(mag,0.026,0.02,0.04,0,-0.11,0.04,'M',-0.22);g.userData.mag=mag;g.userData.muz=[0,0.045,-0.18];g.userData.pistol=1;g.userData.sight=0.075;},
- G_P38(g){gbox(g,0.032,0.04,0.2,0,0.045,-0.07,'D');gbox(g,0.02,0.02,0.05,0,0.045,-0.19,'K');gbox(g,0.03,0.028,0.16,0,0.01,-0.06,'K');gbox(g,0.034,0.1,0.048,0,-0.05,0.02,'Wd',-0.2);gbox(g,0.036,0.07,0.03,0,-0.05,0.02,'Br',-0.2);
-   gbox(g,0.006,0.012,0.008,0,0.07,-0.16,'S');const mag=new THREE.Group();g.add(mag);gbox(mag,0.026,0.02,0.04,0,-0.1,0.04,'M',-0.2);g.userData.mag=mag;g.userData.muz=[0,0.045,-0.22];g.userData.pistol=1;g.userData.sight=0.075;},
- G_SMG(g){gbox(g,0.05,0.055,0.38,0,0.04,-0.12,'K');gbox(g,0.02,0.02,0.16,0,0.04,-0.38,'K');gbox(g,0.03,0.03,0.04,0,0.04,-0.46,'D');for(let k=0;k<6;k++) gbox(g,0.054,0.008,0.012,0,0.04,-0.06-k*0.04,'M');
-   const mag=new THREE.Group();g.add(mag);gbox(mag,0.03,0.22,0.05,0,-0.1,-0.16,'D');g.userData.mag=mag;gbox(g,0.014,0.03,0.014,0.035,0.06,0.0,'L');gbox(g,0.01,0.02,0.01,0,0.075,-0.29,'S');
-   gbox(g,0.038,0.11,0.05,0,-0.06,0.06,'Wd',-0.25);for(const s of [-1,1]) gbox(g,0.01,0.01,0.26,s*0.02,0.02,0.2,'D');gbox(g,0.05,0.07,0.016,0,0.0,0.33,'D');
-   g.userData.muz=[0,0.04,-0.49];g.userData.lh=[0,-0.12,-0.16];g.userData.sight=0.075;},
- G_BOLT(g){gbox(g,0.054,0.07,0.95,0,0.0,-0.18,'W');gbox(g,0.05,0.05,0.4,0,0.04,-0.15,'K');gbox(g,0.022,0.022,0.3,0,0.045,-0.7,'K');gbox(g,0.058,0.02,0.04,0,0.035,-0.58,'S');gbox(g,0.058,0.02,0.04,0,0.035,-0.3,'S');
-   gbox(g,0.07,0.014,0.014,0.04,0.05,0.04,'S');gbox(g,0.022,0.022,0.022,0.08,0.04,0.04,'S');gbox(g,0.01,0.02,0.01,0,0.07,-0.83,'S');gbox(g,0.02,0.02,0.04,0,0.075,-0.05,'K');
-   gbox(g,0.05,0.12,0.06,0,-0.06,0.08,'W',-0.35);gbox(g,0.056,0.12,0.26,0,-0.03,0.3,'W',0.12);gbox(g,0.058,0.13,0.02,0,-0.05,0.43,'Wd',0.12);g.userData.mag=null;
-   g.userData.muz=[0,0.045,-0.86];g.userData.lh=[0,-0.03,-0.36];g.userData.sight=0.075;},
- G_LMG(g){gbox(g,0.064,0.08,0.4,0,0.03,-0.08,'K');gbox(g,0.06,0.06,0.24,0,0.03,-0.4,'D');for(let k=0;k<8;k++) gbox(g,0.064,0.012,0.012,0,0.03,-0.3-k*0.026,'K');gbox(g,0.026,0.026,0.24,0,0.035,-0.62,'K');gbox(g,0.04,0.04,0.06,0,0.035,-0.76,'D');
-   const mag=new THREE.Group();g.add(mag);gbox(mag,0.05,0.12,0.12,0,0.14,-0.08,'Od',-0.2);gbox(mag,0.05,0.06,0.1,0,0.22,-0.03,'Od',-0.4);g.userData.mag=mag;gbox(g,0.03,0.05,0.02,0.04,0.07,-0.2,'L');
-   for(const s of [-1,1]) gbox(g,0.012,0.012,0.2,s*0.025,-0.01,-0.56,'M',0.15);gbox(g,0.044,0.11,0.05,0,-0.06,0.07,'Wd',-0.3);gbox(g,0.056,0.1,0.26,0,0.0,0.25,'W');gbox(g,0.06,0.12,0.025,0,-0.01,0.39,'K');
-   g.userData.muz=[0,0.035,-0.8];g.userData.lh=[0,-0.0,-0.36];g.userData.sight=0.075;},
- G_BAZ(g){gbox(g,0.1,0.1,1.1,0,0.06,-0.2,'O');gbox(g,0.116,0.116,0.06,0,0.06,-0.76,'Od');gbox(g,0.12,0.12,0.06,0,0.06,0.35,'Od');gbox(g,0.03,0.08,0.05,0,-0.04,0.0,'Wd',-0.2);gbox(g,0.03,0.08,0.05,0,-0.04,-0.3,'Wd',-0.1);
-   gbox(g,0.02,0.06,0.06,0.06,0.13,-0.1,'K');gbox(g,0.006,0.03,0.006,0.06,0.17,-0.12,'S');gbox(g,0.07,0.08,0.18,0,0.0,0.18,'Wd');for(const z of [-0.55,0.1]) gbox(g,0.106,0.02,0.02,0,0.06,z,'K');g.userData.mag=null;
-   g.userData.muz=[0,0.06,-0.8];g.userData.lh=[0,-0.04,-0.3];g.userData.sight=0.16;},
- G_GL(g){gbox(g,0.09,0.09,0.32,0,0.05,-0.26,'O');gbox(g,0.1,0.1,0.03,0,0.05,-0.43,'K');gbox(g,0.07,0.08,0.26,0,0.02,0.0,'Od');gbox(g,0.056,0.07,0.012,0,0.045,-0.44,0x111111);
-   gdot(g,-0.02,0.07,1);gbox(g,0.044,0.12,0.05,0,-0.06,0.07,'K',-0.3);gbox(g,0.04,0.07,0.04,0,-0.03,-0.3,'K',0.2);gbox(g,0.03,0.03,0.18,0,0.03,0.2,'K');gbox(g,0.05,0.09,0.12,0,0.01,0.31,'Od');g.userData.mag=null;
-   g.userData.muz=[0,0.05,-0.45];g.userData.lh=[0,-0.04,-0.3];g.userData.sight=0.14;},
+ // ---------- 格洛克 17 ----------
+ G_PST(g){const ud=g.userData,SL=0x30343a,FR=0x26282c;
+  const bolt=new THREE.Group();g.add(bolt);ud.bolt=bolt;ud.boltTravel=0.05;
+  gb(bolt,0.03,0.034,0.19,0,0.052,-0.055,SL,'metal');gb(bolt,0.024,0.007,0.186,0,0.071,-0.055,SL,'metal');
+  for(let i=0;i<5;i++) gb(bolt,0.0325,0.026,0.003,0,0.052,0.015+i*0.007,KC.dk,'metal');for(let i=0;i<3;i++) gb(bolt,0.0325,0.026,0.003,0,0.052,-0.13+i*0.007,KC.dk,'metal');
+  gb(bolt,0.003,0.018,0.042,0.0152,0.058,-0.03,0x0b0c0e);gb(bolt,0.018,0.008,0.012,0,0.0745,0.03,KC.dk,'metal');gb(bolt,0.006,0.009,0.008,0,0.0745,-0.147,KC.dk,'metal');gb(bolt,0.003,0.003,0.002,0,0.0798,-0.1515,0xffffff,null,null,true);
+  gc(bolt,0.0065,0.004,0,0.05,-0.151,0x0a0a0c,null,8);
+  gb(g,0.028,0.022,0.12,0,0.025,-0.07,FR,'poly');gb(g,0.03,0.003,0.04,0,0.037,-0.1,KC.dk,'poly');gb(g,0.026,0.005,0.065,0,0.003,-0.052,FR,'poly');gb(g,0.026,0.027,0.006,0,0.016,-0.087,FR,'poly');
+  gb(g,0.008,0.024,0.006,0,0.013,-0.036,KC.steel,'metal',[-0.25,0,0]);
+  const grip=new THREE.Group();grip.position.set(0,0.03,0.022);grip.rotation.x=-0.28;g.add(grip);
+  gb(grip,0.032,0.112,0.046,0,-0.056,0,FR,'poly');gb(grip,0.03,0.03,0.022,0,0.0,0.03,FR,'poly');for(let i=0;i<3;i++) gb(grip,0.0345,0.011,0.004,0,-0.032-i*0.02,-0.022,KC.dk,'poly');
+  for(let i=0;i<6;i++){gb(grip,0.0345,0.0025,0.03,0,-0.02-i*0.015,0.005,KC.dk,'poly');}
+  const mag=gmag(grip,0,-0.012,0,0.024,0.034,0.098,3,0,0x2a2c30,'metal',0x1a1b1e,1.4);gfinish(g,mag);ud.magMount=grip;ud.magPull=0.15;ud.pouchOff=[-0.1,-0.34,0.0];
+  Object.assign(ud,{pistol:1,muz:[0,0.052,-0.158],eject:[0.017,0.062,-0.03],sight:0.0798,lh:[-0.034,-0.075,0.012],rh:[0.0,-0.03,0.024],handleHand:[0.0,0.065,0.03],handlePull:0.05,type:'mag',lock:1,vs:0.95,ts:1.3});},
+ // ---------- 華瑟 P38 ----------
+ G_P38(g){const ud=g.userData,ST=0x2f333a;
+  const bolt=new THREE.Group();g.add(bolt);ud.bolt=bolt;ud.boltTravel=0.045;
+  gb(bolt,0.028,0.03,0.1,0,0.052,0.0,ST,'metal');gb(bolt,0.007,0.024,0.085,0.011,0.046,-0.092,ST,'metal');gb(bolt,0.007,0.024,0.085,-0.011,0.046,-0.092,ST,'metal');
+  for(let i=0;i<4;i++) gb(bolt,0.03,0.022,0.003,0,0.054,0.035+i*0.007,KC.dk,'metal');gb(bolt,0.018,0.008,0.012,0,0.071,0.036,KC.dk,'metal');gb(bolt,0.006,0.01,0.008,0,0.066,-0.134,KC.dk,'metal');
+  gb(bolt,0.003,0.016,0.04,0.0142,0.056,-0.02,0x0b0c0e);
+  gc(g,0.0075,0.12,0,0.05,-0.12,0x23262b,'metal',10);gb(g,0.016,0.012,0.03,0,0.044,-0.06,KC.steel,'metal');
+  gb(g,0.026,0.026,0.15,0,0.02,-0.055,0x3a3e45,'metal');gb(g,0.026,0.005,0.07,0,0.002,-0.048,0x3a3e45,'metal');gb(g,0.026,0.026,0.006,0,0.015,-0.087,0x3a3e45,'metal');
+  gb(g,0.008,0.014,0.012,0,0.056,0.052,KC.steel,'metal',[0.3,0,0]);gb(g,0.008,0.022,0.006,0,0.012,-0.036,KC.steel,'metal',[-0.25,0,0]);gb(g,0.004,0.012,0.02,-0.015,0.045,0.01,KC.steel,'metal');
+  const grip=new THREE.Group();grip.position.set(0,0.026,0.024);grip.rotation.x=-0.3;g.add(grip);
+  gb(grip,0.028,0.104,0.044,0,-0.052,0,0x3a3e45,'metal');gb(grip,0.034,0.098,0.04,0,-0.056,0,0x1f2124,'poly');for(let i=0;i<8;i++) gb(grip,0.0355,0.002,0.036,0,-0.014-i*0.01,0,0x0d0e10,'poly');
+  const mag=gmag(grip,0,-0.01,0,0.022,0.032,0.09,3,0,0x30343a,'metal',0x1a1b1e,1.35);gfinish(g,mag);ud.magMount=grip;ud.magPull=0.15;ud.pouchOff=[-0.1,-0.34,0.0];
+  Object.assign(ud,{pistol:1,muz:[0,0.05,-0.18],eject:[0.016,0.058,-0.02],sight:0.071,lh:[-0.034,-0.075,0.012],rh:[0.0,-0.03,0.026],handleHand:[0.0,0.06,0.04],handlePull:0.045,type:'mag',lock:1,vs:0.95,ts:1.3});},
+ // ---------- MP40 ----------
+ G_SMG(g){const ud=g.userData,ST=0x2b2e33;
+  gc(g,0.0275,0.36,0,0.045,-0.1,ST,'metal',14);gc(g,0.03,0.03,0,0.045,0.1,0x24262a,'metal',14);gb(g,0.04,0.05,0.075,0,0.0,-0.1,ST,'metal');
+  gb(g,0.003,0.018,0.05,0.0275,0.05,-0.07,0x08090a);gc(g,0.02,0.22,0,0.045,-0.38,ST,'metal',12);for(let i=0;i<4;i++) gc(g,0.0215,0.007,0,0.045,-0.3-i*0.045,KC.dk,'metal',12);
+  for(let i=0;i<6;i++) gb(g,0.003,0.012,0.01,0.0205,0.045,-0.29-i*0.028,0x08090a);gc(g,0.0085,0.03,0,0.045,-0.505,KC.steel,'metal',8);gb(g,0.022,0.026,0.01,0,0.074,-0.49,KC.dk,'metal');gb(g,0.005,0.016,0.006,0,0.07,-0.49,0x0a0a0a);
+  gb(g,0.02,0.02,0.012,0,0.076,-0.06,KC.dk,'metal');gb(g,0.004,0.014,0.004,0,0.092,-0.06,KC.dk,'metal');
+  const hd=new THREE.Group();hd.position.set(0.04,0.047,-0.09);g.add(hd);gb(hd,0.022,0.012,0.016,0,0,0,KC.steel,'metal');gb(hd,0.012,0.016,0.012,0.012,0,0,KC.steel,'metal');ud.handle=hd;ud.handleTravel=0.09;
+  const mag=gmag(g,0,-0.024,-0.1,0.03,0.068,0.19,5,0,0x2b2e33,'metal',0x1a1b1e,1.12);gfinish(g,mag);ud.magMount=g;ud.magPull=0.3;ud.pouchOff=[-0.1,-0.4,0.0];
+  const grip=new THREE.Group();grip.position.set(0,0.015,0.015);grip.rotation.x=-0.12;g.add(grip);gb(grip,0.034,0.115,0.042,0,-0.055,0,0x17181a,'poly');for(let i=0;i<5;i++) gb(grip,0.0355,0.002,0.03,0,-0.02-i*0.018,0,0x0a0a0b,'poly');
+  gb(g,0.026,0.005,0.06,0,-0.01,-0.03,ST,'metal');gb(g,0.008,0.02,0.006,0,0.005,-0.015,KC.steel,'metal',[-0.2,0,0]);
+  for(const sx of [-1,1]){gb(g,0.006,0.006,0.32,sx*0.021,0.045,0.27,KC.gray,'metal');gb(g,0.006,0.006,0.3,sx*0.021,-0.012,0.28,KC.gray,'metal');gb(g,0.006,0.06,0.006,sx*0.021,0.016,0.43,KC.gray,'metal');}
+  gb(g,0.016,0.13,0.045,0,0.0,0.45,0x2b2e33,'metal');gb(g,0.018,0.118,0.012,0,0.0,0.47,0x17181a,'poly');
+  Object.assign(ud,{muz:[0,0.045,-0.52],eject:[0.03,0.05,-0.07],sight:0.085,lh:[0.0,-0.012,-0.3],rh:[0.0,-0.045,0.018],handleHand:[0.045,0.047,-0.09],handlePull:0.09,type:'mag',lock:1,vs:0.62,ts:1.1});},
+ // ---------- MG42 ----------
+ G_LMG(g){const ud=g.userData,ST=0x3a3f46;
+  gb(g,0.07,0.07,0.5,0,0.035,-0.1,ST,'metal');gb(g,0.074,0.012,0.5,0,0.0,-0.1,0x2a2d32,'metal');
+  const cover=new THREE.Group();cover.position.set(0,0.07,-0.3);g.add(cover);ud.cover=cover;gb(cover,0.07,0.034,0.24,0,0.017,0.12,0x41464e,'metal');gb(cover,0.02,0.01,0.05,0,0.038,0.1,KC.steel,'metal');gb(cover,0.074,0.006,0.24,0,0.0,0.12,0x2a2d32,'metal');
+  gb(g,0.058,0.012,0.2,0,0.075,-0.2,0x14151a,'metal');gb(g,0.03,0.012,0.02,0.0,0.081,-0.2,KC.steel,'metal');
+  gc(g,0.0315,0.5,0,0.04,-0.6,0x33383f,'metal',16);for(let a=0;a<14;a++){const an=a*Math.PI*2/14;for(let k=0;k<8;k++){gb(g,0.011,0.011,0.012,Math.cos(an)*0.032,0.04+Math.sin(an)*0.032,-0.42-k*0.055,0x050506,null,[0,0,an]);}}
+  gc(g,0.026,0.07,0,0.04,-0.865,0x1f2227,'metal',14,0.034);gc(g,0.0095,0.012,0,0.04,-0.9,0x050506,null,8);gb(g,0.034,0.034,0.008,0,0.088,-0.84,KC.dk,'metal');gb(g,0.006,0.02,0.006,0,0.1,-0.84,KC.dk,'metal');
+  gb(g,0.02,0.03,0.012,0,0.092,-0.12,KC.dk,'metal');gb(g,0.004,0.018,0.012,0,0.106,-0.12,KC.steel,'metal');
+  for(const sx of [-1,1]){gb(g,0.006,0.006,0.3,sx*0.03,-0.02,-0.55,KC.gray,'metal',[0.1,0,0]);gb(g,0.012,0.006,0.02,sx*0.03,-0.06,-0.7,KC.dk,'metal');}
+  gb(g,0.058,0.096,0.32,0,-0.01,0.35,KC.wood,'wood');gb(g,0.054,0.07,0.1,0,0.012,0.15,KC.wood,'wood');gb(g,0.062,0.14,0.012,0,-0.02,0.516,KC.dk,'metal');
+  const grip=new THREE.Group();grip.position.set(0,-0.03,0.04);grip.rotation.x=-0.22;g.add(grip);gb(grip,0.036,0.11,0.045,0,-0.05,0,0x1a1b1e,'poly');gb(g,0.026,0.005,0.07,0,-0.06,-0.005,ST,'metal');gb(g,0.008,0.02,0.006,0,-0.045,-0.02,KC.steel,'metal',[-0.2,0,0]);
+  const hd=new THREE.Group();hd.position.set(0.045,0.045,-0.1);g.add(hd);gb(hd,0.03,0.014,0.02,0,0,0,KC.steel,'metal');gb(hd,0.012,0.02,0.022,0.018,0,0,KC.dk,'metal');ud.handle=hd;ud.handleTravel=0.12;
+  const belt=new THREE.Group();g.add(belt);ud.belt=belt;gb(belt,0.085,0.15,0.2,-0.1,-0.06,-0.1,KC.oliveD,'metal');gb(belt,0.088,0.012,0.205,-0.1,0.02,-0.1,KC.olive,'metal');gb(belt,0.02,0.008,0.05,-0.1,0.03,-0.1,KC.steel,'metal');
+  ud.rounds=[];for(let i=0;i<9;i++){const z=-0.17+i*0.021;const l=gb(belt,0.052,0.016,0.012,-0.058,0.068,z,0x6a6f77,'metal');const b=gc(belt,0.0048,0.05,-0.054,0.068,z,KC.brass,'metal',6,undefined,[0,Math.PI/2,0]);gb(belt,0.006,0.006,0.006,-0.03,0.068,z,0xb87333,'metal');ud.rounds.push([l,b]);}
+  for(let i=0;i<6;i++) gb(belt,0.02,0.036,0.012,-0.092,0.044+0.0*i,-0.17+i*0.021,0x6a6f77,'metal',[0,0,-0.5]);
+  Object.assign(ud,{muz:[0,0.04,-0.92],eject:[0.04,0.035,-0.05],sight:0.1,lh:[0.0,-0.045,-0.45],rh:[0.0,-0.045,0.045],coverLatch:[0.0,0.095,-0.12],beltGrab:[-0.1,0.07,-0.1],handleHand:[0.045,0.045,-0.1],handlePull:0.12,pouchOff:[-0.25,-0.3,0.15],type:'belt',lock:1,vs:0.5,ts:0.95});},
+ // ---------- Kar98k ----------
+ G_BOLT(g){const ud=g.userData,ST=0x2f333a;
+  gb(g,0.04,0.075,0.14,0,0.004,0.1,KC.wood,'wood');gb(g,0.04,0.105,0.2,0,-0.02,0.255,KC.wood,'wood',[0.1,0,0]);gb(g,0.043,0.012,0.2,0,0.025,0.255,KC.woodD,'wood',[0.1,0,0]);gb(g,0.046,0.125,0.012,0,-0.02,0.358,KC.dk,'metal',[0.1,0,0]);
+  gb(g,0.04,0.062,0.56,0,0.0,-0.3,KC.wood,'wood');gb(g,0.035,0.04,0.12,0,0.025,-0.55,KC.wood,'wood');gb(g,0.032,0.044,0.016,0,0.012,-0.628,KC.steel,'metal');
+  gb(g,0.034,0.044,0.2,0,0.043,-0.02,ST,'metal');gb(g,0.03,0.006,0.17,0,0.066,-0.02,0x23262b,'metal');gb(g,0.012,0.006,0.02,0.012,0.03,0.07,KC.dk,'metal');
+  gc(g,0.0095,0.66,0,0.05,-0.45,0x25282d,'metal',10);gc(g,0.012,0.02,0,0.05,-0.29,KC.steel,'metal',10);gc(g,0.012,0.02,0,0.05,-0.5,KC.steel,'metal',10);gc(g,0.0125,0.025,0,0.05,-0.62,KC.steel,'metal',10);
+  gb(g,0.03,0.014,0.07,0,0.07,-0.2,KC.dk,'metal',[-0.15,0,0]);gb(g,0.012,0.008,0.02,0,0.077,-0.22,KC.steel,'metal');gc(g,0.0125,0.015,0,0.068,-0.77,KC.dk,'metal',8);gb(g,0.004,0.018,0.004,0,0.08,-0.77,KC.dk,'metal');
+  gb(g,0.03,0.006,0.09,0,-0.04,0.0,KC.steel,'metal');gb(g,0.026,0.005,0.07,0,-0.034,0.055,ST,'metal');gb(g,0.007,0.02,0.006,0,-0.028,0.015,KC.steel,'metal',[-0.2,0,0]);gb(g,0.008,0.014,0.01,0,-0.0,-0.52,KC.steel,'metal');
+  const bolt=new THREE.Group();bolt.position.set(0,0.05,0.0);g.add(bolt);ud.bolt=bolt;ud.boltTravel=0.12;gc(bolt,0.0105,0.11,0,0,0.02,0x8d949f,'metal',10);gc(bolt,0.007,0.02,0,0,0.085,0x6b7079,'metal',8);
+  const hd=new THREE.Group();hd.position.set(0,0,0.045);hd.rotation.z=-0.3;bolt.add(hd);ud.handle=hd;gb(hd,0.075,0.009,0.011,0.04,0,0,KC.steel,'metal');const kn=gb(hd,0.017,0.017,0.017,0.086,0,0,KC.steel,'metal');ud.knob=kn;
+  const clip=new THREE.Group();g.add(clip);ud.clip=clip;gb(clip,0.03,0.003,0.075,0,0,0,KC.steel,'metal');for(let i=0;i<5;i++) gc(clip,0.0045,0.07,0,0.04,-0.03+i*0.015,KC.brass,'metal',6,undefined,[Math.PI/2,0,0]);
+  Object.assign(ud,{muz:[0,0.05,-0.8],eject:[0.025,0.06,0.0],sight:0.075,lh:[0,-0.02,-0.33],rh:[0.0,-0.03,0.048],knobRest:[0.085,0.05,0.045],pouchOff:[-0.2,-0.36,0.0],type:'clip',vs:0.52,ts:1.0});},
+ // ---------- M1 巴祖卡 ----------
+ G_BAZ(g){const ud=g.userData,OL=0x4f5a34;
+  gc(g,0.037,1.35,0,0.07,-0.4,OL,'metal',18);gc(g,0.037,0.12,0,0.07,0.34,OL,'metal',18,0.053);gc(g,0.046,0.06,0,0.07,-1.08,OL,'metal',18,0.037);
+  for(const z of [-0.75,-0.25,0.18]) gc(g,0.04,0.012,0,0.07,z,0x2d3320,'metal',18);for(const z of [-1.04,0.38]) gc(g,0.047,0.01,0,0.07,z,0x2d3320,'metal',18);
+  gb(g,0.032,0.11,0.04,0,0.0,0.0,KC.wood,'wood',[-0.15,0,0]);gb(g,0.03,0.095,0.036,0,0.0,-0.4,KC.wood,'wood',[0.1,0,0]);gb(g,0.026,0.005,0.07,0,-0.056,-0.025,KC.dk,'metal');gb(g,0.008,0.02,0.006,0,-0.04,-0.025,KC.steel,'metal',[-0.2,0,0]);
+  gb(g,0.01,0.012,0.04,0,0.0,0.0,KC.dk,'metal');
+  for(const sx of [-1,1]){gb(g,0.005,0.005,0.2,sx*0.032,0.02,0.42,KC.gray,'metal',[0.1,0,0]);gb(g,0.005,0.07,0.005,sx*0.034,-0.005,0.52,KC.gray,'metal');}gb(g,0.1,0.008,0.012,0,-0.04,0.53,KC.dk,'metal');
+  gb(g,0.004,0.06,0.03,-0.048,0.115,-0.1,KC.dk,'metal');gc(g,0.012,0.004,-0.048,0.14,-0.1,KC.steel,'metal',10,undefined,[0,Math.PI/2,0]);gb(g,0.01,0.016,0.012,0.048,0.108,-0.8,KC.dk,'metal');gb(g,0.004,0.018,0.004,0.048,0.12,-0.8,KC.dk,'metal');
+  const rk=new THREE.Group();g.add(rk);ud.rocket=rk;gc(rk,0.031,0.45,0,0,0,0x5c6638,'metal',12);gc(rk,0.003,0.12,0,0,-0.285,0x2a2d32,'metal',12,0.031);for(let i=0;i<4;i++){const an=i*Math.PI/2;gb(rk,0.003,0.05,0.07,Math.cos(an)*0.04,Math.sin(an)*0.04,0.18,0x3f4730,'metal',[0,0,an]);}gc(rk,0.02,0.04,0,0,0.25,0x1a1b1e,'metal',10);
+  Object.assign(ud,{muz:[0,0.07,-1.1],sight:0.15,lh:[0,0.0,-0.4],rh:[0.0,-0.005,0.0],pouchOff:[-0.25,-0.3,0.4],tubeRear:[0,0.07,0.62],type:'rocket',vs:0.42,ts:0.75});},
+ // ---------- T91 ----------
+ G_AR(g){const ud=g.userData,BK=0x2d3036,BLK=0x1f2125;
+  gb(g,0.04,0.07,0.17,0,0.02,-0.04,BK,'metal');gb(g,0.044,0.07,0.06,0,-0.012,-0.12,BK,'metal');gb(g,0.04,0.065,0.3,0,0.075,-0.05,0x34383f,'metal');gb(g,0.003,0.022,0.07,0.0205,0.077,-0.04,0x08090a);gb(g,0.004,0.012,0.02,0.0215,0.05,0.025,KC.steel,'metal');
+  gb(g,0.02,0.01,0.17,0,0.1,-0.02,0x34383f,'metal');gb(g,0.02,0.05,0.012,0,0.12,-0.1,0x34383f,'metal');gb(g,0.022,0.048,0.012,0,0.125,0.04,0x34383f,'metal');gb(g,0.024,0.014,0.17,0,0.152,-0.03,0x3a3e45,'metal');gb(g,0.022,0.014,0.012,0,0.158,0.03,BLK,'metal');gb(g,0.004,0.022,0.004,0,0.17,0.03,BLK,'metal');
+  const bolt=new THREE.Group();g.add(bolt);ud.bolt=bolt;ud.boltTravel=0.06;gb(bolt,0.004,0.024,0.05,0.0198,0.078,-0.055,0xb7bcc6,'metal');
+  const ch=new THREE.Group();ch.position.set(0,0.108,0.065);g.add(ch);ud.handle=ch;gb(ch,0.03,0.012,0.03,0,0,0,KC.blk,'metal');gb(ch,0.012,0.02,0.01,0,0.012,0.012,KC.blk,'metal');ud.handleTravel=0.07;
+  gc(g,0.0295,0.26,0,0.063,-0.31,BLK,'poly',12);for(let i=0;i<7;i++) gb(g,0.0045,0.016,0.02,0,0.063+0.0305,-0.2-i*0.03,0x0a0a0c,'poly');gc(g,0.0295,0.015,0,0.063,-0.44,0x34383f,'metal',12);
+  gb(g,0.022,0.075,0.022,0,0.1,-0.46,0x34383f,'metal');gb(g,0.008,0.05,0.008,0,0.14,-0.46,BLK,'metal');gb(g,0.022,0.008,0.012,0,0.17,-0.46,BLK,'metal');gc(g,0.0065,0.12,0,0.063,-0.53,0x23262a,'metal',8);gc(g,0.0115,0.06,0,0.063,-0.62,0x2a2d32,'metal',10);for(let i=0;i<4;i++){const an=i*Math.PI/2+0.78;gb(g,0.003,0.01,0.04,Math.cos(an)*0.0118,0.063+Math.sin(an)*0.0118,-0.62,0x050506,null,[0,0,an]);}
+  gc(g,0.0165,0.2,0,0.065,0.2,KC.gray,'metal',10);gb(g,0.04,0.088,0.17,0,0.04,0.27,0x25272b,'poly');gb(g,0.043,0.098,0.014,0,0.032,0.365,KC.rub,'poly');gb(g,0.044,0.012,0.12,0,0.09,0.28,0x25272b,'poly');
+  const grip=new THREE.Group();grip.position.set(0,-0.005,0.045);grip.rotation.x=-0.32;g.add(grip);gb(grip,0.034,0.105,0.044,0,-0.05,0,BLK,'poly');for(let i=0;i<3;i++) gb(grip,0.036,0.012,0.004,0,-0.025-i*0.022,-0.023,0x0a0a0b,'poly');
+  gb(g,0.026,0.005,0.07,0,-0.026,-0.01,BK,'metal');gb(g,0.008,0.022,0.006,0,-0.01,-0.012,KC.steel,'metal',[-0.2,0,0]);
+  const mag=gmag(g,0,-0.026,-0.125,0.026,0.058,0.17,6,0.05,BK,'metal',0x1a1b1e,1.12);gfinish(g,mag);ud.magMount=g;ud.magPull=0.28;ud.pouchOff=[-0.12,-0.4,0.0];
+  Object.assign(ud,{muz:[0,0.063,-0.66],eject:[0.022,0.078,-0.04],sight:0.17,lh:[0,-0.0,-0.3],rh:[0.0,-0.04,0.045],handleHand:[0,0.115,0.065],handlePull:0.07,type:'mag',lock:1,vs:0.58,ts:1.0});},
+ // ---------- 巴雷特 M82 ----------
+ G_SNP(g){const ud=g.userData,BK=0x3a3d33,DK=0x25272b;
+  gb(g,0.066,0.085,0.55,0,0.045,-0.12,BK,'metal');gb(g,0.058,0.06,0.3,0,-0.012,0.12,0x2f322a,'metal');gb(g,0.003,0.03,0.07,0.0335,0.06,-0.1,0x08090a);
+  gb(g,0.03,0.012,0.5,0,0.093,-0.12,DK,'metal');for(let i=0;i<10;i++) gb(g,0.034,0.006,0.01,0,0.1,-0.34+i*0.045,DK,'metal');
+  gc(g,0.0195,0.55,0,0.06,-0.66,0x2c3034,'metal',14);for(let i=0;i<8;i++) gc(g,0.0215,0.012,0,0.06,-0.45-i*0.06,0x1f2226,'metal',14);
+  gb(g,0.058,0.052,0.14,0,0.06,-1.0,0x1c1f23,'metal');for(const sx of [-1,1]) for(let i=0;i<3;i++) gb(g,0.004,0.03,0.014,sx*0.03,0.06,-1.04+i*0.03,0x050506);gb(g,0.03,0.02,0.004,0,0.06,-1.075,0x050506);
+  gc(g,0.022,0.34,0,0.145,-0.14,0x1e2024,'metal',16);gc(g,0.034,0.075,0,0.145,-0.31,0x1e2024,'metal',16,0.022);gc(g,0.0285,0.05,0,0.145,0.05,0x1e2024,'metal',16,0.022);gc(g,0.0295,0.01,0,0.145,0.077,KC.rub,'poly',16);
+  const lens=new THREE.Mesh(new THREE.CircleGeometry(0.031,16),new THREE.MeshBasicMaterial({color:0x2a60c0,transparent:true,opacity:0.85}));lens.position.set(0,0.145,-0.349);lens.rotation.y=Math.PI;g.add(lens);
+  gb(g,0.022,0.022,0.028,0,0.173,-0.12,0x1e2024,'metal');gb(g,0.022,0.022,0.028,0.032,0.145,-0.12,0x1e2024,'metal');for(const z of [-0.06,-0.22]) gb(g,0.04,0.034,0.03,0,0.117,z,DK,'metal');
+  gb(g,0.014,0.04,0.12,0,0.118,0.02,DK,'metal');
+  const mag=gmag(g,0,-0.03,-0.05,0.04,0.11,0.12,4,0,0x3a3d33,'metal',0x1a1b1e,1.1);gfinish(g,mag);ud.magMount=g;ud.magPull=0.25;ud.pouchOff=[-0.1,-0.4,0.0];
+  const grip=new THREE.Group();grip.position.set(0,-0.025,0.06);grip.rotation.x=-0.26;g.add(grip);gb(grip,0.038,0.12,0.05,0,-0.06,0,0x1c1d20,'poly');gb(g,0.03,0.006,0.08,0,-0.04,-0.01,0x2c3034,'metal');gb(g,0.008,0.022,0.006,0,-0.025,-0.012,KC.steel,'metal',[-0.2,0,0]);
+  gb(g,0.056,0.1,0.26,0,0.006,0.38,0x24262a,'poly');gb(g,0.058,0.13,0.016,0,0.0,0.52,KC.rub,'poly');gb(g,0.04,0.028,0.13,0,0.07,0.34,0x1c1d20,'poly');gb(g,0.03,0.04,0.12,0,-0.08,0.36,0x24262a,'poly');
+  for(const sx of [-1,1]){gb(g,0.008,0.008,0.4,sx*0.04,-0.005,-0.58,KC.gray,'metal',[0.07,0,0]);gb(g,0.016,0.008,0.03,sx*0.04,-0.04,-0.76,KC.dk,'metal');}
+  const bolt=new THREE.Group();g.add(bolt);ud.bolt=bolt;ud.boltTravel=0.1;gb(bolt,0.004,0.034,0.07,0.0338,0.058,-0.095,0xb7bcc6,'metal');
+  const hd=new THREE.Group();hd.position.set(0.04,0.075,-0.04);g.add(hd);ud.handle=hd;ud.handleTravel=0.1;gb(hd,0.04,0.014,0.02,0.018,0,0,KC.steel,'metal');gb(hd,0.014,0.022,0.018,0.04,0,0,KC.dk,'metal');
+  Object.assign(ud,{muz:[0,0.06,-1.07],eject:[0.034,0.06,-0.09],sight:0.145,scope:1,lh:[0,-0.03,-0.35],rh:[0.0,-0.05,0.06],handleHand:[0.05,0.075,-0.04],handlePull:0.1,type:'mag',lock:1,vs:0.46,ts:0.9});},
+ // ---------- 雷明登 870 ----------
+ G_SG(g){const ud=g.userData,BL2=0x2b2e33;
+  gb(g,0.038,0.062,0.2,0,0.035,-0.04,BL2,'metal');gb(g,0.003,0.022,0.06,0.0195,0.04,-0.03,0x08090a);gb(g,0.028,0.004,0.06,0,0.003,-0.05,0x08090a);
+  const bolt=new THREE.Group();g.add(bolt);ud.bolt=bolt;ud.boltTravel=0.07;gb(bolt,0.004,0.02,0.04,0.0198,0.042,-0.03,0xb7bcc6,'metal');
+  gc(g,0.0125,0.52,0,0.05,-0.4,BL2,'metal',12);gb(g,0.012,0.005,0.52,0,0.0655,-0.4,0x1d1f23,'metal');gb(g,0.004,0.008,0.004,0,0.072,-0.64,KC.brass,'metal',null,true);
+  gc(g,0.0115,0.44,0,0.022,-0.38,BL2,'metal',10);gc(g,0.0135,0.02,0,0.022,-0.6,0x1d1f23,'metal',10);
+  const pump=new THREE.Group();g.add(pump);ud.pump=pump;gb(pump,0.05,0.055,0.2,0,0.015,-0.3,KC.wood,'wood');gb(pump,0.054,0.012,0.012,0,0.015,-0.21,KC.dk,'metal');gb(pump,0.054,0.012,0.012,0,0.015,-0.39,KC.dk,'metal');for(let i=0;i<7;i++) gb(pump,0.052,0.002,0.008,0,0.043,-0.36+i*0.026,KC.woodD,'wood');
+  gb(g,0.04,0.078,0.13,0,0.012,0.12,KC.wood,'wood');gb(g,0.044,0.118,0.22,0,-0.01,0.3,KC.wood,'wood',[0.12,0,0]);gb(g,0.048,0.128,0.014,0,-0.012,0.415,KC.rub,'poly',[0.12,0,0]);
+  gb(g,0.026,0.005,0.07,0,-0.028,0.0,BL2,'metal');gb(g,0.006,0.022,0.006,0,-0.012,0.0,KC.steel,'metal',[-0.2,0,0]);gb(g,0.008,0.008,0.05,0,0.07,0.0,BL2,'metal');
+  const shell=new THREE.Group();g.add(shell);ud.shell=shell;gc(shell,0.0095,0.05,0,0,0,KC.red,'poly',10);gc(shell,0.0098,0.012,0,0,0.03,KC.brass,'metal',10);
+  Object.assign(ud,{muz:[0,0.05,-0.66],eject:[0.025,0.05,-0.04],sight:0.072,lh:[0,-0.012,-0.3],rh:[0.0,-0.03,0.01],portPos:[0,-0.01,-0.06],pouchOff:[-0.25,-0.3,0.0],type:'shell',vs:0.54,ts:1.0});},
+ // ---------- M79 ----------
+ G_GL(g){const ud=g.userData,ST=0x2e3238;
+  gb(g,0.045,0.07,0.17,0,0.025,-0.02,ST,'metal');gb(g,0.04,0.04,0.12,0,0.0,0.0,ST,'metal');
+  const barrel=new THREE.Group();barrel.position.set(0,0.05,-0.075);g.add(barrel);ud.barrel=barrel;gc(barrel,0.0225,0.4,0,0,-0.2,0x31353b,'metal',16);gb(barrel,0.05,0.05,0.1,0,0,0.04,ST,'metal');gc(barrel,0.016,0.004,0,0,-0.402,0x050506,null,12);
+  gb(barrel,0.004,0.016,0.006,0,0.03,-0.38,KC.dk,'metal');gb(barrel,0.01,0.01,0.02,0.0,0.026,-0.38,KC.dk,'metal');for(let i=0;i<2;i++) gc(barrel,0.0235,0.012,0,0,-0.12-i*0.14,0x23262b,'metal',16);
+  gb(g,0.048,0.05,0.2,0,-0.002,-0.14,KC.wood,'wood');gb(g,0.04,0.09,0.22,0,0.0,0.22,KC.wood,'wood',[0.08,0,0]);gb(g,0.044,0.1,0.012,0,-0.005,0.335,KC.rub,'poly',[0.08,0,0]);gb(g,0.04,0.035,0.08,0,0.012,0.1,KC.wood,'wood');
+  gb(g,0.026,0.005,0.07,0,-0.03,-0.005,ST,'metal');gb(g,0.007,0.02,0.006,0,-0.014,0.0,KC.steel,'metal',[-0.2,0,0]);gb(g,0.01,0.02,0.04,0.026,0.03,-0.05,KC.steel,'metal');gb(g,0.01,0.012,0.012,0,0.052,0.045,KC.steel,'metal',[0.3,0,0]);
+  gb(g,0.004,0.07,0.012,-0.03,0.088,-0.12,KC.dk,'metal');gb(g,0.004,0.01,0.03,-0.03,0.056,-0.12,KC.dk,'metal');gb(g,0.01,0.012,0.012,-0.03,0.124,-0.12,KC.steel,'metal');
+  const gr=new THREE.Group();g.add(gr);ud.grenade=gr;gc(gr,0.02,0.07,0,0,0,0x4f5a34,'metal',12);gc(gr,0.0205,0.025,0,0,0.045,KC.brass,'metal',12);gc(gr,0.003,0.03,0,0,-0.05,0x3a4226,'metal',12,0.02);
+  Object.assign(ud,{muz:[0,0.05,-0.48],sight:0.125,lh:[0,-0.008,-0.14],rh:[0.0,-0.03,0.0],latchPos:[0.03,0.03,-0.05],breechPos:[0,0.085,-0.02],pouchOff:[-0.25,-0.3,0.15],type:'break',vs:0.66,ts:1.1});}
 };
-const GMODEL_CACHE={};
-function gunModelRaw(key){const g=new THREE.Group();(GUNMODEL[key]||GUNMODEL.G_AR)(g);return g;}
-// 第一人稱：槍＋兩隻手（袖子顏色跟你的衣服一樣）
-function gunViewModel(key){const root=new THREE.Group();const g=gunModelRaw(key);g.scale.setScalar(key==='G_AR'?0.78:0.56);root.add(g);root.userData=g.userData;const ud=g.userData;
-  const skin=gmat(0xd9a77c),sleeve=gmat(new THREE.Color(P.color||'#3a6aa8').getHex());
-  const arm=(hx,hy,hz,ax,ay,az,rx,ry)=>{const a=new THREE.Group();a.position.set(hx,hy,hz);g.add(a);const h=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.08,0.1),skin);a.add(h);const s=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.075,0.34),sleeve);s.userData.sl=1;s.position.set(ax,ay,az);s.rotation.set(rx,ry,0);a.add(s);return a;};
-  if(ud.pistol){arm(0.0,-0.05,0.05,0.07,-0.12,0.2,0.45,-0.35);arm(-0.035,-0.06,0.03,-0.12,-0.12,0.2,0.45,0.5);}
-  else{arm(0.0,-0.06,0.07,0.06,-0.13,0.23,0.5,-0.3);const lh=ud.lh||[0,-0.02,-0.3];arm(lh[0]-0.01,lh[1]-0.02,lh[2],-0.16,-0.12,0.16,0.4,0.85);}
-  const fl=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.09,0.09),new THREE.MeshBasicMaterial({color:0xffd070,transparent:true,opacity:0.95}));const mu=ud.muz||[0,0.04,-0.6];fl.position.set(mu[0],mu[1],mu[2]-0.05);fl.rotation.z=0.78;fl.visible=false;g.add(fl);root.userData.flash=fl;
-  const fl2=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.03,0.16),fl.material);fl2.position.copy(fl.position);fl2.position.z-=0.06;fl.add(fl2);fl2.position.set(0,0,-0.07);
-  root.userData.gun=g;return root;}
-// 第三人稱：玩家手上拿著的槍
-function gunThirdModel(key){const holder=new THREE.Group();const g=gunModelRaw(key);holder.add(g);g.rotation.z=Math.PI;g.scale.setScalar(1.15);g.position.y=0.06;holder.rotation.x=-Math.PI/2;holder.position.set(0,-0.7,-0.02);return holder;}
-const VG2={ads:0,kick:0,key:null,model:null};
+const GUNREST_KEYS=['mag','bolt','handle','cover','belt','pump','barrel','clip','rocket','grenade','shell','knob'];
+function gunModelRaw(key){const g=new THREE.Group();(GUNMODEL[key]||GUNMODEL.G_AR)(g);const ud=g.userData;ud.rest={};for(const k of GUNREST_KEYS){if(ud[k]&&ud[k].isObject3D) ud.rest[k]={p:ud[k].position.clone(),r:ud[k].rotation.clone()};}
+  for(const k of ['clip','rocket','grenade','shell']) if(ud[k]) ud[k].visible=false;ud.gun=g;return g;}
+// ---------- 世界裡的小道具：拔下來的彈匣、彈殼、彈鏈 ----------
+const BRASS_GEO=new THREE.CylinderGeometry(0.0045,0.0045,0.02,6),HULL_GEO=new THREE.CylinderGeometry(0.0095,0.0095,0.05,8),LINK_GEO=new THREE.BoxGeometry(0.012,0.006,0.018);
+function camPos(x,y,z){return new THREE.Vector3(x,y,z).applyQuaternion(camera.quaternion).add(eyePos());}
+function camDir(x,y,z){return new THREE.Vector3(x,y,z).applyQuaternion(camera.quaternion);}
+function worldProp(obj,sc,pos,vel,spin,life){obj.scale.setScalar(sc);obj.position.copy(pos);obj.rotation.set(rand(0,6),rand(0,6),rand(0,6));scene.add(obj);PARTS.push({m:obj,vx:vel.x,vy:vel.y,vz:vel.z,t:0,life:life||3.2,g:14,keep:true,floor:true,spin:spin||[rand(-9,9),rand(-9,9),rand(-9,9)]});}
+function ejectCase(kind,ud){if(!ud) return;const e=ud.eject;if(!e) return;const vs=ud.vs||0.56;const aim=VG2.ads>0.5;
+  const pos=camPos(aim?0.03:0.17+e[0]*vs,aim?-0.1:-0.13+e[1]*vs*0.5,-0.4+e[2]*vs);const v=camDir(rand(1.4,2.4),rand(1.2,2.2),rand(0.2,1.0));
+  let m;if(kind==='hull'){m=new THREE.Group();const a=new THREE.Mesh(HULL_GEO,gm(KC.red,'poly'));m.add(a);const b=new THREE.Mesh(new THREE.CylinderGeometry(0.0098,0.0098,0.012,8),gm(KC.brass,'metal'));b.position.y=-0.022;m.add(b);}
+  else if(kind==='link'){m=new THREE.Mesh(LINK_GEO,gm(0x6a6f77,'metal'));}
+  else m=new THREE.Mesh(BRASS_GEO,gm(KC.brass,'metal'));worldProp(m,kind==='hull'?1.1:1,pos,v,null,2.6);}
+function dropMag(ud){if(!ud.mag) return;const m=ud.mag.clone(true);m.visible=true;worldProp(m,(ud.vs||0.56)*0.9,camPos(0.12,-0.3,-0.45),camDir(rand(0.1,0.6),-1.2,rand(-0.2,0.3)),null,3.4);}
+function dropBelt(ud){if(!ud.belt) return;const m=ud.belt.clone(true);m.visible=true;worldProp(m,(ud.vs||0.5)*0.9,camPos(-0.2,-0.3,-0.5),camDir(-0.5,-1.0,0),null,3.6);}
+function dropClipEmpty(ud){const m=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.003,0.075),gm(KC.steel,'metal'));worldProp(m,0.9,camPos(0.0,-0.2,-0.4),camDir(0.3,-0.4,0.2),null,2.6);}
+// ---------- 第一人稱：雙手與動畫工具 ----------
+const _V3=new THREE.Vector3(),_ZAX=new THREE.Vector3(0,0,1),_D3=new THREE.Vector3();
+const ssm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const sg2=(t,a,b)=>ssm((t-a)/(b-a));
+const mix3=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k,p[2]+(q[2]-p[2])*k];
+function rackF(t,a,b){const m=a+(b-a)*0.55;return t<a?0:t<m?sg2(t,a,m):1-sg2(t,m,b);}
+function gpos(ud,o){ud.gun.updateMatrixWorld(true);o.getWorldPosition(_V3);return ud.gun.worldToLocal(_V3).toArray();}
+function setArm(a,p){a.hand.position.set(p[0],p[1],p[2]);const dx=a.sh[0]-p[0],dy=a.sh[1]-p[1],dz=a.sh[2]-p[2];const L0=Math.hypot(dx,dy,dz)||1,L=Math.min(L0,0.6);a.sl.position.set(p[0]+dx/L0*L*0.5,p[1]+dy/L0*L*0.5,p[2]+dz/L0*L*0.5);a.sl.scale.set(0.7,0.7,L);_D3.set(dx/L0,dy/L0,dz/L0);a.sl.quaternion.setFromUnitVectors(_ZAX,_D3);}
+function gunViewModel(key){const root=new THREE.Group();const g=gunModelRaw(key);const ud=g.userData;g.scale.setScalar(ud.vs||0.56);root.add(g);root.userData=ud;
+  const sleeveM=gm(new THREE.Color(P.color||'#3a6aa8').getHex(),null),skinM=gm(0xd9a77c,null);
+  const mk=(sh)=>{const hand=new THREE.Group();g.add(hand);const add=(w,h,d,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),skinM);q.position.set(x,y,z);hand.add(q);};add(0.055,0.05,0.075,0,0,0);add(0.054,0.022,0.04,0,-0.032,-0.02);add(0.018,0.024,0.056,0.032,0.0,-0.01);
+    const sl=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.07,1),sleeveM);sl.userData.sl=1;g.add(sl);return {hand,sl,sh};};
+  ud.R=mk([0.6,-1.2,1.8]);ud.L=mk([-0.8,-1.3,1.7]);
+  const fl=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.09,0.09),new THREE.MeshBasicMaterial({color:0xffd070,transparent:true,opacity:0.95}));const mu=ud.muz||[0,0.04,-0.6];fl.position.set(mu[0],mu[1],mu[2]-0.05);fl.rotation.z=0.78;fl.visible=false;g.add(fl);ud.flash=fl;
+  const fl2=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.03,0.16),fl.material);fl.add(fl2);fl2.position.set(0,0,-0.07);
+  return root;}
+function gunThirdModel(key){const holder=new THREE.Group();const g=gunModelRaw(key);const ud=g.userData;holder.add(g);g.rotation.z=Math.PI;g.scale.setScalar(ud.ts||1.15);g.position.y=0.06;holder.rotation.x=-Math.PI/2;holder.position.set(0,-0.7,-0.02);return holder;}
+const VG2={ads:0,kick:0,key:null,model:null,ev:{},shotT:-9,once(k,c,f){if(c&&!this.ev[k]){this.ev[k]=1;f();}}};
+const LOCKS=new Set(['G_PST','G_P38','G_SMG','G_AR','G_SNP','G_LMG']);
+function resetParts(ud){const R=ud.rest;for(const k in R){const o=ud[k];o.position.copy(R[k].p);o.rotation.copy(R[k].r);}if(ud.mag) ud.mag.visible=true;if(ud.belt) ud.belt.visible=true;for(const k of ['clip','rocket','grenade','shell']) if(ud[k]) ud[k].visible=false;}
+// ---------- 各種換彈動作（t：0~1）----------
+const RELOADS={
+ // 拔彈匣、丟開、從腰間拿新彈匣、裝上、（空槍才）拉槍機
+ mag(ud,t,empty,L,R){const rest=ud.rest.mag.p,pull=ud.magPull||0.28,po=ud.pouchOff||[-0.12,-0.4,0];let ox=0,oy=-pull*sg2(t,.26,.42);
+  const kP=sg2(t,.42,.5);ox+=po[0]*kP;oy+=(po[1]+pull)*kP;let oz=po[2]*kP;const kB=sg2(t,.66,.8);ox-=po[0]*kB;oy+=(-pull*0.9-po[1])*kB;oz-=po[2]*kB;oy+=pull*0.9*sg2(t,.8,.88);
+  ud.mag.position.set(rest.x+ox,rest.y+oy,rest.z+oz);ud.mag.visible=!(t>=.44&&t<.5);
+  VG2.once('drop',t>=.44,()=>{dropMag(ud);gunSnd('reload',0.8);});VG2.once('ins',t>=.86,()=>gunSnd('reload2'));
+  const rk=empty?rackF(t,.92,.99):0,m=.92+.07*.55,lockedPart=empty&&ud.lock?(t<m?1:1-sg2(t,m,.99)):0,off=Math.max(lockedPart,rk);
+  if(ud.bolt) ud.bolt.position.z=ud.rest.bolt.p.z+(ud.boltTravel||0.05)*off;if(ud.handle&&!ud.bolt) ud.handle.position.z=ud.rest.handle.p.z+(ud.handleTravel||0.08)*rk;if(ud.handle&&ud.bolt) ud.handle.position.z=ud.rest.handle.p.z+(ud.handleTravel||0.08)*rk;
+  VG2.once('rack',empty&&t>=m,()=>gunSnd('click',0.9));
+  const mb=gpos(ud,ud.magBaseObj);let h=mix3(L,mb,sg2(t,.1,.26));const hp=ud.handleHand||ud.lh;const tg=empty?[hp[0],hp[1],hp[2]+(ud.handlePull||0.06)*rk]:ud.lh;h=mix3(h,tg,sg2(t,.88,.92));h=mix3(h,ud.lh,sg2(t,.97,1));
+  L[0]=h[0];L[1]=h[1];L[2]=h[2];const bump=sg2(t,.04,.18)*(1-sg2(t,.9,1));return {rz:-0.42*bump,rx:-0.1*bump,py:(ud.pistol?0.13:0.1)*bump,px:-0.05*bump,pz:0.04*bump};},
+ // MG42：掀開上蓋、拿掉舊彈鏈、放入新彈鏈、蓋上、拉槍機
+ belt(ud,t,empty,L,R){const rb=ud.rest.belt.p,po=ud.pouchOff,cl=ud.coverLatch,open=-1.15;
+  const ang=open*(sg2(t,.1,.24)-sg2(t,.78,.86));ud.cover.rotation.x=ud.rest.cover.r.x+ang;
+  const away=sg2(t,.3,.42),back=sg2(t,.62,.78);let bx=-0.12*away,by=-0.22*away,bz=0;const k2=sg2(t,.42,.5);bx+=(po[0]+0.12)*k2;by+=(po[1]+0.22)*k2;bz+=po[2]*k2;bx-=po[0]*back;by-=po[1]*back;bz-=po[2]*back;
+  ud.belt.position.set(rb.x+bx,rb.y+by,rb.z+bz);ud.belt.visible=!(t>=.44&&t<.5);
+  VG2.once('open',t>=.18,()=>gunSnd('clank',0.7));VG2.once('drop',t>=.44,()=>{dropBelt(ud);gunSnd('reload',0.8);});VG2.once('close',t>=.84,()=>gunSnd('reload2'));
+  let h=mix3(L,mix3(cl,[cl[0],cl[1]+0.06,cl[2]+0.05],sg2(t,.1,.24)),sg2(t,.04,.1));const bg=gpos(ud,ud.belt);const grab=[bg[0]+0.0,bg[1]+0.1,bg[2]];h=mix3(h,grab,sg2(t,.26,.34));
+  h=mix3(h,grab,sg2(t,.5,.52));h=mix3(h,cl,sg2(t,.78,.86));const hh=ud.handleHand,rk=rackF(t,.9,.97);const hh2=[hh[0],hh[1],hh[2]+ud.handlePull*rk];
+  h=mix3(h,ud.lh,sg2(t,.88,.95));ud.handle.position.z=ud.rest.handle.p.z+ud.handlePull*rk;L[0]=h[0];L[1]=h[1];L[2]=h[2];
+  let r2=mix3(R,hh2,sg2(t,.86,.9));r2=mix3(r2,ud.rh,sg2(t,.97,1));R[0]=r2[0];R[1]=r2[1];R[2]=r2[2];VG2.once('rack',t>=.935,()=>gunSnd('click',0.9));
+  const bump=sg2(t,.04,.2)*(1-sg2(t,.9,1));return {rz:-0.2*bump,rx:-0.06*bump,py:0.1*bump,px:-0.04*bump,pz:0.03*bump};},
+ // Kar98k：拉開槍機、壓入 5 發彈夾、推回槍機
+ clip(ud,t,empty,L,R){const kn=gpos(ud,ud.knob),open=sg2(t,.08,.2)-sg2(t,.86,.94),back=sg2(t,.2,.34)-sg2(t,.74,.88);
+  ud.handle.rotation.z=ud.rest.handle.r.z+1.25*open;ud.bolt.position.z=ud.rest.bolt.p.z+ud.boltTravel*back;
+  VG2.once('open',t>=.2,()=>gunSnd('click',0.9));VG2.once('close',t>=.9,()=>gunSnd('reload2'));
+  const kn2=gpos(ud,ud.knob);let r=mix3(R,kn2,sg2(t,.02,.1)*(1-sg2(t,.94,1)));if(t>=.94) r=mix3(kn2,ud.rh,sg2(t,.94,1));R[0]=r[0];R[1]=r[1];R[2]=r[2];
+  const rf=ud.rest.mag?null:null;const po=ud.pouchOff,top=[0.0,0.095,0.0];const pouch=[ud.lh[0]+po[0],ud.lh[1]+po[1],ud.lh[2]+po[2]];
+  let h=mix3(L,pouch,sg2(t,.3,.42));h=mix3(h,[top[0],top[1]+0.04,top[2]],sg2(t,.44,.58));h=mix3(h,[top[0],top[1]+0.015,top[2]],sg2(t,.58,.68));h=mix3(h,ud.lh,sg2(t,.7,.8));
+  L[0]=h[0];L[1]=h[1];L[2]=h[2];const hasClip=t>=.36&&t<.7;ud.clip.visible=hasClip;if(hasClip){ud.clip.position.set(h[0],h[1]-0.01,h[2]);ud.clip.rotation.set(0,0,0);}
+  VG2.once('clipdrop',t>=.7,()=>{dropClipEmpty(ud);gunSnd('reload',0.8);});
+  const bump=sg2(t,.04,.2)*(1-sg2(t,.9,1));return {rz:-0.12*bump,rx:0.05*bump,py:0.08*bump,px:-0.03*bump,pz:0.03*bump};},
+ // 870：逐發把霰彈塞進底部裝填口，最後拉一下護木
+ shell(ud,t,empty,L,R){const po=ud.pouchOff,pouch=[ud.lh[0]+po[0],ud.lh[1]+po[1],ud.lh[2]+po[2]],port=ud.portPos;let h=ud.lh.slice();
+  const t0=.08,t1=.8,n=5,c=(t1-t0)/n;let showShell=false;
+  if(t>=t0&&t<t1){const u=((t-t0)%c)/c;const toPouch=sg2(u,0,.3),toPort=sg2(u,.3,.62),push=sg2(u,.62,.75)-sg2(u,.75,.9);
+    h=mix3(ud.lh,pouch,sg2(t,t0-.06,t0));h=mix3(pouch,port,toPort);h=mix3(h,[port[0],port[1]+0.03,port[2]+0.015],push);showShell=u<.76&&u>0.05;
+    const idx=Math.floor((t-t0)/c);VG2.once('s'+idx,u>.7,()=>gunSnd('click',0.6));}
+  else if(t<t0) h=mix3(ud.lh,pouch,sg2(t,.0,t0));else h=pouch;
+  const pump=rackF(t,.82,.95);if(t>=t1){h=mix3(pouch,[ud.lh[0],ud.lh[1],ud.lh[2]],sg2(t,.8,.84));h=[ud.lh[0],ud.lh[1],ud.lh[2]+0.1*pump];}
+  ud.pump.position.z=ud.rest.pump.p.z+0.1*pump;ud.bolt.position.z=ud.rest.bolt.p.z+ud.boltTravel*pump;VG2.once('pump',t>=.87,()=>gunSnd('click',0.9));
+  L[0]=h[0];L[1]=h[1];L[2]=h[2];ud.shell.visible=showShell;if(showShell){ud.shell.position.set(h[0],h[1]+0.01,h[2]);ud.shell.rotation.set(Math.PI/2*0,0,Math.PI/2);}
+  const bump=sg2(t,.04,.14)*(1-sg2(t,.9,1));return {rz:-0.5*bump,rx:0.25*bump,py:0.1*bump,px:-0.04*bump,pz:0.03*bump};},
+ // M79：折開槍管、退殼、塞入榴彈、闔上
+ break(ud,t,empty,L,R){const op=sg2(t,.14,.3)-sg2(t,.7,.86);ud.barrel.rotation.x=ud.rest.barrel.r.x-0.6*op;
+  VG2.once('open',t>=.2,()=>{gunSnd('clank',0.8);ejectCase('brass',ud);});VG2.once('close',t>=.86,()=>gunSnd('reload2'));
+  const po=ud.pouchOff,pouch=[ud.lh[0]+po[0],ud.lh[1]+po[1],ud.lh[2]+po[2]];const br=ud.breechPos;
+  let h=mix3(L,ud.latchPos,sg2(t,.04,.14));h=mix3(h,pouch,sg2(t,.3,.42));h=mix3(h,[br[0],br[1]+0.05,br[2]+0.0],sg2(t,.44,.58));h=mix3(h,[br[0],br[1]+0.0,br[2]-0.01],sg2(t,.58,.66));h=mix3(h,ud.lh,sg2(t,.82,.94));
+  L[0]=h[0];L[1]=h[1];L[2]=h[2];const has=t>=.38&&t<.68;ud.grenade.visible=has;if(has){ud.grenade.position.set(h[0],h[1],h[2]);ud.grenade.rotation.set(0,0,0);}
+  const bump=sg2(t,.04,.14)*(1-sg2(t,.9,1));return {rx:0.15*bump,rz:-0.1*bump,py:0.1*bump,px:-0.03*bump,pz:0.03*bump};},
+ // 巴祖卡：火箭彈從後面裝入
+ rocket(ud,t,empty,L,R){const po=ud.pouchOff,pouch=[ud.lh[0]+po[0],ud.lh[1]+po[1],ud.lh[2]+po[2]],rear=ud.tubeRear;let h=mix3(L,pouch,sg2(t,.0,.14));
+  const carry=sg2(t,.16,.42),ins=sg2(t,.42,.72);const rp=mix3(pouch,[rear[0],rear[1]+0.01,rear[2]+0.4],carry);const rp2=mix3(rp,[rear[0],rear[1],rear[2]-0.2],ins);
+  h=[rp2[0],rp2[1]-0.04,rp2[2]+0.2];if(t>=.72) h=mix3(h,[rear[0]-0.05,rear[1]+0.0,rear[2]],sg2(t,.72,.78));h=mix3(h,ud.lh,sg2(t,.84,.96));
+  const has=t>=.12&&t<.74;ud.rocket.visible=has;if(has){ud.rocket.position.set(rp2[0],rp2[1],rp2[2]);ud.rocket.rotation.set(0,0,0);}
+  VG2.once('ins',t>=.7,()=>gunSnd('reload2'));VG2.once('con',t>=.78,()=>gunSnd('click',0.9));L[0]=h[0];L[1]=h[1];L[2]=h[2];
+  const bump=sg2(t,.04,.14)*(1-sg2(t,.9,1));return {rx:0.12*bump,rz:-0.08*bump,py:0.1*bump,px:-0.04*bump,pz:0.04*bump};}
+};
+// 開槍後的槍機／泵動／栓動動作，以及空槍掛機
+function idleCycle(ud,gd,s,L,R,now){const f=now-VG2.shotT,key=DEF(s.id).key,locked=!!s.lock&&LOCKS.has(key);
+  if(ud.type==='clip'&&f>=0&&f<gd.cd){const u=f/gd.cd,lift=sg2(u,.1,.24)-sg2(u,.78,.9),back=sg2(u,.26,.46)-sg2(u,.55,.72);ud.handle.rotation.z=ud.rest.handle.r.z+1.25*lift;ud.bolt.position.z=ud.rest.bolt.p.z+ud.boltTravel*back;
+    VG2.once('ej',u>=.42,()=>{ejectCase('brass',ud);gunSnd('click',0.6);});const kn=gpos(ud,ud.knob);const k=sg2(u,.05,.14)*(1-sg2(u,.88,.96));const r=mix3(R,kn,k);R[0]=r[0];R[1]=r[1];R[2]=r[2];}
+  else if(ud.type==='shell'&&f>=0&&f<gd.cd){const u=f/gd.cd,pump=sg2(u,.22,.42)-sg2(u,.48,.66);ud.pump.position.z=ud.rest.pump.p.z+0.1*pump;ud.bolt.position.z=ud.rest.bolt.p.z+ud.boltTravel*pump;L[2]=ud.lh[2]+0.1*pump;
+    VG2.once('ej',u>=.38,()=>{ejectCase('hull',ud);gunSnd('click',0.6);});}
+  else if(ud.bolt&&f>=0&&f<0.1&&ud.type!=='clip'){ud.bolt.position.z=ud.rest.bolt.p.z+(ud.boltTravel||0.05)*Math.sin(Math.PI*f/0.1);}
+  if(ud.handle&&ud.type==='mag'&&ud.handleTravel&&f>=0&&f<0.1&&!ud.bolt) ud.handle.position.z=ud.rest.handle.p.z+ud.handleTravel*Math.sin(Math.PI*f/0.1);
+  if(locked&&ud.bolt) ud.bolt.position.z=ud.rest.bolt.p.z+(ud.boltTravel||0.05);
+  if(ud.type==='belt'&&ud.rounds){const n=Math.max(0,Math.min(9,Math.ceil(magOf(s)/gd.mag*9)));ud.rounds.forEach(([l,b],i)=>{l.visible=b.visible=i<n;});}}
 function gunVMTick(dt,s){const d=s&&DEF(s.id);const key=d&&d.gun&&W.guns?d.key:null;
-  if(key!==VG2.key){if(VG2.model){VM.g.remove(VG2.model);VG2.model=null;}VG2.key=key;if(key){VG2.model=gunViewModel(key);VM.g.add(VG2.model);}}
+  if(key!==VG2.key){if(VG2.model){VM.g.remove(VG2.model);VG2.model=null;}VG2.key=key;VG2.ev={};if(key){VG2.model=gunViewModel(key);VM.g.add(VG2.model);}}
   if(!key) return false;if(VM.item) VM.item.visible=false;VM.arm.visible=false;
-  const m=VG2.model,ud=m.userData;const aim=gunAiming();VG2.ads+=((aim?1:0)-VG2.ads)*Math.min(1,dt*12);VG2.kick=Math.max(0,VG2.kick-dt*9);
-  const a=VG2.ads;const sight=(ud.sight||0.1)*(VG2.key==='G_AR'?0.78:0.56);const hip=ud.pistol?[0.15,-0.17,-0.4]:[0.2,-0.17,-0.38];const ads=[0,-sight-0.005,-0.26];
-  m.position.set(hip[0]+(ads[0]-hip[0])*a,hip[1]+(ads[1]-hip[1])*a,hip[2]+(ads[2]-hip[2])*a+VG2.kick*0.05);m.traverse(o=>{if(o.userData&&o.userData.sl) o.visible=a<0.5;});
-  let rx=VG2.kick*0.09+0.07*(1-a),ry=(ud.pistol?0.1:0.22)*(1-a),rz=(ud.pistol?0.05:0.18)*(1-a);const rl=GUNSTATE.rl>0&&GUNSTATE.rlFor;if(rl){const g=gunDef(s);const t=1-GUNSTATE.rl/g.rl;const k=Math.sin(Math.min(1,t)*Math.PI);rx-=0.35*k;rz=0.55*k;if(ud.mag) ud.mag.position.y=-0.25*Math.sin(Math.min(1,t*2)*Math.PI);}else if(ud.mag) ud.mag.position.y=0;
+  const m=VG2.model,ud=m.userData,gd=gunDef(s);const aim=gunAiming();VG2.ads+=((aim?1:0)-VG2.ads)*Math.min(1,dt*12);VG2.kick=Math.max(0,VG2.kick-dt*9);
+  const a=VG2.ads,vs=ud.vs||0.56,sight=(ud.sight||0.1)*vs;const hip=ud.pistol?[0.15,-0.17,-0.4]:[0.19,-0.15,-0.33],adsP=[0,-sight-0.005,-0.26];
+  let px=hip[0]+(adsP[0]-hip[0])*a,py=hip[1]+(adsP[1]-hip[1])*a,pz=hip[2]+(adsP[2]-hip[2])*a+VG2.kick*0.05;
+  let rx=VG2.kick*0.09+0.07*(1-a),ry=(ud.pistol?0.1:0.22)*(1-a),rz=(ud.pistol?0.05:0.18)*(1-a);
+  resetParts(ud);const L=ud.lh.slice(),R=ud.rh.slice();const rl=GUNSTATE.rl>0&&GUNSTATE.rlFor;let fx=null;
+  if(rl){const t=Math.max(0,Math.min(1,1-GUNSTATE.rl/(GUNSTATE.rlT||gd.rl)));if(t<0.02) VG2.ev={};fx=RELOADS[ud.type](ud,t,!!GUNSTATE.rlEmpty,L,R);}
+  else{if(!VG2.ev.idle) VG2.ev={idle:1,...VG2.ev};idleCycle(ud,gd,s,L,R,performance.now()/1000);}
+  if(fx){const ka=1-a*0.7;rx+=(fx.rx||0)*ka;rz+=(fx.rz||0)*ka;py+=(fx.py||0);px+=(fx.px||0);pz+=(fx.pz||0);}
+  setArm(ud.R,R);setArm(ud.L,L);
+  m.position.set(px,py,pz);m.traverse(o=>{if(o.userData&&o.userData.sl) o.visible=a<0.5;});
   const sprint=P.sprint&&!aim&&!rl;if(sprint){ry+=0.5;rx-=0.25;}m.rotation.set(rx,ry,rz);
   ud.flash.visible=GUNSTATE.flash>0.02&&!P.ride;if(ud.flash.visible) ud.flash.rotation.z=Math.random()*3;
-  // 瞄準時不要晃
   VM.g.position.x*=(1-a);return true;}
 // 第三人稱：別人和自己手上的槍
 function thirdGun(model,heldId,pitch){const d=heldId&&DEF(heldId);const key=d&&d.gun&&W.guns?d.key:null;const pt=model.parts;
@@ -2732,7 +2937,7 @@ function liquidTick(dt){if(typeof isHost==='function'&&!isHost()) {LIQ.q.clear()
 
 // ================= 多人連線（房間代碼）=================
 const DIMS=['over','nether','sky'];
-const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130100'};
+const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130300'};
 const QS=new URLSearchParams(location.search);
 function mkCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++) s+=A[Math.floor(Math.random()*A.length)];return s;}
 function peerOpts(){const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
@@ -3747,7 +3952,7 @@ function tutCards(){const T=isTouch;const C=[];
   if(W.farm) C.push({h:'🌱 農場物語模組',ill:`<div class="tut-recipe" style="font-size:24px"><span>🚿</span>→<span>🌱</span>→<span>🥕</span>→<span>📦</span>→<span>💰</span></div>`,
     p:`① 家裡的箱子有工具和種子。② 用<b>鋤頭</b>把草地翻成田，種下種子。③ 每天用<b>澆水壺</b>澆水，作物每天早上長大（下雨不用澆）。④ 收成放進<b>出貨箱</b>，隔天早上變成錢。⑤ 沿著大馬路往東走是小鎮，對鎮民${T?'點一下':'按右鍵'}可以聊天、買東西、送禮。${T?'點畫面上方的<b>💰 金幣</b>':'按 <b>J</b>'}可以看農場手冊。`});
   if(W.guns) C.push({h:'🔫 槍械模組'+(W.war?'＋⚔️ 戰鬥模式':''),ill:`<div class="tut-recipe" style="font-size:24px"><span>🔫</span><span>🎯</span><span>🔄</span><span>💣</span><span>🚁</span></div>`,
-    p:(T?'拿著槍：<b>按住畫面或「使用」開槍</b>，<b>🎯</b> 瞄準（狙擊槍會開瞄準鏡），<b>🔄</b> 換彈。':'拿著槍：<b>左鍵開槍</b>（按住連發），<b>右鍵瞄準</b>（狙擊槍會開瞄準鏡），<b>R 換彈</b>。')+'子彈和槍可以在工作台做，或用<b>現代武器工作台</b>買。手榴彈、煙霧彈、閃光彈拿著按使用就會丟出去。吉普車、坦克、<b>防彈直升機</b>（有機槍，子彈打不穿）、<b>戰鬥機</b>（有機槍，加油門跑一段就會起飛）放在地上就能坐上去。'+(W.war?'<br>⚔️ 戰鬥模式：會出現<b>敵軍據點</b>（上方紅色標籤告訴你方向），打倒敵兵後站到旗子旁邊就能<b>佔領</b>；晚上可能有<b>敵軍夜襲</b>！':'')});
+    p:(T?'拿著槍：<b>按住畫面或「使用」開槍</b>，<b>🎯</b> 瞄準（狙擊槍會開瞄準鏡），<b>🔄</b> 換彈。':'拿著槍：<b>左鍵開槍</b>（按住連發），<b>右鍵瞄準</b>（狙擊槍會開瞄準鏡），<b>R 換彈</b>。')+'換彈是真的動作：拔彈匣、從腰間拿新彈匣裝上（空槍還要拉槍機）；MG42 換彈鏈、Kar98k 壓彈夾、霰彈槍一發一發裝。每種槍用自己的子彈，在<b>現代武器工作台</b>用鐵、銅和火藥做。手榴彈、煙霧彈、閃光彈拿著按使用就會丟出去。吉普車、坦克、<b>防彈直升機</b>（有機槍，子彈打不穿）、<b>戰鬥機</b>（有機槍，加油門跑一段就會起飛）放在地上就能坐上去。'+(W.war?'<br>⚔️ 戰鬥模式：會出現<b>敵軍據點</b>（上方紅色標籤告訴你方向），打倒敵兵後站到旗子旁邊就能<b>佔領</b>；晚上可能有<b>敵軍夜襲</b>！':'')});
   C.push({h:'找朋友一起玩、聊天',ill:T?tutPhone(['pause','chat','view'],[['⏸ 暫停 → 開放多人連線','left:8%;top:22%'],['💬 聊天　👁 換視角','left:8%;top:42%']]):tutPC([['Esc','left:10%;top:30%;width:44px;height:30px',1],['T','left:34%;top:30%;width:30px;height:30px',1],['F5','left:52%;top:30%;width:36px;height:30px',1],['H','left:72%;top:30%;width:30px;height:30px',1]],[['暫停','left:10%;top:12%'],['聊天','left:32%;top:12%'],['換視角','left:50%;top:12%'],['快捷鍵說明','left:66%;top:12%']]),
     p:`按<b>${T?'⏸':'Esc'}</b> 打開暫停選單，選「開放多人連線」會出現房間代碼，朋友輸入代碼就能進來一起玩（最多 4 人）。${T?'按 💬':'按 T'} 可以聊天。<br>想再看一次這個說明：暫停選單 →「📖 使用說明」。`});
   return C;}
@@ -3804,7 +4009,7 @@ function hitEnt(o,d,maxT,skipEid){let best=null;
 // ---- 開槍 ----
 function gunTrigger(){if(!gunHeld()) return;const s=held();const g=gunDef(s);if(GUNSTATE.cd>0||GUNSTATE.rl>0) return;
   if(magOf(s)<=0){gunSnd('click');GUNSTATE.cd=0.25;if(!gunReload()) toast(`沒有${nameOf(IT[g.ammo])}了`);return;}
-  if(W.mode!=='creative') s.mag--;GUNSTATE.cd=g.cd;GUNSTATE.shots++;if(typeof VG2!=='undefined') VG2.kick=Math.min(1.4,VG2.kick+(g.rec>0.05?1.3:0.7));const o=eyePos();const base=lookDir();const aim=gunAiming();const mv=Math.hypot(P.vx||0,P.vz||0)>1.5||!P.onGround;
+  if(W.mode!=='creative') s.mag--;if(s.mag===0&&LOCKS.has(DEF(s.id).key)) s.lock=true;GUNSTATE.cd=g.cd;GUNSTATE.shots++;VG2.shotT=performance.now()/1000;VG2.ev={};if(VG2.model&&!g.rocket&&!g.lob){const _ud=VG2.model.userData;if(_ud.type==='mag') ejectCase('brass',_ud);else if(_ud.type==='belt'){ejectCase('brass',_ud);if(Math.random()<0.5) ejectCase('link',_ud);}}if(typeof VG2!=='undefined') VG2.kick=Math.min(1.4,VG2.kick+(g.rec>0.05?1.3:0.7));const o=eyePos();const base=lookDir();const aim=gunAiming();const mv=Math.hypot(P.vx||0,P.vz||0)>1.5||!P.onGround;
   const spread=g.sp*(aim?0.35:1)*(mv?1.8:1)*(P.sneak?0.7:1)+(g.auto?Math.min(0.03,GUNSTATE.tAuto*0.004):0);
   const mz=o.clone().add(base.clone().multiplyScalar(0.8));mz.y-=0.18;muzzle(mz.x,mz.y,mz.z);gunSnd(g.snd);
   if(g.rocket||g.lob){const v=base.clone().multiplyScalar(g.rocket?38:24);if(g.lob) v.y+=3;launchProj({x:mz.x,y:mz.y,z:mz.z,vx:v.x,vy:v.y,vz:v.z,g:g.lob?14:0,pow:g.boom,trail:!!g.rocket,by:myId()});recoil(g,aim);renderHotbar();return;}
@@ -3821,8 +4026,8 @@ function shootRay(o,d,g,mz){const rng=g.rng||60;const r=rayCast(o,d,rng);const b
     return;}
   if(r&&r.id){const b=BL[r.id];puff(p[0],p[1],p[2],b&&b.tex?0xbbbbbb:0xcccccc,3,0.25);if(r.id===B.GLASS||(B.PANE&&r.id===B.PANE)){setB(r.x,r.y,r.z,0);playSnd('glass');}}}
 function gunReload(){const s=held();const g=gunDef(s);if(!g||GUNSTATE.rl>0) return false;if(magOf(s)>=g.mag) return true;const have=W.mode==='creative'?999:countItem(IT[g.ammo]);if(have<=0) return false;
-  GUNSTATE.rl=g.rl;GUNSTATE.rlFor=s;gunSnd('reload');return true;}
-function finishReload(){const s=GUNSTATE.rlFor;GUNSTATE.rlFor=null;if(!s) return;const g=gunDef(s);const need=g.mag-magOf(s);const have=W.mode==='creative'?need:Math.min(need,countItem(IT[g.ammo]));if(W.mode!=='creative') takeItem(IT[g.ammo],have);s.mag+=have;gunSnd('reload2');renderHotbar();}
+  GUNSTATE.rl=g.rl;GUNSTATE.rlT=g.rl;GUNSTATE.rlFor=s;GUNSTATE.rlEmpty=!!s.lock||magOf(s)<=0;VG2.ev={};return true;}
+function finishReload(){const s=GUNSTATE.rlFor;GUNSTATE.rlFor=null;if(!s) return;const g=gunDef(s);const need=g.mag-magOf(s);const have=W.mode==='creative'?need:Math.min(need,countItem(IT[g.ammo]));if(W.mode!=='creative') takeItem(IT[g.ammo],have);s.mag+=have;s.lock=false;renderHotbar();}
 // ---- 投擲物、火箭、榴彈 ----
 const GPROJ=[];const SMOKES=[];
 function launchProj(p){const geo=p.thr?new THREE.BoxGeometry(0.18,0.24,0.18):new THREE.BoxGeometry(0.16,0.16,0.5);const mat=new THREE.MeshLambertMaterial({color:p.thr==='smoke'?0x9a9a9a:p.thr==='flash'?0x2a2a2a:p.thr?0x4a5a2a:0x5a6a3a});
@@ -3977,7 +4182,7 @@ function buddyAI(e,dt){const a=e.ai;const st=budSt();let mode=st.mode;e.work=Mat
   return true;}
 
 // ================= 自動偵測並修復 BUG =================
-const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130100'};
+const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130300'};
 function diagLog(msg){try{DIAG.log.push({t:new Date().toISOString().slice(0,19),v:DIAG.ver,m:String(msg).slice(0,200)});if(DIAG.log.length>40) DIAG.log.shift();localStorage.setItem('mmvox_buglog',JSON.stringify(DIAG.log));}catch(e){}}
 function diagFree(x,y,z){return !collides(x,y,z);}
 function selfCheck(manual){const fixed=[];if(!running) return fixed;
