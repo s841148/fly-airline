@@ -1905,8 +1905,8 @@ function boxHit(x,y,z,w,h){return aabbHit(x,y,z,w,h);}
 function entPhys(e,dt){const w=e.w||0.25,h=e.h||0.25;const inW=BL[getB(e.x,e.y+h*0.4,e.z)].liquid;e.inWater=inW;
   if(e.fly){}else if(inW){e.vy=Math.max(e.vy-6*dt,-2);if(e.swim) e.vy+=14*dt;}else e.vy=Math.max(e.vy-(e.grav||28)*dt,-50);
   const fr=e.onGround?Math.pow(0.0005,dt):Math.pow(0.4,dt);if(e.kind!=='mob'){e.vx*=fr;e.vz*=fr;}
-  let nx=e.x+e.vx*dt;if(!boxHit(nx,e.y,e.z,w,h)) e.x=nx;else{e.bumped=true;e.vx=0;}
-  let nz=e.z+e.vz*dt;if(!boxHit(e.x,e.y,nz,w,h)) e.z=nz;else{e.bumped=true;e.vz=0;}
+  let nx=e.x+e.vx*dt;if(!boxHit(nx,e.y,e.z,w,h)) e.x=nx;else{e.bumped=true;e.bumpT=0.4;e.vx=0;}
+  let nz=e.z+e.vz*dt;if(!boxHit(e.x,e.y,nz,w,h)) e.z=nz;else{e.bumped=true;e.bumpT=0.4;e.vz=0;}
   let ny=e.y+e.vy*dt;if(!boxHit(e.x,ny,e.z,w,h)){e.y=ny;e.onGround=false;}else{if(e.vy<0){e.onGround=true;e.y=Math.floor(ny)+1;let k=0;while(boxHit(e.x,e.y,e.z,w,h)&&k++<8) e.y+=0.1;const b=BL[getB(e.x,e.y-0.5,e.z)];if(b&&b.half) e.y=Math.floor(e.y-0.5)+b.half;}e.vy=0;}
   if(e.y<-40) e.dead=true;}
 // ---- 掉落物 ----
@@ -2131,10 +2131,11 @@ function mobAI(e,dt){const T2=MOBS[e.type];const a=e.ai;if(T2.buddy&&buddyAI(e,d
   const sp=speed*(goal?goal[2]:0)*(e.baby?1.2:1)*(e.inWater?0.6:1);
   if(T2.fly){const ty=tgt?tgt.y+(T2.shoot?6:1.2):e.y+Math.sin(performance.now()/900+e.eid)*0.5;e.vy=clamp((ty-e.y)*1.2,-2,2);if(e.type==='bat'){if(a.t<=0){a.t=rand(0.5,2);a.tx=e.x+rand(-6,6);a.tz=e.z+rand(-6,6);a.ty=e.y+rand(-3,3);}e.vy=clamp(((a.ty||e.y)-e.y)*2,-3,3);mx=Math.sign((a.tx||e.x)-e.x)*0.8;mz=Math.sign((a.tz||e.z)-e.z)*0.8;e.yaw=Math.atan2(mx,mz);}
     e.vx+=(mx*sp*1.5-e.vx)*Math.min(1,dt*3);e.vz+=(mz*sp*1.5-e.vz)*Math.min(1,dt*3);}
-  else if(T2.hop||T2.hopper&&(mx||mz)){if(e.onGround){e.vx*=0.5;e.vz*=0.5;if(mx||mz){a.hop=(a.hop||0)-dt;if(a.hop<=0){a.hop=T2.hopper?rand(0.2,0.5):rand(0.6,1.4);e.vy=T2.hopper?5:6+e.size*0.5;e.vx=mx*sp*2.2;e.vz=mz*sp*2.2;if(!T2.hopper) playSnd('squish',0.4);}}}}
+  else if(T2.hop||T2.hopper&&(mx||mz)){if(e.onGround){e.vx*=0.5;e.vz*=0.5;if((e.bumped||e.bumpT>0)&&(mx||mz)){e.vy=9.2;e.vx=mx*sp*2.2;e.vz=mz*sp*2.2;e.bumpT=0;}if(mx||mz){a.hop=(a.hop||0)-dt;if(a.hop<=0){a.hop=T2.hopper?rand(0.2,0.5):rand(0.6,1.4);e.vy=T2.hopper?5:6+e.size*0.5;e.vx=mx*sp*2.2;e.vz=mz*sp*2.2;if(!T2.hopper) playSnd('squish',0.4);}}}}
   else{const kb=e.hurtT>0.25;if(!kb){e.vx+=(mx*sp*2-e.vx)*Math.min(1,dt*8);e.vz+=(mz*sp*2-e.vz)*Math.min(1,dt*8);}else{e.vx*=Math.pow(0.1,dt);e.vz*=Math.pow(0.1,dt);}
-    if((e.bumped&&(mx||mz)&&e.onGround)||(e.inWater&&(mx||mz))){e.vy=e.inWater?3:7.6;}if(T2.climb&&e.bumped&&(mx||mz)) e.vy=4;}
-  e.bumped=false;
+    if((e.bumped&&(mx||mz)&&e.onGround)||(e.inWater&&(mx||mz))){e.vy=e.inWater?3:9.2;}if(T2.climb&&e.bumped&&(mx||mz)) e.vy=4;}
+  if((T2.hop||T2.hopper)&&!T2.fly&&!e.onGround&&e.bumpT>0&&(mx||mz)){e.vx=mx*sp*2.2;e.vz=mz*sp*2.2;}
+  e.bumped=false;if(e.bumpT>0) e.bumpT-=dt;
   if(T2.float&&!e.onGround&&e.vy<-2) e.vy=-2;
   // 曬太陽燒起來
   if(T2.burn&&dayNow&&!e.inWater){const l=lightAt(e.x,e.y+1.6,e.z);if(l.s>0.95&&!WX.rain) e.fire=Math.max(e.fire||0,2);}
@@ -2942,7 +2943,7 @@ function liquidTick(dt){if(typeof isHost==='function'&&!isHost()) {LIQ.q.clear()
 
 // ================= 多人連線（房間代碼）=================
 const DIMS=['over','nether','sky'];
-const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130500'};
+const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130600'};
 const QS=new URLSearchParams(location.search);
 function mkCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++) s+=A[Math.floor(Math.random()*A.length)];return s;}
 function peerOpts(){const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
@@ -4187,7 +4188,7 @@ function buddyAI(e,dt){const a=e.ai;const st=budSt();let mode=st.mode;e.work=Mat
   return true;}
 
 // ================= 自動偵測並修復 BUG =================
-const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130500'};
+const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130600'};
 function diagLog(msg){try{DIAG.log.push({t:new Date().toISOString().slice(0,19),v:DIAG.ver,m:String(msg).slice(0,200)});if(DIAG.log.length>40) DIAG.log.shift();localStorage.setItem('mmvox_buglog',JSON.stringify(DIAG.log));}catch(e){}}
 function diagFree(x,y,z){return !collides(x,y,z);}
 function selfCheck(manual){const fixed=[];if(!running) return fixed;
