@@ -1478,7 +1478,7 @@ const SKY={day:[new THREE.Color(0x78a7ff),new THREE.Color(0xc0d8ff)],night:[new 
 function dayLight(){const t=(W.time%24000)/24000;const a=t*Math.PI*2;return clamp(0.5+Math.cos(a-Math.PI*0.5+Math.PI)*-0.9,0,1);}
 function updateSky(){const t=(W.time%24000)/24000;const sunA=t*Math.PI*2-Math.PI/2;
   if(W.dim==='nether'){skyMat.uniforms.top.value.copy(SKY.nether[0]);skyMat.uniforms.hor.value.copy(SKY.nether[1]);scene.fog.color.copy(SKY.nether[1]);LIGHT.sky.value=1;LIGHT.skyCol.value.set(1,0.7,0.6);LIGHT.minL.value=carryLight(0.25);sunM.visible=moonM.visible=false;stars.material.opacity=0;clouds.visible=false;hemi.intensity=0.5;sunL.intensity=0.2;return;}
-  sunM.visible=moonM.visible=true;clouds.visible=true;LIGHT.minL.value=carryLight(0.05);
+  sunM.visible=moonM.visible=true;clouds.visible=true;LIGHT.minL.value=carryLight(0.2);
   const sy=Math.sin(sunA+Math.PI/2*0)  ;const sunUp=Math.sin(t*Math.PI*2+Math.PI/2*0);
   // t=0 日出(6:00) t=0.25 正午 t=0.5 日落 t=0.75 午夜（跟原版一樣：0=早上6點）
   const el=Math.sin(t*Math.PI*2);const day=clamp(el*2.2+0.35,0,1);const set=clamp(1-Math.abs(el)*4,0,1)*(Math.cos(t*Math.PI*2)>-2?1:0);
@@ -1489,7 +1489,7 @@ function updateSky(){const t=(W.time%24000)/24000;const sunA=t*Math.PI*2-Math.PI
   {const sx=Math.cos(t*Math.PI*2),sy=Math.sin(t*Math.PI*2);const up=sy>0;const dir=up?[sx,sy,0.25]:[-sx,-sy,-0.25];const v=LIGHT.sunDir.value.set(dir[0],Math.max(0.08,dir[1]),dir[2]).normalize();
     LIGHT.sunStr.value=up?clamp(sy*3,0,1)*(WX.rain?0.25:1):clamp(-sy*3,0,1)*0.22*(WX.rain?0.2:1);LIGHT.sunCol.value.setRGB(1,0.88+0.1*clamp(sy*2,0,1),0.7+0.25*clamp(sy*2,0,1));if(!up) LIGHT.sunCol.value.setRGB(0.55,0.65,0.9);
     if(typeof shadowFollow==='function') shadowFollow(v);}
-  const sl=Math.max(0.12,day*(WX.rain?0.65:1));LIGHT.sky.value=sl;LIGHT.skyCol.value.setRGB(1,1-set*0.15,1-set*0.3);hemi.intensity=0.25+0.6*sl;sunL.intensity=0.15+0.6*sl;
+  const sl=Math.max(0.24,day*(WX.rain?0.65:1));LIGHT.sky.value=sl;LIGHT.skyCol.value.setRGB(1,1-set*0.15,1-set*0.3);hemi.intensity=0.25+0.6*sl;sunL.intensity=0.15+0.6*sl;
   const cp=camera.position;sky.position.copy(cp);stars.position.copy(cp);stars.material.opacity=clamp(1-day*1.6,0,1)*(WX.rain?0.2:1);
   const dx=Math.cos(t*Math.PI*2),dy=Math.sin(t*Math.PI*2);sunM.position.set(cp.x+dx*300,cp.y+dy*300,cp.z+40);sunM.lookAt(cp);moonM.position.set(cp.x-dx*300,cp.y-dy*300,cp.z-40);moonM.lookAt(cp);
   clouds.position.set(cp.x-((performance.now()/400)%400)+200*0,  110, cp.z);{const dl=dayLight();const c0=new THREE.Color(0x3a4258).lerp(new THREE.Color(0xffffff),clamp(dl*1.2,0,1));cloudMats[0].color.copy(c0);cloudMats[1].color.copy(c0).multiplyScalar(0.86);}}
@@ -1703,7 +1703,7 @@ function slotHTML(s,c,i,extra){const d=s&&DEF(s.id);const du=d?durOf(d):0;const 
   return `<div class="sl ${extra||''} ${s&&s.ench?'glint':''}" data-c="${c}" data-i="${i}" data-tip="${s?tipOf(s).replace(/"/g,'&quot;'):''}">${s?icHTML(s.id):''}${s&&s.n>1?`<b>${s.n}</b>`:''}${f!==null?`<u style="width:${Math.max(6,f*84)}%;background:hsl(${f*120},90%,45%)"></u>`:''}</div>`;}
 function renderHotbar(){const el=$('#hotbar');if(!el) return;const _pv=P._hbPrev||[];const o=P.off;const offH=`<div class="hs off ${o&&o.ench?'glint':''}" data-off="1" title="副手（按 F 與主手互換）">${o?icHTML(o.id,isTouch?22:30):'<span style="opacity:.35;font-size:11px">F</span>'}${o&&o.n>1?`<b>${o.n}</b>`:''}${o&&DEF(o.id)&&durOf(DEF(o.id))&&o.d?`<u style="width:${Math.max(6,(1-o.d/durOf(DEF(o.id)))*84)}%;background:hsl(${(1-o.d/durOf(DEF(o.id)))*120},90%,45%)"></u>`:''}</div>`;el.innerHTML=offH+P.inv.slice(0,9).map((s,i)=>`<div class="hs ${i===P.sel?'on':''} ${s&&s.ench?'glint':''}" data-h="${i}">${s?icHTML(s.id,isTouch?22:30):''}${s&&s.n>1?`<b>${s.n}</b>`:''}${s&&DEF(s.id)&&durOf(DEF(s.id))&&s.d?`<u style="width:${Math.max(6,(1-s.d/durOf(DEF(s.id)))*84)}%;background:hsl(${(1-s.d/durOf(DEF(s.id)))*120},90%,45%)"></u>`:''}</div>`).join('');{const nw=P.inv.slice(0,9).map(s=>s?s.id+':'+s.n:'');P._hbPrev=nw;for(let i=0;i<9;i++){const sv=P.inv[i];const o2=_pv[i];if(sv&&o2!==undefined&&o2!==nw[i]){const pn=o2?+o2.split(':')[1]:0;if(!o2||o2.split(':')[0]!=sv.id+''||sv.n>pn){(P._pop=P._pop||{})[i]=performance.now();}}}for(const i in (P._pop||{})){if(performance.now()-P._pop[i]<280){const c=el.children[+i+1];if(c) c.classList.add('pop');}}}}
 $('#hotbar').addEventListener('click',e=>{if(e.target.closest('[data-off]')){swapHands();return;}const h=e.target.closest('[data-h]');if(h) selectSlot(+h.dataset.h);});
-function carryLight(b){const h=held(),o=P.off;const t=x=>x&&(x.id===B.TORCH||x.id===B.LANTERN||x.id===B.GLOWSTONE||x.id===B.JACK);return (t(h)||t(o))?Math.max(b,0.22):b;}
+function carryLight(b){const h=held(),o=P.off;const t=x=>x&&(x.id===B.TORCH||x.id===B.LANTERN||x.id===B.GLOWSTONE||x.id===B.JACK);return (t(h)||t(o))?Math.max(b,0.36):b;}
 function swapHands(){if(P.dead||uiOpen) return;const t=P.off;P.off=P.inv[P.sel];P.inv[P.sel]=t||null;if(USE.mode) USE.mode=null;renderHotbar();playSnd('equip');}
 function shieldStack(){const h=held();if(h&&DEF(h.id).shield) return h;if(P.off&&DEF(P.off.id).shield) return P.off;return null;}
 function offShield(){return !!(P.off&&DEF(P.off.id).shield);}
@@ -2937,7 +2937,7 @@ function liquidTick(dt){if(typeof isHost==='function'&&!isHost()) {LIQ.q.clear()
 
 // ================= 多人連線（房間代碼）=================
 const DIMS=['over','nether','sky'];
-const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130300'};
+const NET={on:false,host:false,myId:'me',code:'',peers:new Map(),conns:new Map(),hc:null,peer:null,bc:null,n:0,outSets:[],tP:0,tMob:0,tTime:0,tFurn:0,furnSnap:{},tInv:0,status:'',ver:'202612130400'};
 const QS=new URLSearchParams(location.search);
 function mkCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++) s+=A[Math.floor(Math.random()*A.length)];return s;}
 function peerOpts(){const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
@@ -4182,7 +4182,7 @@ function buddyAI(e,dt){const a=e.ai;const st=budSt();let mode=st.mode;e.work=Mat
   return true;}
 
 // ================= 自動偵測並修復 BUG =================
-const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130300'};
+const DIAG={log:[],safe:null,errT:0,errN:0,t:0,st:0,nFix:0,ver:'202612130400'};
 function diagLog(msg){try{DIAG.log.push({t:new Date().toISOString().slice(0,19),v:DIAG.ver,m:String(msg).slice(0,200)});if(DIAG.log.length>40) DIAG.log.shift();localStorage.setItem('mmvox_buglog',JSON.stringify(DIAG.log));}catch(e){}}
 function diagFree(x,y,z){return !collides(x,y,z);}
 function selfCheck(manual){const fixed=[];if(!running) return fixed;
